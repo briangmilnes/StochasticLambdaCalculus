@@ -2,8 +2,11 @@
 
 project-tz: America/Los_Angeles
 
-A Lean 4 project used to tutor the theory and practice of writing and checking
-formal proofs. Sessions pair interactive theorem proving in Lean 4 with the
+A Lean 4 project to develop a denotational semantics and 
+operational semantics for the stochastic lambda calculus.
+
+
+Sessions pair interactive theorem proving in Lean 4 with the
 terminology discipline of the imported ComputAItionalThinking ruleset.
 
 Core Lean 4 only at present — no Mathlib, no dependencies. One module,

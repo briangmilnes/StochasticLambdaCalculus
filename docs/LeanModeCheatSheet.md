@@ -22,16 +22,16 @@ file is checked. Errors and warnings appear as underlines and in `C-c ! l`.
 
 ## Stepping through a proof
 
-There is no step command, as there is in Proof General for Coq. Open the goal
-buffer once with `C-c C-i`. From then on, `*Lean Goal*` shows the proof state
-**at point**, so moving point is stepping:
+Open the goal buffer once with `C-c C-i`. From then on, `*Lean Goal*` shows the
+proof state **at point** and updates whenever point moves, so stepping is
+ordinary cursor motion. lean4-mode has no step commands of its own.
 
 | # | To | Do |
 | - | -- | -- |
-| 1 | Step forward one tactic | `C-n`, or move point to the end of the next tactic |
-| 2 | Step back one tactic | `C-p` |
-| 3 | See the goal before a tactic | Put point at the start of its line |
-| 4 | See the goal after a tactic | Put point at the end of its line |
+| 1 | Step forward one tactic | `C-n` (`next-line`) |
+| 2 | Step back one tactic | `C-p` (`previous-line`) |
+| 3 | See the goal before a tactic | Put point at the start of its line (`C-a`) |
+| 4 | See the goal after a tactic | Put point at the end of its line (`C-e`) |
 | 5 | Leave the rest of a proof unwritten | Replace it with `sorry`, which closes the goal; Lean reports a warning. Tactics after a `sorry` fail with "no goals" |
 
 ## lean4-mode keys
