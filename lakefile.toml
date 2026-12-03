@@ -1,0 +1,14 @@
+name = "SLCL"
+version = "0.1.0"
+defaultTargets = ["SLCL"]
+
+[[require]]
+name = "cslib"
+git = "https://github.com/leanprover/cslib"
+rev = "8b510d014295ed2c2334a379a7c96561a1603dc4"
+
+[[lean_lib]]
+name = "SLCL"
+# Mathlib, which CSLib requires, sets `requiresModuleSystem`; this lets SLCL files
+# be ordinary (non-`module`) Lean files, as CSLib's own CslibTests are.
+allowNonModules = true

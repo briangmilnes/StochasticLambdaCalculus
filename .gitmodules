@@ -1,0 +1,4 @@
+[submodule "formalmetacoq"]
+	path = formalmetacoq
+	url = https://github.com/charguer/formalmetacoq.git
+	ignore = untracked
