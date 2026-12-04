@@ -49,16 +49,17 @@ then omnisemantics and Lean.
 | 5 | Stochastic Lambda-Calculus | Scott | `Scott-StochasticLambdaCalculus-Simons.pdf` |
 | 6 | A Stochastic Lambda-Calculus for Probabilistic Programming (Preliminary Report) | Mardare, Panangaden, Scott | `MardarePanangadenScott2017-StochasticLambdaProbabilisticProgramming.pdf` |
 | 7 | Boolean-Valued Semantics for the Stochastic λ-Calculus | Bacci, Furber, Kozen, Mardare, Panangaden, Scott | `Bacci2018-BooleanValuedSemantics.pdf` |
-| 8 | Computing with Capsules | Jeannin, Kozen | `Kozen2011-ComputingWithCapsules.pdf` |
-| 9 | Computing with Capsules, Cornell CS 6110 lecture notes, Spring 2012, with highlights | Jeannin, Kozen | `Kozen2011-ComputingWithCapsules-CS6110Highlights.pdf` |
-| 10 | A Lambda-Calculus Foundation for Universal Probabilistic Programming | Borgström, Dal Lago, Gordon, Szymczak | `Borgstrom2016-arXiv1512.08990.pdf` |
-| 11 | Universal Semantics for the Stochastic λ-Calculus | Azevedo de Amorim, Kozen, Mardare, Panangaden, Roberts | `Amorim2021-UniversalSemanticsStochasticLambda.pdf` |
-| 12 | Engineering Formal Metatheory | Aydemir, Charguéraud, Pierce, Pollack, Weirich | `Aydemir2008-EngineeringFormalMetatheory.pdf` |
-| 13 | The Locally Nameless Representation | Charguéraud | `Chargueraud2012-LocallyNamelessRepresentation.pdf` |
-| 14 | Omnisemantics: Smooth Handling of Nondeterminism | Charguéraud, Chlipala, Erbsen, Gruetter | `Chargueraud2023-Omnisemantics.pdf` |
-| 15 | Foundational Integration Verification of a Cryptographic Server | Erbsen, Philipoom, Jamner, Lin, Gruetter, Pit-Claudel, Chlipala | `Erbsen2024-FoundationalIntegrationVerificationCryptoServer.pdf` |
-| 16 | A Metaprogramming Framework for Formal Verification | Ebner, Ullrich, Roesch, Avigad, de Moura | `Ebner2017-LeanMetaprogrammingFramework.pdf` |
-| 17 | A Modular Lean 4 Framework for Confluence and Strong Normalization of Lambda Calculi with Products and Sums | Ramos, de Oliveira, de Queiroz, de Veras | `Ramos2025-MetatheoryLean4ConfluenceStrongNormalization.pdf` |
+| 8 | Interpreting Lambda Calculus in Domain-Valued Random Variables (arXiv:2112.06339) | Furber, Mardare, Panangaden, Scott | `Furber2021-InterpretingLambdaCalculusDomainValuedRandomVariables.pdf` |
+| 9 | Computing with Capsules | Jeannin, Kozen | `Kozen2011-ComputingWithCapsules.pdf` |
+| 10 | Computing with Capsules, Cornell CS 6110 lecture notes, Spring 2012, with highlights | Jeannin, Kozen | `Kozen2011-ComputingWithCapsules-CS6110Highlights.pdf` |
+| 11 | A Lambda-Calculus Foundation for Universal Probabilistic Programming | Borgström, Dal Lago, Gordon, Szymczak | `Borgstrom2016-arXiv1512.08990.pdf` |
+| 12 | Universal Semantics for the Stochastic λ-Calculus | Azevedo de Amorim, Kozen, Mardare, Panangaden, Roberts | `Amorim2021-UniversalSemanticsStochasticLambda.pdf` |
+| 13 | Engineering Formal Metatheory | Aydemir, Charguéraud, Pierce, Pollack, Weirich | `Aydemir2008-EngineeringFormalMetatheory.pdf` |
+| 14 | The Locally Nameless Representation | Charguéraud | `Chargueraud2012-LocallyNamelessRepresentation.pdf` |
+| 15 | Omnisemantics: Smooth Handling of Nondeterminism | Charguéraud, Chlipala, Erbsen, Gruetter | `Chargueraud2023-Omnisemantics.pdf` |
+| 16 | Foundational Integration Verification of a Cryptographic Server | Erbsen, Philipoom, Jamner, Lin, Gruetter, Pit-Claudel, Chlipala | `Erbsen2024-FoundationalIntegrationVerificationCryptoServer.pdf` |
+| 17 | A Metaprogramming Framework for Formal Verification | Ebner, Ullrich, Roesch, Avigad, de Moura | `Ebner2017-LeanMetaprogrammingFramework.pdf` |
+| 18 | A Modular Lean 4 Framework for Confluence and Strong Normalization of Lambda Calculi with Products and Sums | Ramos, de Oliveira, de Queiroz, de Veras | `Ramos2025-MetatheoryLean4ConfluenceStrongNormalization.pdf` |
 
 Missing from `papers/`:
 
