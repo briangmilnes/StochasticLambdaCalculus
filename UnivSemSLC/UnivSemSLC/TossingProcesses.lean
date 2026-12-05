@@ -50,7 +50,7 @@ The declarations follow the order of the paper. The first two paragraphs of §II
 
 open MeasureTheory Set Filter Topology TopologicalSpace
 
-namespace SLCL.Toss
+namespace UnivSemSLC.Toss
 
 /-! ### §III, paragraph 1: the Cantor space, intervals, the standard metric -/
 
@@ -1058,7 +1058,7 @@ structure IsCodingFunction (P : List Bool → Set (List Bool)) : Prop where
 /-- A coding function is exhaustive if it maps exhaustive prefix codes to exhaustive
 prefix codes, `P ↦ ⋃_{x ∈ P} P_x`. -/
 def IsCodingFunction.Exhaustive (P : List Bool → Set (List Bool)) : Prop :=
-  ∀ Q, IsPrefixCode Q → SLCL.Toss.Exhaustive Q → SLCL.Toss.Exhaustive (⋃ x ∈ Q, P x)
+  ∀ Q, IsPrefixCode Q → UnivSemSLC.Toss.Exhaustive Q → UnivSemSLC.Toss.Exhaustive (⋃ x ∈ Q, P x)
 
 /-- `⋃_{y ∈ Q} I_y`. -/
 def codeSet (Q : Set (List Bool)) : Set CantorSpace := ⋃ y ∈ Q, I y
@@ -1397,4 +1397,4 @@ theorem isTossingProcess : IsTossingProcess t.process := by
 
 end LabeledTree
 
-end SLCL.Toss
+end UnivSemSLC.Toss

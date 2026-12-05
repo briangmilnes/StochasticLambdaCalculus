@@ -29,7 +29,7 @@ case added to each.
 
 @[expose] public section
 
-namespace SLCL
+namespace UnivSemSLC
 
 open Cslib
 
@@ -194,4 +194,4 @@ inductive Value : Term Var → Prop
 
 end Term
 
-end SLCL
+end UnivSemSLC

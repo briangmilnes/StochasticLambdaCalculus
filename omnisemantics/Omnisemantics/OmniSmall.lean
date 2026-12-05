@@ -1,7 +1,7 @@
 /-
 Imperative λ-calculus: omni-small-step semantics.
 
-Lean port of `formalmetacoq/omni/OmniSmall.v`.
+Lean port of `RocqDevelopments/formalmetacoq/omni/OmniSmall.v`.
 -/
 import Omnisemantics.Small
 
@@ -49,7 +49,7 @@ inductive omnismall : state → trm → (state → trm → Prop) → Prop
       omnismall s (trm_app (val_prim val_ref) v) P
   | omnismall_get {s p P} :
       indom s p →
-      P s (read s p) →
+      P s (read s p : val) →
       omnismall s (trm_app (val_prim val_get) (val_loc p)) P
   | omnismall_set {s p} {v : val} {P} :
       indom s p →
@@ -196,7 +196,7 @@ theorem omnismall_iff_step_st {s : state} {t : trm} {P : state → trm → Prop}
       | step_app_fix E => cases E
       | step_rand h1 => exact h _ h1
     | omnismall_ref h =>
-      obtain ⟨p, hp⟩ := exists_fresh s
+      obtain ⟨p, hp, -⟩ := exists_fresh null s
       refine ⟨⟨_, _, step_ref hp⟩, fun s' t' S => ?_⟩
       cases S with
       | step_app_fix E => cases E

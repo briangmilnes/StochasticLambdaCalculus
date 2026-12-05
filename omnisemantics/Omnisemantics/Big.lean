@@ -1,7 +1,7 @@
 /-
 Imperative λ-calculus: big-step semantics.
 
-Lean port of `formalmetacoq/omni/Big.v`.
+Lean port of `RocqDevelopments/formalmetacoq/omni/Big.v`.
 -/
 import Omnisemantics.Hprop
 

@@ -1,4 +1,4 @@
-# Reading order
+# UnivSemSLC reading order
 
 <style>
 .md-reader__markdown-content, .markdown-body, main, article { max-width: none !important; width: auto !important; }
@@ -8,10 +8,10 @@
 Four reading lists and three tables:
 
 1. the papers in `/home/milnes/projects/StochasticLambdaCalculus/papers/`;
-2. SLCL's own Lean files;
-3. the Mathlib files that hold the definitions and theorems `/home/milnes/projects/StochasticLambdaCalculus/SLCL/TossingProcesses.lean` uses;
+2. UnivSemSLC's own Lean files;
+3. the Mathlib files that hold the definitions and theorems `/home/milnes/projects/StochasticLambdaCalculus/UnivSemSLC/UnivSemSLC/TossingProcesses.lean` uses;
 4. the CSLib locally nameless files, each after every file it imports;
-5. three tables: the definitions SLCL uses from Mathlib, from CSLib, and from the Lean core library.
+5. three tables: the definitions UnivSemSLC uses from Mathlib, from CSLib, and from the Lean core library.
 
 Each list entry is a numbered title line, then the absolute path alone on its own line, then a summary.
 
@@ -21,15 +21,15 @@ Ordered by what the formalization needs next: the target paper, then the syntax 
 
 1. Azevedo de Amorim, Kozen, Mardare, Panangaden, Roberts, "Universal Semantics for the Stochastic λ-Calculus", LICS 2021
 /home/milnes/projects/StochasticLambdaCalculus/papers/Amorim2021-UniversalSemanticsStochasticLambda.pdf
-The paper SLCL formalizes. §II is the syntax and capsule operational semantics, §III (pages 3–4) the tossing processes formalized in SLCL/TossingProcesses.lean, §III.C the Scott domain 2^{≤ω}, which is not started.
+The paper UnivSemSLC formalizes. §II is the syntax and capsule operational semantics, §III (pages 3–4) the tossing processes formalized in /home/milnes/projects/StochasticLambdaCalculus/UnivSemSLC/UnivSemSLC/TossingProcesses.lean, §III.C the Scott domain 2^{≤ω}, which is not started.
 
 2. Charguéraud, "The Locally Nameless Representation", JAR 2012
 /home/milnes/projects/StochasticLambdaCalculus/papers/Chargueraud2012-LocallyNamelessRepresentation.pdf
-Bound variables as de Bruijn indices, free variables as names; opening, closing, local closure and cofinite quantification. The representation SLCL/Syntax.lean uses in place of capsules.
+Bound variables as de Bruijn indices, free variables as names; opening, closing, local closure and cofinite quantification. The representation /home/milnes/projects/StochasticLambdaCalculus/UnivSemSLC/UnivSemSLC/Syntax.lean uses in place of capsules.
 
 3. Aydemir, Charguéraud, Pierce, Pollack, Weirich, "Engineering Formal Metatheory", POPL 2008
 /home/milnes/projects/StochasticLambdaCalculus/papers/Aydemir2008-EngineeringFormalMetatheory.pdf
-Introduces cofinite quantification for locally nameless binders, the form of the `abs` rule of `LC` in SLCL/Syntax.lean and in CSLib.
+Introduces cofinite quantification for locally nameless binders, the form of the `abs` rule of `LC` in /home/milnes/projects/StochasticLambdaCalculus/UnivSemSLC/UnivSemSLC/Syntax.lean and in CSLib.
 
 4. Charguéraud, Chlipala, Erbsen, Gruetter, "Omnisemantics: Smooth Handling of Nondeterminism", TOPLAS 2023
 /home/milnes/projects/StochasticLambdaCalculus/papers/Chargueraud2023-Omnisemantics.pdf
@@ -39,83 +39,95 @@ Omni-small-step and omni-big-step semantics: a judgment relating a configuration
 /home/milnes/projects/StochasticLambdaCalculus/papers/Furber2021-InterpretingLambdaCalculusDomainValuedRandomVariables.pdf
 Boolean-valued domain theory and a reflexive domain of domain-valued random variables. The candidate formulation of Scott domains for §III.C.
 
-6. Bacci, Furber, Kozen, Mardare, Panangaden, Scott, "Boolean-Valued Semantics for the Stochastic λ-Calculus", LICS 2018
+6. Xi, Shen, Zhao, "Probabilistic Powerdomains of Pointed FS-Domains are FS-Domains", arXiv:2610.25051v1, 2026
+/home/milnes/projects/StochasticLambdaCalculus/papers/Xi2026-ProbabilisticPowerdomainsPointedFSDomains.pdf
+The subprobability and probability valuation powerdomains of every pointed FS-domain are FS-domains, a closure form of the Jung–Tix problem. Domain-theoretic background for the probabilistic powerdomain that a Scott-domain semantics of the stochastic λ-calculus needs.
+
+7. Bacci, Furber, Kozen, Mardare, Panangaden, Scott, "Boolean-Valued Semantics for the Stochastic λ-Calculus", LICS 2018
 /home/milnes/projects/StochasticLambdaCalculus/papers/Bacci2018-BooleanValuedSemantics.pdf
 The Boolean-valued model of the stochastic λ-calculus that the starting paper builds on.
 
-7. Mardare, Panangaden, Scott, "A Stochastic Lambda-Calculus for Probabilistic Programming (Preliminary Report)", 2017
+8. Mardare, Panangaden, Scott, "A Stochastic Lambda-Calculus for Probabilistic Programming (Preliminary Report)", 2017
 /home/milnes/projects/StochasticLambdaCalculus/papers/MardarePanangadenScott2017-StochasticLambdaProbabilisticProgramming.pdf
 Slides for the Simons Institute talk of 12 December 2017: the random-variable model of the stochastic λ-calculus.
 
-8. Scott, "Stochastic λ-Calculi: An Extended Abstract", PROGIC 2013
+9. Scott, "Stochastic λ-Calculi: An Extended Abstract", PROGIC 2013
 /home/milnes/projects/StochasticLambdaCalculus/papers/Scott2013-PROGIC-StochasticLambdaCalculi.pdf
 Scott's first account of the stochastic λ-calculus: the graph model with a random-variable interpretation.
 
-9. Scott, "Stochastic Lambda-Calculus", Simons Institute slides
+10. Scott, "Stochastic Lambda-Calculus", Simons Institute slides
 /home/milnes/projects/StochasticLambdaCalculus/papers/Scott-StochasticLambdaCalculus-Simons.pdf
 Talk slides on the same model.
 
-10. Scott, "Data Types as Lattices", SIAM J. Computing 1976
+11. Scott, "Data Types as Lattices", SIAM J. Computing 1976
 /home/milnes/projects/StochasticLambdaCalculus/papers/Scott1976-DataTypesAsLattices.pdf
 The graph model Pω of the λ-calculus, the base of the stochastic model.
 
-11. Scott, "A Proof of the Independence of the Continuum Hypothesis", 1967
+12. Scott, "A Proof of the Independence of the Continuum Hypothesis", 1967
 /home/milnes/projects/StochasticLambdaCalculus/papers/Scott1967-IndependenceContinuumHypothesis.pdf
 Boolean-valued models built from random variables over a measure algebra, the origin of the Boolean-valued method.
 
-12. Keisler, "Randomizing a Model", Advances in Mathematics 1999
+13. Keisler, "Randomizing a Model", Advances in Mathematics 1999
 /home/milnes/projects/StochasticLambdaCalculus/papers/Keisler1999-RandomizingAModel.pdf
 Randomizations of first-order models: structures whose elements are random variables.
 
-13. Borgström, Dal Lago, Gordon, Szymczak, "A Lambda-Calculus Foundation for Universal Probabilistic Programming", ICFP 2016
+14. Borgström, Dal Lago, Gordon, Szymczak, "A Lambda-Calculus Foundation for Universal Probabilistic Programming", ICFP 2016
 /home/milnes/projects/StochasticLambdaCalculus/papers/Borgstrom2016-arXiv1512.08990.pdf
 Operational semantics of a probabilistic λ-calculus driven by an explicit trace of random draws; related work to the starting paper's explicit source of randomness.
 
-14. Jeannin, Kozen, "Computing with Capsules", 2011
+15. Heunen, Kammar, Staton, Yang, "A Convenient Category for Higher-Order Probability Theory", LICS 2017, arXiv:1701.02547
+/home/milnes/projects/StochasticLambdaCalculus/papers/Heunen2017-ConvenientCategoryHigherOrderProbability.pdf
+Quasi-Borel spaces: a cartesian closed category for higher-order probability, with a measure monad and a de Finetti theorem. An alternative to the starting paper's domain-theoretic model; `/home/milnes/projects/StochasticLambdaCalculus/quasi-Borel/` formalizes it.
+
+16. Heunen, Kammar, Moss, Ścibior, Staton, Vákár, Yang, "The Semantic Structure of Quasi-Borel Spaces", PPS 2018
+/home/milnes/projects/StochasticLambdaCalculus/papers/Heunen2018-SemanticStructureQuasiBorelSpaces.pdf
+Extended abstract: Qbs is a Grothendieck quasi-topos, locally c⁺-presentable, with dependent products and strong subobjects; it has no solution of mixed-variance domain equations, so it gives no model of the untyped λ-calculus. Overview in `/home/milnes/projects/StochasticLambdaCalculus/quasi-Borel/MathematicalOverview.md`.
+
+17. Jeannin, Kozen, "Computing with Capsules", 2011
 /home/milnes/projects/StochasticLambdaCalculus/papers/Kozen2011-ComputingWithCapsules.pdf
-Capsules, the closure-based syntax of the starting paper's §II.A. SLCL/Syntax.lean replaced capsules with the locally nameless representation; read only to follow the paper's §II.
+Capsules, the closure-based syntax of the starting paper's §II.A. /home/milnes/projects/StochasticLambdaCalculus/UnivSemSLC/UnivSemSLC/Syntax.lean replaced capsules with the locally nameless representation; read only to follow the paper's §II.
 
-15. Jeannin, Kozen, "Computing with Capsules", Cornell CS 6110 lecture notes, Spring 2012, with highlights
+18. Jeannin, Kozen, "Computing with Capsules", Cornell CS 6110 lecture notes, Spring 2012, with highlights
 /home/milnes/projects/StochasticLambdaCalculus/papers/Kozen2011-ComputingWithCapsules-CS6110Highlights.pdf
-The lecture-notes version of entry 14.
+The lecture-notes version of entry 17.
 
-16. Ramos, de Oliveira, de Queiroz, de Veras, "A Modular Lean 4 Framework for Confluence and Strong Normalization of Lambda Calculi with Products and Sums", 2025
+19. Ramos, de Oliveira, de Queiroz, de Veras, "A Modular Lean 4 Framework for Confluence and Strong Normalization of Lambda Calculi with Products and Sums", 2025
 /home/milnes/projects/StochasticLambdaCalculus/papers/Ramos2025-MetatheoryLean4ConfluenceStrongNormalization.pdf
 The paper for the Metatheory submodule: de Bruijn λ-calculi in Lean 4, confluence and strong normalization.
 
-17. Erbsen, Philipoom, Jamner, Lin, Gruetter, Pit-Claudel, Chlipala, "Foundational Integration Verification of a Cryptographic Server", PLDI 2024
+20. Erbsen, Philipoom, Jamner, Lin, Gruetter, Pit-Claudel, Chlipala, "Foundational Integration Verification of a Cryptographic Server", PLDI 2024
 /home/milnes/projects/StochasticLambdaCalculus/papers/Erbsen2024-FoundationalIntegrationVerificationCryptoServer.pdf
 A large verification that uses omnisemantics.
 
-18. Ebner, Ullrich, Roesch, Avigad, de Moura, "A Metaprogramming Framework for Formal Verification", ICFP 2017
+21. Ebner, Ullrich, Roesch, Avigad, de Moura, "A Metaprogramming Framework for Formal Verification", ICFP 2017
 /home/milnes/projects/StochasticLambdaCalculus/papers/Ebner2017-LeanMetaprogrammingFramework.pdf
 Lean's metaprogramming framework, the basis of its tactic language.
 
-## 2. SLCL Lean files
+## 2. UnivSemSLC Lean files
 
 1. 2 lines
-/home/milnes/projects/StochasticLambdaCalculus/SLCL.lean
+/home/milnes/projects/StochasticLambdaCalculus/UnivSemSLC/UnivSemSLC.lean
 Root module; imports the two files below.
 
 2. 197 lines
-/home/milnes/projects/StochasticLambdaCalculus/SLCL/Syntax.lean
+/home/milnes/projects/StochasticLambdaCalculus/UnivSemSLC/UnivSemSLC/Syntax.lean
 Locally nameless `Term` with `bvar`, `fvar`, `abs`, `app`, `choice`; `openRec`, `open'`, `closeRec`, `close`, `subst`, `fv`, `LcAt`, `LC`, `IsAbs`, `Value`. Copies CSLib's Untyped/Basic.lean and Untyped/LcAt.lean (section 4, entries 13 and 14) with a `choice` case added.
 
 3. 1400 lines
-/home/milnes/projects/StochasticLambdaCalculus/SLCL/TossingProcesses.lean
+/home/milnes/projects/StochasticLambdaCalculus/UnivSemSLC/UnivSemSLC/TossingProcesses.lean
 §III, §III.A and §III.B of the starting paper: Cantor space, `Pr`, tossing processes, Lemmas 1–5, prefix codes, Theorem 6, tree processes. 1 `sorry`, in `exists_almostContinuous`.
 
-## 3. Mathlib files used by SLCL/TossingProcesses.lean
+## 3. Mathlib files used by /home/milnes/projects/StochasticLambdaCalculus/UnivSemSLC/UnivSemSLC/TossingProcesses.lean
 
 Each file holds at least one definition of table 5.1 or a theorem a proof applies. Order: sets and filters, topology, uniform and metric spaces, measure theory, then the product measure.
 
-1. 357 lines
+1. 356 lines
 /home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Data/Set/Operations.lean
-`Set.pi` (line 278), the finite boxes `pr_pattern` rewrites to; `Set.InjOn` (line 309).
+`Set.pi` (line 277), the finite boxes `pr_pattern` rewrites to; `Set.InjOn` (line 308).
 
-2. 562 lines
+2. 561 lines
 /home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Order/Filter/Defs.lean
-`Filter` (line 75), the type behind `nhds`, uniformities and `ae`.
+`Filter` (line 74), the type behind `nhds`, uniformities and `ae`.
 
 3. 265 lines
 /home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Topology/Defs/Basic.lean
@@ -137,9 +149,9 @@ Each file holds at least one definition of table 5.1 or a theorem a proof applie
 /home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Topology/Compactness/Compact.lean
 `IsCompact.nonempty_iInter_of_sequence_nonempty_isCompact_isClosed` (line 339), Cantor's intersection theorem; the proof of `lemma5`. Read only that theorem.
 
-8. 270 lines
+8. 263 lines
 /home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Topology/MetricSpace/Defs.lean
-`MetricSpace` (line 71).
+`MetricSpace` (line 70).
 
 9. 1175 lines
 /home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Topology/MetricSpace/PiNat.lean
@@ -157,7 +169,7 @@ Spaces `Π n : ℕ, E n`: `PiNat.cylinder` (line 116), `mem_cylinder_iff_dist_le
 /home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/MeasureTheory/MeasurableSpace/Defs.lean
 `MeasurableSpace` (line 47), `MeasurableSet` (line 63), `MeasurableSpace.generateFrom` (line 329), `Measurable` (line 492).
 
-13. 733 lines
+13. 732 lines
 /home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/MeasureTheory/PiSystem.lean
 `IsPiSystem` (line 73); the intervals form a π-system (`isPiSystem_I`).
 
@@ -171,9 +183,9 @@ Spaces `Π n : ℕ, E n`: `PiNat.cylinder` (line 116), `mem_cylinder_iff_dist_le
 
 16. 501 lines
 /home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/MeasureTheory/Measure/NullMeasurable.lean
-`NullMeasurableSet` (line 91), the sets of the completion; SLCL's `LebesgueMeasurable`.
+`NullMeasurableSet` (line 91), the sets of the completion; UnivSemSLC's `LebesgueMeasurable`.
 
-17. 330 lines
+17. 327 lines
 /home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/MeasureTheory/Measure/Map.lean
 `Measure.map` (line 98), the pushforward measure.
 
@@ -181,17 +193,17 @@ Spaces `Π n : ℕ, E n`: `PiNat.cylinder` (line 116), `mem_cylinder_iff_dist_le
 /home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/MeasureTheory/Measure/Count.lean
 `Measure.count` (line 35), counting measure; `coin` is 2⁻¹ • count on `Bool`.
 
-19. 668 lines
+19. 665 lines
 /home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/MeasureTheory/Measure/Typeclasses/Finite.lean
-`ext_of_generate_finite` (line 462): two finite measures that agree on a generating π-system and on `univ` are equal; the converse direction of `lemma1`. Read only that theorem.
+`ext_of_generate_finite` (line 459): two finite measures that agree on a generating π-system and on `univ` are equal; the converse direction of `lemma1`. Read only that theorem.
 
-20. 250 lines
+20. 247 lines
 /home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/MeasureTheory/Measure/Typeclasses/Probability.lean
 `IsProbabilityMeasure` (line 67).
 
 21. 256 lines
 /home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Dynamics/Ergodic/MeasurePreserving.lean
-`MeasurePreserving` (line 44): measurable with `map f μ = ν`; SLCL's `IsTossingProcess`.
+`MeasurePreserving` (line 44): measurable with `map f μ = ν`; UnivSemSLC's `IsTossingProcess`.
 
 22. 606 lines
 /home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Probability/ProductMeasure.lean
@@ -207,7 +219,7 @@ Spaces `Π n : ℕ, E n`: `PiNat.cylinder` (line 116), `mem_cylinder_iff_dist_le
 
 ## 4. CSLib locally nameless files
 
-Every file each locally nameless file imports comes before it. Sections 4.1, 4.2 and 4.4 are what SLCL needs first; sections 4.3, 4.5 and 4.6 can wait.
+Every file each locally nameless file imports comes before it. Sections 4.1, 4.2 and 4.4 are what UnivSemSLC needs first; sections 4.3, 4.5 and 4.6 can wait.
 
 ### 4.1 CSLib foundations the locally nameless files use
 
@@ -243,7 +255,7 @@ Notation class for well-formedness, used by typing contexts.
 /home/milnes/projects/StochasticLambdaCalculus/.lake/packages/cslib/Cslib/Foundations/Relation/Attr.lean
 The reduction_sys attribute, which generates notation for a reduction relation and its closures.
 
-9. 194 lines
+9. 190 lines
 /home/milnes/projects/StochasticLambdaCalculus/.lake/packages/cslib/Cslib/Foundations/Relation/Defs.lean
 Properties and constructions on relations, extending Mathlib.Logic.Relation.
 
@@ -259,7 +271,7 @@ Termination (well-foundedness) of relations.
 /home/milnes/projects/StochasticLambdaCalculus/.lake/packages/cslib/Cslib/Foundations/Relation/Confluence.lean
 Confluence: Diamond.to_confluent (diamond implies confluence) and Newman's lemma.
 
-### 4.2 Untyped λ-calculus, the core SLCL copies
+### 4.2 Untyped λ-calculus, the core UnivSemSLC copies
 
 13. 145 lines
 /home/milnes/projects/StochasticLambdaCalculus/.lake/packages/cslib/Cslib/Languages/LambdaCalculus/LocallyNameless/Untyped/Basic.lean
@@ -267,7 +279,7 @@ Term (bvar, fvar, abs, app); openRec, notation e⟦i ↝ s⟧; open', notation e
 
 14. 144 lines
 /home/milnes/projects/StochasticLambdaCalculus/.lake/packages/cslib/Cslib/Languages/LambdaCalculus/LocallyNameless/Untyped/LcAt.lean
-LcAt k (index counting, as in SLCL/Syntax.lean), depth, the cofinite inductive LC, Value, IsAbs; lcAt_iff_LC : LcAt 0 M ↔ M.LC at line 107.
+LcAt k (index counting, as in /home/milnes/projects/StochasticLambdaCalculus/UnivSemSLC/UnivSemSLC/Syntax.lean), depth, the cofinite inductive LC, Value, IsAbs; lcAt_iff_LC : LcAt 0 M ↔ M.LC at line 107.
 
 15. 159 lines
 /home/milnes/projects/StochasticLambdaCalculus/.lake/packages/cslib/Cslib/Languages/LambdaCalculus/LocallyNameless/Untyped/Properties.lean
@@ -381,22 +393,22 @@ Typing judgments.
 /home/milnes/projects/StochasticLambdaCalculus/.lake/packages/cslib/Cslib/Languages/LambdaCalculus/LocallyNameless/Fsub/Safety.lean
 Preservation and progress.
 
-## 5. Definitions SLCL uses
+## 5. Definitions UnivSemSLC uses
 
 Definitions only; the theorems the proofs apply are named in the section 3 summaries. Line numbers are for the checked-out Mathlib, CSLib and Lean v4.37.0-rc1.
 
 ### 5.1 From Mathlib
 
-All 39 are used in `/home/milnes/projects/StochasticLambdaCalculus/SLCL/TossingProcesses.lean`.
+All 39 are used in `/home/milnes/projects/StochasticLambdaCalculus/UnivSemSLC/UnivSemSLC/TossingProcesses.lean`.
 
-| # | Definition | Kind | Use in SLCL | File:line |
+| # | Definition | Kind | Use in UnivSemSLC | File:line |
 | - | ---------- | ---- | ----------- | --------- |
-| 1 | `Set.pi` | def | finite boxes in `pr_pattern` | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Data/Set/Operations.lean:278` |
-| 2 | `Set.InjOn` | def | distinct coin positions in `pr_pattern` | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Data/Set/Operations.lean:309` |
+| 1 | `Set.pi` | def | finite boxes in `pr_pattern` | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Data/Set/Operations.lean:277` |
+| 2 | `Set.InjOn` | def | distinct coin positions in `pr_pattern` | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Data/Set/Operations.lean:308` |
 | 3 | `Function.invFunOn` | def | the inverse of the position map in `pr_pattern` | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Data/Set/Function.lean:953` |
 | 4 | `Nat.find` | def | `ZeroStar.firstOne` | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Data/Nat/Find.lean:67` |
 | 5 | `Nat.iterate` (`f^[n]`) | def | `ZeroStar.T` | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Logic/Function/Iterate.lean:40` |
-| 6 | `Filter` | structure | `nhds`, uniformities, `ae` | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Order/Filter/Defs.lean:75` |
+| 6 | `Filter` | structure | `nhds`, uniformities, `ae` | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Order/Filter/Defs.lean:74` |
 | 7 | `IsClosed` | class | `isClosed_I`, `IsFSigma`, `lemma5` | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Topology/Defs/Basic.lean:105` |
 | 8 | `Continuous` | structure | Lemmas 2 and 5 | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Topology/Defs/Basic.lean:158` |
 | 9 | `nhds` | def | `lemma3_continuousOn` | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Topology/Defs/Filter.lean:131` |
@@ -405,7 +417,7 @@ All 39 are used in `/home/milnes/projects/StochasticLambdaCalculus/SLCL/TossingP
 | 12 | `UniformSpace` | class | product uniformity on `ℕ → Bool` | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Topology/UniformSpace/Defs.lean:195` |
 | 13 | `UniformContinuous` | def | Lemma 2, tree processes | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Topology/UniformSpace/Defs.lean:663` |
 | 14 | `UniformContinuousOn` | def | Lemma 3 | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Topology/UniformSpace/Defs.lean:674` |
-| 15 | `MetricSpace` | class | `cantorMetric` | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Topology/MetricSpace/Defs.lean:71` |
+| 15 | `MetricSpace` | class | `cantorMetric` | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Topology/MetricSpace/Defs.lean:70` |
 | 16 | `PiNat.cylinder` | def | the intervals `I_x` as cylinders; Lemmas 2 and 3 | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Topology/MetricSpace/PiNat.lean:116` |
 | 17 | `PiNat.metricSpaceOfDiscreteUniformity` | def | `cantorMetric`, d(α, β) = 2^{-n} | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Topology/MetricSpace/PiNat.lean:413` |
 | 18 | `IsGδ` | def | `AlmostContinuous` | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Topology/GDelta/Basic.lean:65` |
@@ -425,7 +437,7 @@ All 39 are used in `/home/milnes/projects/StochasticLambdaCalculus/SLCL/TossingP
 | 32 | `Measure.infinitePi` | def | `Pr` | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Probability/ProductMeasure.lean:354` |
 | 33 | `Pi.topologicalSpace` | instance | `topology_eq`: the topological power of `ω` copies of `2` | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Topology/Constructions.lean:64` |
 | 34 | `TopologicalSpace.generateFrom` | def | `topology_eq_generateFrom_I` | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Topology/Order.lean:70` |
-| 35 | `TopologicalSpace.IsTopologicalBasis` | structure | `isTopologicalBasis_I` | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Topology/Bases.lean:74` |
+| 35 | `TopologicalSpace.IsTopologicalBasis` | structure | `isTopologicalBasis_I` | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Topology/Bases.lean:73` |
 | 36 | `PiNat.firstDiff` | def | `d`: the length of the longest common prefix | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/Topology/MetricSpace/PiNat.lean:79` |
 | 37 | `borel` | def | `B` | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/MeasureTheory/Constructions/BorelSpace/Basic.lean:51` |
 | 38 | `BorelSpace` | class | `B_eq` | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/mathlib/Mathlib/MeasureTheory/Constructions/BorelSpace/Basic.lean:114` |
@@ -433,13 +445,13 @@ All 39 are used in `/home/milnes/projects/StochasticLambdaCalculus/SLCL/TossingP
 
 ### 5.2 From CSLib
 
-`/home/milnes/projects/StochasticLambdaCalculus/SLCL/Syntax.lean` imports two CSLib classes and copies twelve declarations, adding a `choice` case to each inductive type and each recursive function.
+`/home/milnes/projects/StochasticLambdaCalculus/UnivSemSLC/UnivSemSLC/Syntax.lean` imports two CSLib classes and copies twelve declarations, adding a `choice` case to each inductive type and each recursive function.
 
-| # | Definition | Kind | Relation to SLCL | File:line |
+| # | Definition | Kind | Relation to UnivSemSLC | File:line |
 | - | ---------- | ---- | ---------------- | --------- |
 | 1 | `HasSubstitution` | class | used: `instHasSubstitutionTerm`, notation `m[x := n]` | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/cslib/Cslib/Foundations/Syntax/HasSubstitution.lean:18` |
 | 2 | `HasFresh` | class | imported, not yet used; needed for `Decidable LC` and the cofinite proofs | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/cslib/Cslib/Foundations/Data/HasFresh.lean:22` |
-| 3 | `Term` | inductive | copied as `SLCL.Term`, plus `choice` | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/cslib/Cslib/Languages/LambdaCalculus/LocallyNameless/Untyped/Basic.lean:35` |
+| 3 | `Term` | inductive | copied as `UnivSemSLC.Term`, plus `choice` | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/cslib/Cslib/Languages/LambdaCalculus/LocallyNameless/Untyped/Basic.lean:35` |
 | 4 | `Term.openRec` (`e⟦i ↝ s⟧`) | def | copied, plus `choice` | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/cslib/Cslib/Languages/LambdaCalculus/LocallyNameless/Untyped/Basic.lean:50` |
 | 5 | `Term.open'` (`e ^ u`) | def | copied | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/cslib/Cslib/Languages/LambdaCalculus/LocallyNameless/Untyped/Basic.lean:69` |
 | 6 | `Term.closeRec` (`e⟦k ↜ x⟧`) | def | copied, plus `choice` | `/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/cslib/Cslib/Languages/LambdaCalculus/LocallyNameless/Untyped/Basic.lean:76` |
@@ -456,7 +468,7 @@ All 39 are used in `/home/milnes/projects/StochasticLambdaCalculus/SLCL/TossingP
 
 Neither Mathlib nor CSLib: these four come with Lean.
 
-| # | Definition | Kind | Use in SLCL | File:line |
+| # | Definition | Kind | Use in UnivSemSLC | File:line |
 | - | ---------- | ---- | ----------- | --------- |
 | 1 | `Function.Injective` | def | `isTossingProcess_comp` | `/home/milnes/.elan/toolchains/leanprover--lean4---v4.37.0-rc1/src/lean/Init/Data/Function.lean:53` |
 | 2 | `Function.Surjective` | def | `lemma5` | `/home/milnes/.elan/toolchains/leanprover--lean4---v4.37.0-rc1/src/lean/Init/Data/Function.lean:62` |

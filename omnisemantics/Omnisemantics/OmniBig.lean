@@ -1,7 +1,7 @@
 /-
 Imperative λ-calculus: omni-big-step semantics.
 
-Lean port of `formalmetacoq/omni/OmniBig.v`.
+Lean port of `RocqDevelopments/formalmetacoq/omni/OmniBig.v`.
 
 The Rocq section `CompilerCorrectnessTerminating` declares `compile` and its preservation
 property with `Parameter`, which adds axioms. Here they are section `variable`s, so
@@ -369,7 +369,7 @@ theorem omnibig_to_one_big {s : state} {t : trm} {Q : val → hprop} (M : omnibi
   | omnibig_div hn _ => exact ⟨_, _, big_div hn⟩
   | omnibig_rand hn _ => exact ⟨_, _, big_rand (n1 := 0) ⟨le_refl 0, hn⟩⟩
   | @omnibig_ref s _ _ _ =>
-    obtain ⟨p, hp⟩ := exists_fresh s
+    obtain ⟨p, hp, -⟩ := exists_fresh null s
     exact ⟨_, _, big_ref hp⟩
   | omnibig_get hp _ => exact ⟨_, _, big_get hp⟩
   | omnibig_set hp _ => exact ⟨_, _, big_set hp⟩
@@ -723,19 +723,19 @@ theorem omnibig_frame {h1 h2 : state} {t : trm} {Q : val → hprop} (M : omnibig
   | omnibig_ref M =>
     refine .omnibig_ref fun p Hp => ?_
     rw [indom_union_eq, not_or] at Hp
-    rw [update_union]
-    exact hstar_intro (M p Hp.1) rfl (disjoint_update_l _ HD Hp.2)
+    rw [update_union_not_r _ _ Hp.2]
+    exact hstar_intro (M p Hp.1) rfl (disjoint_update_not_r _ HD Hp.2)
   | omnibig_get hp h =>
-    refine .omnibig_get ((indom_union_eq _ _ _).2 (Or.inl hp)) ?_
-    rw [read_union_l hp]
+    refine .omnibig_get (indom_union_l _ hp) ?_
+    rw [read_union_l _ hp]
     exact hstar_intro h rfl HD
   | omnibig_set hp h =>
-    refine .omnibig_set ((indom_union_eq _ _ _).2 (Or.inl hp)) ?_
-    rw [update_union]
-    exact hstar_intro h rfl (disjoint_update_l _ HD (HD _ hp))
+    refine .omnibig_set (indom_union_l _ hp) ?_
+    rw [update_union_l _ _ hp]
+    exact hstar_intro h rfl (disjoint_update_l _ HD hp)
   | omnibig_free hp h =>
-    refine .omnibig_free ((indom_union_eq _ _ _).2 (Or.inl hp)) ?_
-    rw [remove_disjoint_union_l HD hp]
+    refine .omnibig_free (indom_union_l _ hp) ?_
+    rw [remove_disjoint_union_l hp HD]
     exact hstar_intro h rfl (disjoint_remove_l _ HD)
 
 end Bind
@@ -925,7 +925,7 @@ theorem pomnibig_to_one_big {s : state} {t : trm} {Q : val → hprop} (M : pomni
   | pomnibig_div hn _ => exact ⟨_, _, big_div hn⟩
   | pomnibig_rand _ hn _ _ => exact ⟨_, _, big_rand (n1 := 0) ⟨le_refl 0, hn⟩⟩
   | @pomnibig_ref _ s _ _ _ _ =>
-    obtain ⟨p, hp⟩ := exists_fresh s
+    obtain ⟨p, hp, -⟩ := exists_fresh null s
     exact ⟨_, _, big_ref hp⟩
   | pomnibig_get hp _ => exact ⟨_, _, big_get hp⟩
   | pomnibig_set hp _ => exact ⟨_, _, big_set hp⟩

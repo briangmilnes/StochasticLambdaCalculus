@@ -1,3 +1,5 @@
+import Omnisemantics.LibSepVar
+import Omnisemantics.LibSepFmap
 import Omnisemantics.Syntax
 import Omnisemantics.Hprop
 import Omnisemantics.Small
@@ -6,3 +8,8 @@ import Omnisemantics.EquivSmallBig
 import Omnisemantics.OmniSmall
 import Omnisemantics.OmniBig
 import Omnisemantics.EquivOmni
+import Omnisemantics.SepLogicCommon
+import Omnisemantics.SepLogicSmall
+import Omnisemantics.SepLogicOmniBig
+import Omnisemantics.SepLogicOmniSmall
+import Omnisemantics.SepLogicWithGhostOmniBig

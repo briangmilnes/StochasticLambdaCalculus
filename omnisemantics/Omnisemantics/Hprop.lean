@@ -1,7 +1,7 @@
 /-
 Imperative λ-calculus: heap predicates and entailment.
 
-Lean port of `formalmetacoq/omni/Hprop.v`.
+Lean port of `RocqDevelopments/formalmetacoq/omni/Hprop.v`.
 
 `Empty` collides with Lean's empty type `_root_.Empty`, so the empty postcondition is
 written `Omni.Empty` wherever the bare name would be ambiguous.

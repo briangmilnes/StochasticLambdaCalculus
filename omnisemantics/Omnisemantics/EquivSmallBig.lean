@@ -1,7 +1,7 @@
 /-
 Imperative λ-calculus: equivalence of the small-step and big-step semantics.
 
-Lean port of `formalmetacoq/omni/EquivSmallBig.v`.
+Lean port of `RocqDevelopments/formalmetacoq/omni/EquivSmallBig.v`.
 -/
 import Omnisemantics.Small
 import Omnisemantics.Big

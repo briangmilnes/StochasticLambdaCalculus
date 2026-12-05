@@ -1,7 +1,7 @@
 /-
 Imperative λ-calculus: small-step semantics.
 
-Lean port of `formalmetacoq/omni/Small.v`.
+Lean port of `RocqDevelopments/formalmetacoq/omni/Small.v`.
 
 Rocq `CoInductive` predicates become Lean `coinductive` predicates. For each one,
 `X.coind` is the coinduction principle in functor form: to prove `pred ⊆ X`, show that
@@ -49,7 +49,7 @@ inductive step : state → trm → state → trm → Prop
       step s (trm_app (val_prim val_ref) v) (update s p v) (val_loc p)
   | step_get {s p} :
       indom s p →
-      step s (trm_app (val_prim val_get) (val_loc p)) s (read s p)
+      step s (trm_app (val_prim val_get) (val_loc p)) s (read s p : val)
   | step_set {s p} {v : val} :
       indom s p →
       step s (trm_app (trm_app (val_prim val_set) (val_loc p)) v) (update s p v) val_unit

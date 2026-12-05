@@ -2,7 +2,7 @@
 Imperative λ-calculus: equivalence of the omni-small-step and omni-big-step semantics with
 the standard small-step characterizations.
 
-Lean port of `formalmetacoq/omni/EquivOmni.v`.
+Lean port of `RocqDevelopments/formalmetacoq/omni/EquivOmni.v`.
 
 * `EquivOmni.v` restates `stepsinto_let`, already proved in `Small.v`. Rocq allows the same
   short name in two modules; Lean has one namespace, so this file uses
@@ -129,7 +129,7 @@ theorem stepsinto_of_omnibig {s : state} {t : trm} {Q : val → hprop} (M : omni
     | step_app_fix E => cases E
     | step_rand h1 => exact stepsinto_val (h _ h1)
   | @omnibig_ref s _ _ h =>
-    obtain ⟨p, hp⟩ := exists_fresh s
+    obtain ⟨p, hp, -⟩ := exists_fresh null s
     refine stepsinto_step ⟨_, _, step_ref hp⟩ fun _ _ K => ?_
     cases K with
     | step_app_fix E => cases E
@@ -197,7 +197,7 @@ theorem coomnibig_inv_step : ∀ {t : trm} {s : state} {Q : val → hprop}, coom
       | step_app_fix E => cases E
       | step_rand h1 => exact coomnibig_val (h _ h1)
     | coomnibig_ref h =>
-      obtain ⟨p, hp⟩ := exists_fresh s
+      obtain ⟨p, hp, -⟩ := exists_fresh null s
       refine Or.inr ⟨⟨_, _, step_ref hp, coomnibig_val (h p hp)⟩, fun _ _ S => ?_⟩
       cases S with
       | step_app_fix E => cases E

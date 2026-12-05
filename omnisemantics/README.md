@@ -6,27 +6,39 @@
 </style>
 
 This is a Lean 4 port of Arthur Charguéraud's omni-semantics development for an imperative,
-nondeterministic λ-calculus, `formalmetacoq/omni/`. It covers the standard small-step and
-big-step semantics, the omni-small-step and omni-big-step semantics, and the proofs that
-relate them. These semantics are from Charguéraud, Chlipala, Erbsen and Gruetter,
-*Omnisemantics: Smooth Handling of Nondeterminism* (TOPLAS 2023),
-`papers/Chargueraud2023-Omnisemantics.pdf`.
+nondeterministic λ-calculus, `RocqDevelopments/formalmetacoq/omni/`. It ports all 15 Rocq files,
+one Lean file per Rocq file:
+
+- the support libraries for variables and finite maps;
+- the standard small-step and big-step semantics;
+- the omni-small-step and omni-big-step semantics, and the proofs that relate them;
+- separation logic built on each semantics, including separation logic with ghost state and time credits.
+
+The semantics are from Charguéraud, Chlipala, Erbsen and Gruetter, *Omnisemantics: Smooth
+Handling of Nondeterminism* (TOPLAS 2023), `papers/Chargueraud2023-Omnisemantics.pdf`.
+
+Every Lean file starts with a header comment that names its Rocq source. Where the Lean
+differs from the Rocq, the header has a correspondence table: library replacements, notations,
+tactics, modules, and renamings. Read the files in the order of `ReadingOrder.md`.
 
 ## Status
 
 | # | Measure | Value |
 | - | ------- | ----- |
-| 1 | `lake build` | compiles: 0 errors, 0 warnings |
+| 1 | `lake build` (after `rm -rf .lake/build`) | compiles: 0 errors, 0 warnings |
 | 2 | `sorry` | 0 |
-| 3 | Axioms of the 16 main results | `propext`, `Classical.choice`, `Quot.sound` only |
-| 4 | Rocq lemmas ported | 97 of 97: 96 Lean theorems, plus `stepsinto_let` shared with `Small` |
-| 5 | Lean theorems | 123 (96 ported, 27 added; see below) |
-| 6 | Lean lines | 2,625, against 2,810 lines of Rocq in the same 8 files |
+| 3 | `axiom` declarations | 0 |
+| 4 | Axioms of the main results (`#print axioms`) | `propext`, `Classical.choice`, `Quot.sound` only |
+| 5 | Rocq files ported | 15 of 15 |
+| 6 | Rocq lemmas ported | 420 of 420, under their Rocq names (`stepsinto_let` is shared by `Small` and `EquivOmni`) |
+| 7 | Lean theorems | 458 |
+| 8 | Lean lines | 5,837, against 7,135 lines of Rocq |
 
 ## Build
 
-The project uses the parent project's dependency checkout (`packagesDir = "../.lake/packages"`),
-with the same Mathlib and CSLib revisions, so nothing is downloaded or rebuilt twice.
+The project shares the repository's dependency checkout with `UnivSemSLC/` and `quasi-Borel/`
+(`packagesDir = "../.lake/packages"`), so nothing is downloaded or rebuilt twice. It requires
+CSLib `5d861be6`, cslib-frontier's pin, and takes Mathlib `31ce06ea` through CSLib.
 
 ```
 cd omnisemantics
@@ -36,21 +48,26 @@ lake build
 ## Files
 
 Each Lean file corresponds to one Rocq file, and the theorem names are the Rocq lemma names.
+The rows are in import order.
 
-| # | Lean file | Rocq file | Rocq lines | Rocq lemmas | Lean lines | Lean theorems | Contents |
-| - | --------- | --------- | ---------- | ----------- | ---------- | ------------- | -------- |
-| 1 | `Omnisemantics/Syntax.lean` | `Syntax.v` (+ parts of `LibSepVar.v`, `LibSepFmap.v`) | 151 | 0 | 163 | 7 | values, terms, primitives, state, substitution |
-| 2 | `Omnisemantics/Hprop.lean` | `Hprop.v` | 108 | 5 | 57 | 5 | heap predicates, `==>`, `===>`, `Any`, `Empty` |
-| 3 | `Omnisemantics/Small.lean` | `Small.v` | 601 | 27 | 499 | 31 | `step`, `steps`, `stepsinto`, `costepsinto`, `partial'`, safety, correctness |
-| 4 | `Omnisemantics/Big.lean` | `Big.v` | 94 | 0 | 83 | 1 | `big`, `codiv` |
-| 5 | `Omnisemantics/EquivSmallBig.lean` | `EquivSmallBig.v` | 124 | 5 | 90 | 5 | `big_iff_steps` |
-| 6 | `Omnisemantics/OmniSmall.lean` | `OmniSmall.v` | 345 | 16 | 309 | 16 | `omnismall`, `eventually`, `ostepsinto` |
-| 7 | `Omnisemantics/OmniBig.lean` | `OmniBig.v` | 982 | 29 | 1,065 | 43 | `omnibig`, `coomnibig`, `bigterminates`, `bigsafe`, bind rule and frame, `pomnibig`, compiler correctness |
-| 8 | `Omnisemantics/EquivOmni.lean` | `EquivOmni.v` | 405 | 15 | 359 | 15 | `stepsinto_eq_omnibig`, `coomnibig_eq_partial`, `stepsinf_eq_coomnidiv` |
-
-Not ported: the separation-logic files (`SepLogicCommon.v`, `SepLogicSmall.v`,
-`SepLogicOmniBig.v`, `SepLogicOmniSmall.v`, `SepLogicWithGhostOmniBig.v`), and the parts of
-`LibSepFmap.v` and `LibSepVar.v` that the semantics files do not use.
+| # | Lean file | Rocq lines | Rocq lemmas | Lean lines | Lean theorems | Contents |
+| - | --------- | ---------- | ----------- | ---------- | ------------- | -------- |
+| 1 | `Omnisemantics/LibSepVar.lean` | 168 | 7 | 115 | 8 | variables as strings, `var_eq`, `var_seq`, tactic `case_var` |
+| 2 | `Omnisemantics/LibSepFmap.lean` | 1,263 | 92 | 917 | 106 | finite maps on Mathlib `Finmap`, the partial-function layer, fresh locations, tactics `rew_disjoint`, `fmap_disjoint`, `rew_fmap`, `fmap_eq` |
+| 3 | `Omnisemantics/Syntax.lean` | 151 | 0 | 103 | 0 | values, terms, primitives, state, substitution |
+| 4 | `Omnisemantics/Hprop.lean` | 108 | 5 | 57 | 5 | heap predicates, `==>`, `===>`, `Any`, `Empty` |
+| 5 | `Omnisemantics/Small.lean` | 601 | 27 | 499 | 31 | `step`, `steps`, `stepsinto`, `costepsinto`, `partial'`, safety, correctness |
+| 6 | `Omnisemantics/Big.lean` | 94 | 0 | 83 | 1 | `big`, `codiv` |
+| 7 | `Omnisemantics/EquivSmallBig.lean` | 124 | 5 | 90 | 5 | `big_iff_steps` |
+| 8 | `Omnisemantics/OmniSmall.lean` | 345 | 16 | 309 | 16 | `omnismall`, `eventually`, `ostepsinto` |
+| 9 | `Omnisemantics/OmniBig.lean` | 982 | 29 | 1,065 | 43 | `omnibig`, `coomnibig`, `bigterminates`, `bigsafe`, bind rule and frame, `pomnibig`, compiler correctness |
+| 10 | `Omnisemantics/EquivOmni.lean` | 405 | 15 | 359 | 15 | `stepsinto_eq_omnibig`, `coomnibig_eq_partial`, `stepsinf_eq_coomnidiv` |
+| 11 | `Omnisemantics/SepLogicCommon.lean` | 357 | 24 | 310 | 26 | `hempty`, `hsingle`, `hstar`, `hexists`, `hforall`, `hpure`, `hwand`, `qwand`; tactics `xsimpl`, `xchange` |
+| 12 | `Omnisemantics/SepLogicSmall.lean` | 221 | 16 | 248 | 18 | triples on `stepsinto`, `stepsinto_frame` |
+| 13 | `Omnisemantics/SepLogicOmniBig.lean` | 192 | 16 | 180 | 16 | triples on `omnibig`, `omnibig_frame` |
+| 14 | `Omnisemantics/SepLogicOmniSmall.lean` | 271 | 24 | 245 | 24 | triples on `ostepsinto`, `omnismall_frame`, `eventually_frame` |
+| 15 | `Omnisemantics/SepLogicWithGhostOmniBig.lean` | 1,853 | 144 | 1,257 | 144 | separation logic with ghost state (`class GhostState`), time credits, `triple_sound`, `TickImpl` |
+| | Total | 7,135 | 420 | 5,837 | 458 | |
 
 ## Main results
 
@@ -72,23 +89,31 @@ Not ported: the separation-logic files (`SepLogicCommon.v`, `SepLogicSmall.v`,
 | 14 | `omnibig_iff_ostepsinto` | `EquivOmni` | `omnibig = ostepsinto` |
 | 15 | `coomnibig_eq_partial` | `EquivOmni` | `coomnibig = partial'` |
 | 16 | `stepsinf_eq_coomnidiv` | `EquivOmni` | `stepsinf = coomnidiv` |
+| 17 | `SepLogicSmall.triple_frame` | `SepLogicSmall` | the frame rule for small-step triples |
+| 18 | `SepLogicOmniBig.triple_frame` | `SepLogicOmniBig` | the frame rule for omni-big-step triples |
+| 19 | `SepLogicOmniSmall.triple_frame` | `SepLogicOmniSmall` | the frame rule for omni-small-step triples |
+| 20 | `SLGhost.triple_sound` | `SepLogicWithGhostOmniBig` | triples with ghost state are sound for `omnibig` |
 
 ## Differences from the Rocq development
 
+Each file's header table lists its differences in full. The ones that affect several files:
+
 | # | Rocq | Lean | Reason |
 | - | ---- | ---- | ------ |
-| 1 | TLC `fmap loc val` (`LibSepFmap.v`, 1,263 lines) | Mathlib `Finmap`, with `Fmap.indom`, `update`, `read`, `remove`, `union`, `disjoint` as abbreviations | Mathlib already has finite maps |
-| 2 | `exists_fresh` | `Fmap.exists_fresh`, from CSLib's `Cslib.HasFresh ℕ` | CSLib provides fresh-name generation |
+| 1 | TLC finite maps: record `fmap` of a partial function and a finiteness proof (`LibSepFmap.v`) | `fmap A B := Finmap (fun _ : A => B)`; every Rocq operation defined from the Mathlib operation, with `fmap_data_*` lemmas showing it computes the Rocq partial function; table in `LibSepFmap.lean` | Mathlib already has finite maps |
+| 2 | TLC classical logic (`If`, `Inhab`, `arbitrary`) | `[DecidableEq A]` on map keys, `Classical` for `Prop`-valued filters, `Inhabited` and `default` | Mathlib's `Finmap` operations need decidable key equality |
 | 3 | `Z.quot` | `Int.tdiv` | both truncate toward zero |
 | 4 | `CoInductive` with `cofix` | Lean `coinductive`; `X.coind` is the coinduction principle in functor form | Lean has no `cofix` |
 | 5 | none | `costepsinto.functor_*`, `coomnibig.functor_*` intro lemmas (13) | Lean allows the internal functor constructors only in the defining module |
 | 6 | `partial` | `partial'` | `partial` is a Lean keyword |
 | 7 | `Empty` | `Omni.Empty` where the bare name would be ambiguous | collides with Lean's empty type |
-| 8 | coercion `trm_app >-> Funclass` | explicit `trm_app` | Lean's coercion to functions does not chain through `prim → val → trm` |
+| 8 | coercion `trm_app >-> Funclass`; coercion `loc >-> val` | explicit `trm_app`; explicit `val_loc` | Lean's coercion to functions does not chain through `prim → val → trm`; a `Coe ℕ val` would apply to every numeral |
 | 9 | `stepsinto_let` in both `Small.v` and `EquivOmni.v` | one copy, in `Small.lean` | identical statements; Lean has one namespace |
 | 10 | `coomnibig_inv_step` by `induction t` | structural recursion on `t` | Lean's `induction` tactic does not handle the mutual `trm`/`val` type |
 | 11 | `Parameter compile`, `Parameter omni_forward_preservation_for_compile` | section `variable`s | avoids adding axioms |
-| 12 | `strongestpost_one` | also `strongestpost_eq_exactly`, for any output state | `pomnibig_of_omnibig` needs it for `set` and `free` |
+| 12 | `SepLogic*.v` each define `triple` at top level, and are never loaded together | namespaces `Omni.SepLogicSmall`, `Omni.SepLogicOmniBig`, `Omni.SepLogicOmniSmall`, `Omni.SLGhost`, `Omni.SLCredits` | the root module imports all of them |
+| 13 | module types and functors (`GhostState`, `SLGhost`, `GhostStateCredits`, `Tick`) in `SepLogicWithGhostOmniBig.v` | `class GhostState`, namespaces with `variable [GhostState heap]`, an `instance`, `structure Tick` | Lean has no module system; each `Parameter` becomes a class or structure field, so no axiom is added |
+| 14 | notations `\[]`, `\[P]`, `~~>`, `\*`, `\*+`, `\-*`, `\--*`, `\exists`, `\forall` | the same tokens, scoped in `Omni.SepLogic` | precedences rescaled to Lean's |
+| 15 | Ltac tactics (`xsimpl`, `xchange`, `fmap_eq`, `fmap_disjoint`, `case_var`, …) and `Hint` databases | Lean macros and `elab`s with the same names; no hint databases | the generic-heap `xsimpl` in `SepLogicWithGhostOmniBig.lean` handles fewer cases than the one in `SepLogicCommon.lean` (see that file's table) |
 
-The 27 added theorems are: 7 `Fmap` lemmas in `Syntax`, 5 `coind` principles, 13 functor
-intro lemmas, `strongestpost_eq_exactly`, and `costepsinto_val_inv`.
+Added theorems that have no Rocq counterpart include the `fmap_data_*` lemmas and helper lemmas in `LibSepFmap`, the 5 `coind` principles, the 13 functor intro lemmas, `strongestpost_eq_exactly`, `costepsinto_val_inv`, `reducible_frame` and `step_frame_inv` in `SepLogicSmall`, and the `xsimpl` helper lemmas in `SepLogicCommon`.

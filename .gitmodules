@@ -1,16 +1,16 @@
 [submodule "formalmetacoq"]
-	path = formalmetacoq
+	path = RocqDevelopments/formalmetacoq
 	url = https://github.com/charguer/formalmetacoq.git
 	ignore = untracked
 [submodule "Stlc_deBruijn"]
-	path = Stlc_deBruijn
+	path = OtherModels/Stlc_deBruijn
 	url = https://github.com/ElifUskuplu/Stlc_deBruijn.git
 	ignore = untracked
 [submodule "Metatheory"]
-	path = Metatheory
+	path = OtherModels/Metatheory
 	url = https://github.com/Arthur742Ramos/Metatheory.git
 	ignore = untracked
 [submodule "HigherLambdaModel"]
-	path = HigherLambdaModel
+	path = OtherModels/HigherLambdaModel
 	url = https://github.com/Arthur742Ramos/HigherLambdaModel.git
 	ignore = untracked

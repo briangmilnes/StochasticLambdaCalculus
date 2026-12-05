@@ -1,0 +1,16 @@
+name = "QuasiBorel"
+version = "0.1.0"
+defaultTargets = ["QuasiBorel"]
+# Share the repository's dependency checkout with `UnivSemSLC/` and `omnisemantics/`. All three
+# use cslib-frontier's pins: CSLib `5d861be6` and, through it, Mathlib `31ce06ea`.
+packagesDir = "../.lake/packages"
+
+# cslib-frontier, from the local checkout. CSLib and Mathlib come transitively through its
+# pins; they are not pinned here.
+[[require]]
+name = "cslib-frontier"
+path = "../../cslib-frontier"
+
+[[lean_lib]]
+name = "QuasiBorel"
+allowNonModules = true
