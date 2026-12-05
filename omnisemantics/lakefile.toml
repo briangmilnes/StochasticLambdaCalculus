@@ -1,0 +1,20 @@
+name = "Omnisemantics"
+version = "0.1.0"
+defaultTargets = ["Omnisemantics"]
+# Share the parent project's dependency checkout: same Mathlib and CSLib revisions.
+packagesDir = "../.lake/packages"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "c3e54abe1031ad2c00d9423afce9afacd1d77263"
+
+[[require]]
+name = "cslib"
+git = "https://github.com/leanprover/cslib"
+rev = "8b510d014295ed2c2334a379a7c96561a1603dc4"
+
+[[lean_lib]]
+name = "Omnisemantics"
+allowNonModules = true

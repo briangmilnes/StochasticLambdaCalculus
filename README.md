@@ -19,6 +19,7 @@ and hopefully to formalize its semantics using Chargeurard's et al.'s Omnisemant
 | 5 | `Metatheory/` | Arthur Ramos's Lean 4 framework for confluence and strong normalization of λ-calculi with products and sums (submodule) |
 | 6 | `HigherLambdaModel/` | Arthur Ramos's Lean 4 formalization of higher λ-models and the K∞ homotopy λ-model for the untyped λ-calculus (submodule) |
 | 7 | `docs/` | Documentation |
+| 8 | `omnisemantics/` | A separate Lean project (Mathlib, CSLib): a port of `formalmetacoq/omni/`, covering small-step, big-step, omni-small-step and omni-big-step semantics and their equivalences |
 
 ## Build
 
@@ -53,13 +54,15 @@ then omnisemantics and Lean.
 | 9 | Computing with Capsules | Jeannin, Kozen | `Kozen2011-ComputingWithCapsules.pdf` |
 | 10 | Computing with Capsules, Cornell CS 6110 lecture notes, Spring 2012, with highlights | Jeannin, Kozen | `Kozen2011-ComputingWithCapsules-CS6110Highlights.pdf` |
 | 11 | A Lambda-Calculus Foundation for Universal Probabilistic Programming | Borgström, Dal Lago, Gordon, Szymczak | `Borgstrom2016-arXiv1512.08990.pdf` |
-| 12 | Universal Semantics for the Stochastic λ-Calculus | Azevedo de Amorim, Kozen, Mardare, Panangaden, Roberts | `Amorim2021-UniversalSemanticsStochasticLambda.pdf` |
-| 13 | Engineering Formal Metatheory | Aydemir, Charguéraud, Pierce, Pollack, Weirich | `Aydemir2008-EngineeringFormalMetatheory.pdf` |
-| 14 | The Locally Nameless Representation | Charguéraud | `Chargueraud2012-LocallyNamelessRepresentation.pdf` |
-| 15 | Omnisemantics: Smooth Handling of Nondeterminism | Charguéraud, Chlipala, Erbsen, Gruetter | `Chargueraud2023-Omnisemantics.pdf` |
-| 16 | Foundational Integration Verification of a Cryptographic Server | Erbsen, Philipoom, Jamner, Lin, Gruetter, Pit-Claudel, Chlipala | `Erbsen2024-FoundationalIntegrationVerificationCryptoServer.pdf` |
-| 17 | A Metaprogramming Framework for Formal Verification | Ebner, Ullrich, Roesch, Avigad, de Moura | `Ebner2017-LeanMetaprogrammingFramework.pdf` |
-| 18 | A Modular Lean 4 Framework for Confluence and Strong Normalization of Lambda Calculi with Products and Sums | Ramos, de Oliveira, de Queiroz, de Veras | `Ramos2025-MetatheoryLean4ConfluenceStrongNormalization.pdf` |
+| 12 | A Convenient Category for Higher-Order Probability Theory (LICS 2017, arXiv:1701.02547) | Heunen, Kammar, Staton, Yang | `Heunen2017-ConvenientCategoryHigherOrderProbability.pdf` |
+| 13 | The Semantic Structure of Quasi-Borel Spaces (PPS 2018) | Heunen, Kammar, Moss, Ścibior, Staton, Vákár, Yang | `Heunen2018-SemanticStructureQuasiBorelSpaces.pdf` |
+| 14 | Universal Semantics for the Stochastic λ-Calculus | Azevedo de Amorim, Kozen, Mardare, Panangaden, Roberts | `Amorim2021-UniversalSemanticsStochasticLambda.pdf` |
+| 15 | Engineering Formal Metatheory | Aydemir, Charguéraud, Pierce, Pollack, Weirich | `Aydemir2008-EngineeringFormalMetatheory.pdf` |
+| 16 | The Locally Nameless Representation | Charguéraud | `Chargueraud2012-LocallyNamelessRepresentation.pdf` |
+| 17 | Omnisemantics: Smooth Handling of Nondeterminism | Charguéraud, Chlipala, Erbsen, Gruetter | `Chargueraud2023-Omnisemantics.pdf` |
+| 18 | Foundational Integration Verification of a Cryptographic Server | Erbsen, Philipoom, Jamner, Lin, Gruetter, Pit-Claudel, Chlipala | `Erbsen2024-FoundationalIntegrationVerificationCryptoServer.pdf` |
+| 19 | A Metaprogramming Framework for Formal Verification | Ebner, Ullrich, Roesch, Avigad, de Moura | `Ebner2017-LeanMetaprogrammingFramework.pdf` |
+| 20 | A Modular Lean 4 Framework for Confluence and Strong Normalization of Lambda Calculi with Products and Sums | Ramos, de Oliveira, de Queiroz, de Veras | `Ramos2025-MetatheoryLean4ConfluenceStrongNormalization.pdf` |
 
 Missing from `papers/`:
 
