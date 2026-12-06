@@ -10,7 +10,7 @@ Three reading lists and one table:
 1. the paper, section by section, with the Lean file that formalizes each section;
 2. the Lean files of `/home/milnes/projects/StochasticLambdaCalculus/omnisemantics/`, each after every file it imports, with its Rocq source;
 3. the Mathlib files the port uses;
-4. a table of the 16 main results with their line numbers.
+4. a table of the 22 main results with their line numbers.
 
 Each list entry is a numbered title line, then the absolute path alone on its own line, then a summary.
 
@@ -36,7 +36,7 @@ Charguéraud, Chlipala, Erbsen, Gruetter, "Omnisemantics: Smooth Handling of Non
 | 12 | §6.1 Motivation for forward simulations | 23 | yes | none |
 | 13 | §6.2 Correctness via forward simulations | 25 | yes | `OmniBig.lean`, `compile_correct` |
 | 14 | §5.1–5.3, §5.5 Separation-logic triples | 19 | yes | `SepLogicCommon.lean`, `SepLogicSmall.lean`, `SepLogicOmniBig.lean`, `SepLogicOmniSmall.lean`, `SepLogicWithGhostOmniBig.lean` |
-| 15 | §4 Type-safety proofs | 14 | optional | not in `omni/`; the Rocq proofs are in `RocqDevelopments/formalmetacoq/ln/` (`STLC_Ref_Soundness_*`, `Fsub_Soundness_OmniSmall`) |
+| 15 | §4 Type-safety proofs | 14 | optional | `Models/STLC/STLC_Ref_Soundness_*.lean`, `Models/Fsub/Fsub_Soundness_OmniSmall.lean`; Rocq sources in `RocqDevelopments/formalmetacoq/ln/` |
 | 16 | §6.3–6.6 Compiler case studies | 25 | optional | not ported |
 | 17 | §7 Related work, §8 Conclusion | 32 | optional | none |
 
@@ -111,7 +111,33 @@ The same rules for triples on `ostepsinto`, with `pstar` and the frame lemmas `o
 /home/milnes/projects/StochasticLambdaCalculus/omnisemantics/Omnisemantics/SepLogicWithGhostOmniBig.lean
 Separation logic over a heap with ghost state, generic in `class GhostState` (Rocq module type), then instantiated with time credits (`GhostStateCredits`, `SLCredits`) and a tick counter (`TickImpl`). `triple_sound` (line 347) proves the triples sound for `omnibig`. 144 theorems.
 
-16. `README.md`
+Entries 16–21 are the paper's §4 type-soundness proofs. Their Rocq sources are in `/home/milnes/projects/StochasticLambdaCalculus/RocqDevelopments/formalmetacoq/ln/` and use TLC's `LibLN`; the Lean files use CSLib's locally nameless infrastructure instead. They do not import entries 1–15.
+
+16. `Models/STLC/STLC_Ref_Definitions.lean`, 245 lines; Rocq `STLC_Ref_Definitions.v`, 274 lines
+/home/milnes/projects/StochasticLambdaCalculus/omnisemantics/Omnisemantics/Models/STLC/STLC_Ref_Definitions.lean
+STLC with references, locally nameless: `typ` (line 69), `trm` (line 83), `term` (line 117), `sto_ok` (line 136), `typing` (line 146), `value` (line 168), `red` (line 186), and `soundness` (line 243). 0 theorems.
+
+17. `Models/STLC/STLC_Ref_Infrastructure.lean`, 289 lines; Rocq `STLC_Ref_Infrastructure.v`, 251 lines
+/home/milnes/projects/StochasticLambdaCalculus/omnisemantics/Omnisemantics/Models/STLC/STLC_Ref_Infrastructure.lean
+Opening and substitution lemmas (`open_rec_term`, `subst_open`, `subst_intro`, `subst_term`, `open_term`) and regularity (`typing_regular`, `value_regular`, `red_regular`). 16 theorems.
+
+18. `Models/STLC/STLC_Ref_Soundness_Common.lean`, 226 lines; Rocq `STLC_Ref_Soundness_Common.v`, 85 lines
+/home/milnes/projects/StochasticLambdaCalculus/omnisemantics/Omnisemantics/Models/STLC/STLC_Ref_Soundness_Common.lean
+Lemmas shared by entries 19 and 20: 15 environment lemmas on CSLib `Context` (`binds_*`, `ok_*`, `extends_*`) that TLC's `LibEnv` supplies in Rocq, then `typing_weaken`, `typing_subst`, `typing_stability`, `sto_typing_push`, `sto_typing_set`. 20 theorems.
+
+19. `Models/STLC/STLC_Ref_Soundness_OmniBig.lean`, 273 lines; Rocq `STLC_Ref_Soundness_OmniBig.v`, 311 lines
+/home/milnes/projects/StochasticLambdaCalculus/omnisemantics/Omnisemantics/Models/STLC/STLC_Ref_Soundness_OmniBig.lean
+Coinductive omni-big-step `coomnibig` (line 29) and `coomnibig_soundness_result` (line 266). Lean also proves `coomnibig_soundness_result_without_guard_condition` (line 270), which ends in `Abort` in Rocq. 11 theorems.
+
+20. `Models/STLC/STLC_Ref_Soundness_OmniSmall.lean`, 364 lines; Rocq `STLC_Ref_Soundness_OmniSmall.v`, 196 lines
+/home/milnes/projects/StochasticLambdaCalculus/omnisemantics/Omnisemantics/Models/STLC/STLC_Ref_Soundness_OmniSmall.lean
+Coinductive `omnismall` (line 27), `omnismall_equiv_red` (line 235), `omnismall_soundness_result` (line 264), `soundness_of_omnismall_soundness` (line 350). Rocq takes `omnismall_equiv_red` as a `Parameter`, and that `Parameter` is inconsistent; Lean proves it under the added hypotheses `term c.1` and `sto_ok c.2`. The Rocq proof of `False` is `/home/milnes/projects/StochasticLambdaCalculus/omnisemantics/RocqChecks/STLC_Ref_OmniSmall_Inconsistent.v`. 10 theorems.
+
+21. `Models/Fsub/Fsub_Soundness_OmniSmall.lean`, 290 lines; Rocq `Fsub_Soundness_OmniSmall.v`, 109 lines
+/home/milnes/projects/StochasticLambdaCalculus/omnisemantics/Omnisemantics/Models/Fsub/Fsub_Soundness_OmniSmall.lean
+System F<: on CSLib. Coinductive `omnismall` (line 62) with Arthur's 5 constructors plus 7 for CSLib's let, inl, inr, and case; `omnismall_soundness_result` (line 195) follows Arthur's proof, `omnismall_soundness_result'` (line 284) derives it from CSLib's progress and preservation. Read the header table for the correspondence. 8 theorems.
+
+22. `README.md`
 /home/milnes/projects/StochasticLambdaCalculus/omnisemantics/README.md
 Build status, the file mapping, and the differences from the Rocq development that affect several files. Read it after entry 5 if a Lean construct does not match the Rocq source.
 
@@ -141,3 +167,9 @@ The finite maps behind `LibSepFmap.lean`: `Finmap` (line 69), `lookup` (line 241
 | 14 | `omnibig_iff_ostepsinto` | `EquivOmni.lean` | 158 | §3.4 |
 | 15 | `coomnibig_eq_partial` | `EquivOmni.lean` | 347 | §2.4 |
 | 16 | `stepsinf_eq_coomnidiv` | `EquivOmni.lean` | 353 | §2.4 |
+| 17 | `coomnibig_soundness_result` | `Models/STLC/STLC_Ref_Soundness_OmniBig.lean` | 266 | §4 |
+| 18 | `coomnibig_soundness_result_without_guard_condition` | `Models/STLC/STLC_Ref_Soundness_OmniBig.lean` | 270 | §4 |
+| 19 | `omnismall_equiv_red` | `Models/STLC/STLC_Ref_Soundness_OmniSmall.lean` | 235 | §4 |
+| 20 | `omnismall_soundness_result` | `Models/STLC/STLC_Ref_Soundness_OmniSmall.lean` | 264 | §4 |
+| 21 | `soundness_of_omnismall_soundness` | `Models/STLC/STLC_Ref_Soundness_OmniSmall.lean` | 350 | §4 |
+| 22 | `omnismall_soundness_result` | `Models/Fsub/Fsub_Soundness_OmniSmall.lean` | 195 | §4 |
