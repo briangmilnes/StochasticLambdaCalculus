@@ -69,6 +69,40 @@ The rows are in import order.
 | 15 | `Omnisemantics/SepLogicWithGhostOmniBig.lean` | 1,853 | 144 | 1,257 | 144 | separation logic with ghost state (`class GhostState`), time credits, `triple_sound`, `TickImpl` |
 | | Total | 7,135 | 420 | 5,837 | 458 | |
 
+## Models: type soundness by omnisemantics
+
+`Omnisemantics/Models/` ports the type-soundness applications of §4 of the paper. They come
+from `RocqDevelopments/formalmetacoq/ln/`, not from `omni/`: each Rocq file defines its own omni
+judgment for a locally nameless language and uses TLC's `LibLN`. The Lean files use CSLib's
+locally nameless infrastructure instead (`HasFresh`, `Finset` cofinite quantification,
+`Context`). They do not import the files of the table above.
+
+| # | Lean file | Rocq file | Rocq lines / lemmas | Lean lines / theorems | Namespace |
+| - | --------- | --------- | ------------------- | --------------------- | --------- |
+| 1 | `Models/STLC/STLC_Ref_Definitions.lean` | `STLC_Ref_Definitions.v` | 274 / 0 | 245 / 0 | `Omni.Models.STLC_Ref` |
+| 2 | `Models/STLC/STLC_Ref_Infrastructure.lean` | `STLC_Ref_Infrastructure.v` | 251 / 14 | 289 / 16 | `Omni.Models.STLC_Ref` |
+| 3 | `Models/STLC/STLC_Ref_Soundness_Common.lean` | `STLC_Ref_Soundness_Common.v` | 85 / 4 | 226 / 20 | `Omni.Models.STLC_Ref` |
+| 4 | `Models/STLC/STLC_Ref_Soundness_OmniBig.lean` | `STLC_Ref_Soundness_OmniBig.v` | 311 / 8 | 273 / 11 | `Omni.Models.STLC_Ref.Soundness_OmniBig` |
+| 5 | `Models/STLC/STLC_Ref_Soundness_OmniSmall.lean` | `STLC_Ref_Soundness_OmniSmall.v` | 196 / 3 | 364 / 10 | `Omni.Models.STLC_Ref.Soundness_OmniSmall` |
+| 6 | `Models/Fsub/Fsub_Soundness_OmniSmall.lean` | `Fsub_Soundness_OmniSmall.v` | 109 / 2 | 290 / 8 | `Omni.Models.Fsub` |
+
+- `Models/Fsub/` is built on CSLib's System F<: (`Cslib/Languages/LambdaCalculus/LocallyNameless/Fsub/`),
+  not on a port of the Rocq `Fsub_Definitions.v`, `Fsub_Infrastructure.v` and `Fsub_Soundness.v`.
+  CSLib's language adds `let'`, `inl`, `inr`, `case`, so `omnismall` has Arthur's 5 rules plus 7.
+  `omnismall_soundness_result` follows Arthur's proof; `omnismall_soundness_result'` derives the
+  same statement from CSLib's `Typing.progress` and `Typing.preservation`.
+- `STLC_Ref_Soundness_OmniSmall.v` assumes `omnismall_equiv_red` as a `Parameter`, and that
+  `Parameter` is false: `omnismall_app_1` and `omnismall_set_1` lack the `term t2` premise and
+  `omnismall_rand` lacks the `sto_ok` premise of the matching reduction rules. The Rocq kernel
+  accepts a proof of `False` from it: `RocqChecks/STLC_Ref_OmniSmall_Inconsistent.v`, with its log
+  `RocqChecks/STLC_Ref_OmniSmall_Inconsistent.log`. The Lean port proves `omnismall_equiv_red` with
+  the extra hypotheses `term c.1` and `sto_ok c.2`, which every well-typed configuration
+  satisfies, so the end-to-end soundness theorem is unaffected.
+- `coomnibig_soundness_result_without_guard_condition` ends in `Abort` in Rocq (the guard
+  condition rejects it); Lean states it and proves it from `coomnibig_soundness_result`.
+- `#print axioms` on the soundness theorems of rows 4–6 gives only `propext`, `Classical.choice`,
+  `Quot.sound`.
+
 ## Main results
 
 | # | Theorem | File | Statement |

@@ -1,0 +1,21 @@
+File "./STLC_Ref_OmniSmall_Inconsistent.v", line 17, characters 0-30:
+Warning: Notations "exists ! _ .. _ , _" defined at level 200 with arguments
+binder and "exists ! _ , _" defined at level 200 with arguments name
+have incompatible prefixes. One of them will likely not work.
+[notation-incompatible-prefix,parsing,default]
+File "./STLC_Ref_OmniSmall_Inconsistent.v", line 17, characters 0-30:
+Warning: Notations "exists ! _ .. _ , _" defined at level 200 with arguments
+binder and "exists ! _ : _ , _" defined at level 200 with arguments name
+have incompatible prefixes. One of them will likely not work.
+[notation-incompatible-prefix,parsing,default]
+Axioms:
+prop_ext : forall P Q : Prop, P <-> Q -> P = Q
+omnismall_equiv_red :
+  forall (c : conf) (P : conf -> Prop),
+  omnismall c P <->
+  (exists c' : conf, c --> c') /\ (forall c' : conf, c --> c' -> P c')
+indefinite_description :
+  forall (A : Type) (P : A -> Prop), (exists y, P y) -> {x : A | P x}
+fun_ext_dep :
+  forall (A : Type) (B : A -> Type) (f g : forall x : A, B x),
+  (forall x : A, f x = g x) -> f = g
