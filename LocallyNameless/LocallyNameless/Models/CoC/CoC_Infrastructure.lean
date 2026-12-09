@@ -57,7 +57,7 @@ Lemmas (35):
 | 35 | `notin_fv_from_binds'`     | `notin_fv_from_binds'`     | |
 
 Added helpers: `subst_intro_rec`, `subst_open_rec`, `close_open_var_rec`, `close_open_var`,
-`fv_open_rec_sub`, `lc_wf_cons_inv` (the inversion of `wf (E & x ~ U)` that Arthur repeats
+`fv_open_rec_sub`, `wf_cons_inv` (the inversion of `wf (E & x ~ U)` that Arthur repeats
 inline as `inversions W; false (empty_push_inv _); destruct (eq_push_inv _)`), and the
 `HOIST` lemma `binds_not_middle_inv` (TLC `LibEnv`).
 
@@ -516,14 +516,14 @@ theorem ok_from_wf {E : env trm} (h : wf E) : ok E := by
 
 /-- The inversion of `wf (E & x ~ U)`: Arthur's inline
 `inversions W; false (empty_push_inv _); destruct (eq_push_inv _)`. -/
-theorem lc_wf_cons_inv {E : env trm} {x : Atom} {U : trm} (h : wf (E & x ~ U)) :
+theorem wf_cons_inv {E : env trm} {x : Atom} {U : trm} (h : wf (E & x ~ U)) :
     ∃ i, x ∉ dom E ∧ typing E U (.type i) := by
   cases h with
   | cons hx ht => exact ⟨_, hx, ht⟩
 
 theorem wf_push_inv {E : env trm} {x : Atom} {U : trm} (h : wf (E & x ~ U)) :
     wf E ∧ lc U := by
-  obtain ⟨_, _, ht⟩ := lc_wf_cons_inv h
+  obtain ⟨_, _, ht⟩ := wf_cons_inv h
   exact ⟨(regular_typing ht).1, (regular_typing ht).2.2.2.1⟩
 
 theorem term_from_binds_in_wf {x : Atom} {E : env trm} {U : trm} (hw : wf E)
@@ -592,7 +592,7 @@ theorem typing_fresh {E : env trm} {t T : trm} {x : Atom} (h : typing E t T)
 
 theorem notin_fv_from_wf {E F : env trm} {x : Atom} {V : trm} (h : wf (E & x ~ V & F)) :
     x ∉ fv V := by
-  obtain ⟨_, hx, ht⟩ := lc_wf_cons_inv (wf_left h)
+  obtain ⟨_, hx, ht⟩ := wf_cons_inv (wf_left h)
   exact typing_fresh ht hx
 
 theorem notin_fv_from_binds {x y : Atom} {U : trm} {E : env trm} (hw : wf E)
@@ -600,7 +600,7 @@ theorem notin_fv_from_binds {x y : Atom} {U : trm} {E : env trm} (hw : wf E)
   induction E using env_ind with
   | h0 => exact absurd hb binds_empty_inv
   | h1 E z V ih =>
-    obtain ⟨_, _, ht⟩ := lc_wf_cons_inv hw
+    obtain ⟨_, _, ht⟩ := wf_cons_inv hw
     have hxE : x ∉ dom E := by
       simp only [dom_concat, Finset.mem_union, not_or] at hx
       exact hx.1
@@ -611,7 +611,7 @@ theorem notin_fv_from_binds {x y : Atom} {U : trm} {E : env trm} (hw : wf E)
 theorem notin_fv_from_binds' {E F : env trm} {x : Atom} {V : trm} {y : Atom} {U : trm}
     (h : wf (E & x ~ V & F)) (hb : binds y U E) : x ∉ fv U := by
   have hw := wf_left h
-  obtain ⟨_, hx, _⟩ := lc_wf_cons_inv hw
+  obtain ⟨_, hx, _⟩ := wf_cons_inv hw
   exact notin_fv_from_binds (wf_push_inv hw).1 hb hx
 
 end LN.CoC
