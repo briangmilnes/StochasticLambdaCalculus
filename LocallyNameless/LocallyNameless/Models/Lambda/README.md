@@ -1,0 +1,24 @@
+# Lambda: the pure λ-calculus
+
+<style>
+.md-reader__markdown-content, .markdown-body, main, article { max-width: none !important; width: auto !important; }
+.md-reader__markdown-content td, .md-reader__markdown-content th { min-width: 0 !important; padding: .3em .8em !important; }
+</style>
+
+Language: untyped λ-terms in the locally nameless representation, with full β-reduction,
+call-by-value reduction, and parallel reduction. Arthur's files are in
+`/home/milnes/projects/StochasticLambdaCalculus/RocqDevelopments/formalmetacoq/ln/`;
+line and lemma counts are from `wc -l` and `grep -cE '^(Lemma|Theorem|Corollary)'` at
+formalmetacoq commit `1308fc39`. Lean counts are `wc -l` and `grep -c '^theorem'`.
+
+| # | Lean file | Lines | Theorems | Arthur's file (lines / lemmas) | Main results |
+| - | --------- | ----- | -------- | ------------------------------ | ------------ |
+| 1 | `Lambda_Definitions.lean` | 102 | 0 | `Lambda_Definitions.v` | `trm`, `open_rec`, `lc`, `body`, `beta`, `value`, `cbv`, `beta_star` |
+| 2 | `Lambda_Infrastructure.lean` | 607 | 52 | `Lambda_Infrastructure.v` (21 lemmas) | paper §3 lemmas; `red_*` properties; `open_var_inj`, `close_var_spec`; `para`; `red_regular_beta`, `red_regular_beta_star`, `red_regular_para`, `red_regular_para_iter` |
+| 3 | `Lambda_ChurchRosser.lean` | 360 | 26 | `Lambda_ChurchRosser.v` (307 / 25) | `para_confluence`, `para_iter_confluence`, `beta_star_confluence`, `beta_church_rosser` |
+
+Not modeled here: `Lambda_JAR_paper.v` (the paper's appendix; covered by files 1–2, except
+`close_var_inj`, `lc_induct_size`, and the primed `lc'` duplicates).
+
+`#print axioms` of `para_confluence`, `beta_star_confluence`, and `beta_church_rosser`:
+`propext`, `Classical.choice`, `Quot.sound`. All three files: 0 `sorry`, 0 `axiom`.

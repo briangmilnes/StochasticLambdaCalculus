@@ -68,8 +68,39 @@ Differences from the paper:
 3. §3.8 proves rows 2, 6, and 19 by induction on `lc` with two technical lemmas, and
    mentions induction on `lc at k` as an alternative. This file takes the alternative: it
    proves row 3 first and then proves rows 2, 6, and 19 by structural induction at level k.
+
+Arthur's `Lambda_Infrastructure.v` (21 lemmas), for `Lambda_ChurchRosser.lean`:
+
+| #  | Rocq lemma              | Lean                                                         |
+| -- | ----------------------- | ------------------------------------------------------------ |
+| 1  | `open_rec_term_core`    | not needed: `open_rec_lc` is proved through `lc_at` (difference 3) |
+| 2  | `open_rec_term`         | `open_rec_lc`                                                |
+| 3  | `subst_fresh`           | `subst_fresh`                                                |
+| 4  | `subst_open`            | `subst_open`                                                 |
+| 5  | `subst_open_var`        | `subst_open_var` (equation reversed)                         |
+| 6  | `subst_intro`           | `subst_intro` (no `term u` premise, difference 2)            |
+| 7  | `subst_term`            | `subst_lc`                                                   |
+| 8  | `subst_body`            | `subst_body`                                                 |
+| 9  | `term_abs_to_body`      | `lc_abs_iff_body` (→)                                        |
+| 10 | `body_to_term_abs`      | `lc_abs_iff_body` (←)                                        |
+| 11 | `open_term`             | `open_lc`                                                    |
+| 12 | `open_var_inj`          | `open_var_inj`                                               |
+| 13 | `close_var_rec_open`    | not needed: `close_var_lc` is proved through `lc_at`         |
+| 14 | `close_var_fresh`       | `close_var_fresh`                                            |
+| 15 | `close_var_body`        | `close_var_lc`                                               |
+| 16 | `close_var_open`        | `open_close_var` (equation reversed)                         |
+| 17 | `close_var_spec`        | `close_var_spec`                                             |
+| 18 | `red_regular_beta`      | `red_regular_beta`                                           |
+| 19 | `red_regular_beta_star` | `red_regular_beta_star`, on `star_ lc beta`                  |
+| 20 | `red_regular_para`      | `red_regular_para`                                           |
+| 21 | `red_regular_para_iter` | `red_regular_para_iter`, on `iter_ para`                     |
+
+Arthur's definitions `red_regular`, `red_refl`, `red_in`, `red_all`, `red_out`, `red_rename`,
+`red_through` (lines 89–117) have the same Lean names. `lc_abs_of_lc_open` (`lc (t^u) ⇒
+lc (abs t)`) is added; Arthur obtains it by `apply_fresh term_abs` in `beta_star_abs`.
 -/
 import LocallyNameless.Models.Lambda.Lambda_Definitions
+import LocallyNameless.LibRelation
 
 namespace LN
 
@@ -501,5 +532,76 @@ theorem beta_star_regular {t t' : trm} (h : beta_star t t') : lc t ∧ lc t' := 
   induction h with
   | refl h => exact ⟨h, h⟩
   | head h1 _ ih => exact ⟨(beta_regular h1).1, ih.2⟩
+
+/-! ## Additional results on primitive operations (`Lambda_Infrastructure.v` lines 264–339) -/
+
+/-- `open_var_inj`: opening with a fresh variable is injective. Proof of
+`Lambda_JAR_paper.v` line 211, from `close_open_var`. -/
+theorem open_var_inj {x : Atom} {t1 t2 : trm} (h1 : x ∉ fv t1) (h2 : x ∉ fv t2)
+    (h : t1 ^ fvar x = t2 ^ fvar x) : t1 = t2 := by
+  rw [← close_open_var h1, ← close_open_var h2, h]
+
+/-- `close_var_fresh`: `x # \x t`. -/
+theorem close_var_fresh (x : Atom) (t : trm) : x ∉ fv (close_var x t) := by
+  simp [close_var_fv]
+
+/-- `close_var_spec`: a locally closed `t` is `u^x` for a body `u` with `x # u`. -/
+theorem close_var_spec {t : trm} (x : Atom) (h : lc t) :
+    ∃ u, t = u ^ fvar x ∧ body u ∧ x ∉ fv u :=
+  ⟨close_var x t, (open_close_var h).symm, close_var_lc x h, close_var_fresh x t⟩
+
+/-- `lc (t^u) ⇒ lc (abs t)`, for any `u`; used where Arthur applies `term_abs` to a hypothesis
+`term (t ^ x)`. -/
+theorem lc_abs_of_lc_open {t u : trm} (h : lc (t ^ u)) : lc (abs t) := by
+  rw [lc_iff_lc_at] at h ⊢
+  exact lc_at_of_open_rec h
+
+/-! ## Properties of relations (`Lambda_Infrastructure.v` lines 89–117) -/
+
+/-- `red_regular R`: `R` relates only locally closed terms. -/
+def red_regular (R : Relation trm) : Prop := ∀ t t', R t t' → lc t ∧ lc t'
+
+/-- `red_refl R`: `R` is reflexive on locally closed terms. -/
+def red_refl (R : Relation trm) : Prop := ∀ t, lc t → R t t
+
+/-- `red_in R`: substituting `R`-related terms into a locally closed term gives related terms. -/
+def red_in (R : Relation trm) : Prop :=
+  ∀ t x u u', lc t → R u u' → R (subst x u t) (subst x u' t)
+
+/-- `red_all R`: substitution of `R`-related terms into `R`-related terms. -/
+def red_all (R : Relation trm) : Prop :=
+  ∀ x t t', R t t' → ∀ u u', R u u' → R (subst x u t) (subst x u' t')
+
+/-- `red_out R`: `R` is stable under substitution of a locally closed term. -/
+def red_out (R : Relation trm) : Prop :=
+  ∀ x u t t', lc u → R t t' → R (subst x u t) (subst x u t')
+
+/-- `red_rename R`: an `R` step between openings by a fresh `x` holds for every `y`. -/
+def red_rename (R : Relation trm) : Prop :=
+  ∀ x t t' y, x ∉ fv t → x ∉ fv t' → R (t ^ fvar x) (t' ^ fvar x) → R (t ^ fvar y) (t' ^ fvar y)
+
+/-- `red_through R`: `R` passes through opening. -/
+def red_through (R : Relation trm) : Prop :=
+  ∀ x t1 t2 u1 u2, x ∉ fv t1 → x ∉ fv u1 → R (t1 ^ fvar x) (u1 ^ fvar x) → R t2 u2 →
+    R (t1 ^ t2) (u1 ^ u2)
+
+/-! ## Regularity, in Arthur's `red_regular` form (`Lambda_Infrastructure.v` lines 368–396) -/
+
+theorem red_regular_beta : red_regular beta := fun _ _ h => beta_regular h
+
+theorem red_regular_beta_star : red_regular (star_ lc beta) := by
+  intro t t' h
+  induction h with
+  | refl h => exact ⟨h, h⟩
+  | trans _ _ ih1 ih2 => exact ⟨ih1.1, ih2.2⟩
+  | step h => exact beta_regular h
+
+theorem red_regular_para : red_regular para := fun _ _ h => para_regular h
+
+theorem red_regular_para_iter : red_regular (iter_ para) := by
+  intro t t' h
+  induction h with
+  | trans _ _ ih1 ih2 => exact ⟨ih1.1, ih2.2⟩
+  | step h => exact para_regular h
 
 end LN
