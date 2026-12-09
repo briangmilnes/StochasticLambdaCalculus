@@ -6,11 +6,91 @@
 </style>
 
 Language, from the header of Arthur's `STLC_Data_Definitions.v`: "Safety for STLC with Datatypes".
-
-Nothing is modeled here yet. Arthur's files are in
+The language adds `fix`, unit, pairs, sums, and `match t1 p e t2` with nested patterns to the
+simply-typed λ-calculus; `fix` binds 2 names and a pattern binds `pat_arity p` names, so this
+is the first family with multiple binders (paper §7.1): bound variables are pairs `bvar i j`,
+opening takes a list of terms, and freshness is TLC's `fresh L n xs` (`fresh_names` in
+`LibVar.lean`). Arthur's files are in
 `/home/milnes/projects/StochasticLambdaCalculus/RocqDevelopments/formalmetacoq/ln/`;
 line counts are from `wc -l` at formalmetacoq commit `1308fc39`.
 
-| # | Directory | Status | Arthur's files to model (lines) | Not modeled here |
-| - | --------- | ------ | ------------------------------- | ---------------- |
-| 4 | `Models/STLC_Data/` | `README.md` only | `STLC_Data_Definitions` (307), `_Infrastructure` (434), `_Soundness` (161) | |
+All three files are modeled, in `namespace LN.STLC_Data`. They build with 0 errors, 0 warnings,
+0 `sorry`, and no `axiom`. `#print axioms` of `preservation_result`, `progress_result`, and
+`typing_pattern_match` lists only `propext`, `Classical.choice`, and `Quot.sound`.
+
+| # | Lean file | Lines | Theorems | Arthur's file (lines / lemmas) |
+| - | --------- | ----- | -------- | ------------------------------ |
+| 1 | `STLC_Data_Definitions.lean` | 259 | 2 (`iter_push_cons`, `hpow_eq_opens`) | `STLC_Data_Definitions.v` (307 / 0) |
+| 2 | `STLC_Data_Infrastructure.lean` | 565 | 36 | `STLC_Data_Infrastructure.v` (434 / 26) |
+| 3 | `STLC_Data_Soundness.lean` | 297 | 7 | `STLC_Data_Soundness.v` (161 / 6) |
+| | Total | 1121 | 45 | 902 / 32 |
+
+All 32 of Arthur's lemmas are proved under his names; none is "not needed". Arthur's tactic
+definitions (`gather_vars`, `pick_fresh`, `pick_freshes`, `apply_fresh`, `simpl_env`) and
+`Hint` commands are not needed: the Lean proofs name the cofinite set explicitly. The 13 extra
+theorems are `hpow_eq_opens` (the `t ^ us` notation), `iter_push_cons`, `ok_iter_push`, six
+lemmas on `fresh_names`, `fv_list_trm_fvars`, `not_mem_fv_getD`, and the level-`k` helpers
+`subst_opens_rec` and `subst_opens_rec_mid`.
+
+## HOIST sections
+
+Generic library lemmas a later merge should move; each sits in a section headed `HOIST`.
+
+| # | Target file | Declarations | Where now |
+| - | ----------- | ------------ | --------- |
+| 1 | `LibEnv.lean` | `iter_push` (TLC `xs ~* vs`), `iter_push_cons` | `STLC_Data_Definitions.lean` |
+| 2 | `LibVar.lean` | `fresh_names_one`, `fresh_names_two`, `fresh_names_cons`, `fresh_names_mono`, `fresh_names_union`, `exists_fresh_names_two` | `STLC_Data_Infrastructure.lean` |
+| 3 | `LibEnv.lean` | `ok_iter_push` | `STLC_Data_Soundness.lean` |
+
+They are declared in `LN.STLC_Data`, not `LN`, so that a parallel family defining the same
+name cannot clash when the root file imports both.
+
+## Findings
+
+1. Arthur's `opens_rec` opens the default branch `t2` of `trm_match` at level `S k`, although
+   `term` and `typing` treat `t2` as outside the pattern's binder. The port keeps the
+   definition. The convention is consistent: inside `t2` the binder at depth `k` is
+   `bvar (k + 1) j`, no `bvar 0 j` in `t2` is ever locally closed, and every lemma holds.
+2. `substs_intro_ind` needs only `us.length = xs.length`, not `terms (length xs) us` and
+   `terms (length vs) vs`: the Lean proof substitutes one position of the opening list at a
+   time (`subst_opens_rec_mid`), which needs no local closure. Arthur's route through
+   `subst_open` needs `term u`.
+3. Arthur's `fv_list_map` states `fv_list (ts1 ++ ts2) = fv_list ts1 ∪ fv_list ts2`; the name is
+   kept although the statement is about `++`, not `map`.
+4. Arthur's rule `red_match_1` is the constructor `red.match_t1`: Lean reserves the name
+   `match_1` for auxiliary declarations generated from `match` expressions (linter `auxLemma`
+   warns on it).
+
+No lemma is false as stated.
+
+## Repetition measurement (plan, "Repetition")
+
+Counted over the 42 declarations of `STLC_Data_Infrastructure.lean` (445 of its 565 lines; the
+other 120 are the header tables, section headers, blank lines, and the namespace). "Copy"
+means the statement and proof text are those of a declaration in `Models/Lambda/`,
+`Models/STLC_Core/`, or `Models/STLC_Exn/` infrastructure, modulo names, argument order, one
+extra case per new constructor, and opening by a list of terms instead of one term. The
+`fix` and `match` binder lemmas count as copies of STLC_Exn's `abs` lemmas.
+
+| # | Class | Declarations | Count | Lines |
+| - | ----- | ------------ | ----- | ----- |
+| 1 | copy, definition | `fv`, `subst` (STLC_Exn + 6 cases each) | 2 | 24 |
+| 2 | copy, lemma | `open_rec_term_core`, `open_rec_term`, `subst_fresh`, `subst_opens_rec` (= `subst_open_rec`), `subst_open`, `subst_open_vars` (= `subst_open_var`), `subst_term`, `term_abs_to_body`, `body_to_term_abs`, `term_fix_to_body`, `body_to_term_fix`, `term_match_to_body`, `body_to_term_match`, `typing_regular`, `value_regular`, `red_regular` | 16 | 214 |
+| 3 | new, multiple binders (paper §7.1); no counterpart in the single-binder families | definitions `fv_list`, `substs`, `terms`, `typings`; lemmas `trm_def_fresh`, `fv_list_map`, `typings_concat`, `fv_list_trm_fvars`, `not_mem_fv_getD`, `subst_fresh_list`, `subst_fresh_trm_fvars`, `substs_fresh`, `subst_opens_rec_mid`, `substs_intro_ind`, `substs_intro`, `substs_terms`, `open_terms` | 17 | 142 |
+| 4 | new, language-specific | `pat_match_terms` (patterns) | 1 | 38 |
+| 5 | new, generic library (HOIST to `LibVar.lean`) | the six `fresh_names` lemmas | 6 | 27 |
+| | Total | | 42 | 445 |
+
+Copies: 18 of 42 declarations (43%), 238 of 445 declaration lines (53%); without the HOIST
+row, 18 of 36 (50%) and 238 of 418 lines (57%). Of the 238 copied lines, 105 are the cases for
+the constructors Lambda lacks (`fix`, `match`, `unit`, `pair`, `inj1`, `inj2`, and their 8
+reduction rules in `red_regular`), counted by case arm. Row 3, 142 lines, is the cost of
+multiple binders; it is language independent and would be shared by any later family with
+list-valued opening (mini-ML's patterns, paper §7). Genuinely language-specific: 1 lemma,
+38 lines.
+
+In `STLC_Data_Soundness.lean`, `typing_weaken` (47 lines) and `typing_subst` (49 lines) are
+STLC_Exn's lemmas with 9 typing-rule cases instead of 5; the `fix` and `match` cases need an
+environment of 2 or `pat_arity p` pushed names (`ok_iter_push`, `concat_assoc`).
+`typing_substs`, `typing_pattern_match`, and the `fix`, `match`, pair, and injection cases of
+`preservation_result` and `progress_result` are new.
