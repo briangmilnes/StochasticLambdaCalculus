@@ -30,4 +30,10 @@ import LocallyNameless.Models.Fsub.Fsub_Part1A
 import LocallyNameless.Models.CPS.CPS_Definitions
 import LocallyNameless.Models.CPS.CPS_Infrastructure
 import LocallyNameless.Models.CPS.CPS_Correctness
+import LocallyNameless.Models.CoC.CoC_Definitions
+import LocallyNameless.Models.CoC.CoC_Infrastructure
+import LocallyNameless.Models.CoC.CoC_BetaStar
+import LocallyNameless.Models.CoC.CoC_ChurchRosser
+import LocallyNameless.Models.CoC.CoC_Conversion
+import LocallyNameless.Models.CoC.CoC_Preservation
 import LocallyNameless.Models.ISK.ISK_Confluence
