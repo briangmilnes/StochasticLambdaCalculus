@@ -327,4 +327,17 @@ theorem ok_map {B : Type} (f : A → B) {E : env A} (h : ok E) : ok (map f E) :=
     have hx' : x ∉ dom (map f E) := by rw [hdom]; exact hx
     exact ok.cons ih hx'
 
+/-! ## Extension (TLC `extends`; moved from STLC_Ref at the wave-2 merge) -/
+
+/-- TLC `extends E F`: every binding of `E` is a binding of `F`. `extends` is a Lean keyword. -/
+def «extends» (E F : env A) : Prop := ∀ x v, binds x v E → binds x v F
+
+/-- TLC `extends_refl`. -/
+theorem extends_refl (E : env A) : «extends» E E := fun _ _ h => h
+
+/-- TLC `extends_push`: pushing a fresh name extends an environment. -/
+theorem extends_push {E : env A} {x : Atom} (v : A) (hx : x ∉ dom E) :
+    «extends» E (E & x ~ v) :=
+  fun _ _ h => binds_push_neq h fun e => hx (e ▸ binds_dom h)
+
 end LN

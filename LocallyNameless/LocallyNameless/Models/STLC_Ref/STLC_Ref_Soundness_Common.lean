@@ -10,29 +10,10 @@ small-step and omni-semantics soundness proofs. Arthur's counterpart is
 | 3 | `typing_stability`     | `typing_stability`     | E ! Y ⊢ t : T ∧ extends Y Y' ⇒ E ! Y' ⊢ t : T |
 | 4 | `sto_typing_push`      | `sto_typing_push`      | Y ⊨ mu ∧ value t ∧ ∅ ! Y ⊢ t : T ∧ l # mu ∧ l # Y ⇒ Y, l : T ⊨ mu, l ↦ t |
 
-TLC's `extends` (`LibEnv.v`) is not yet in `LibEnv.lean`; the `HOIST` section below defines it
-and the two facts used here. `extends` is a Lean keyword, so the definition is `«extends»`.
+TLC's `extends`, `extends_refl` and `extends_push` are in `LibEnv.lean` (written here during the
+parallel wave, moved at the merge). `extends` is a Lean keyword, so the definition is `«extends»`.
 -/
 import LocallyNameless.Models.STLC_Ref.STLC_Ref_Infrastructure
-
-/-! ## HOIST: to LibEnv.lean -/
-
-namespace LN
-
-variable {A : Type}
-
-/-- TLC `extends E F`: every binding of `E` is a binding of `F`. -/
-def «extends» (E F : env A) : Prop := ∀ x v, binds x v E → binds x v F
-
-/-- TLC `extends_refl`. -/
-theorem extends_refl (E : env A) : «extends» E E := fun _ _ h => h
-
-/-- TLC `extends_push`: pushing a fresh name extends an environment. -/
-theorem extends_push {E : env A} {x : Atom} (v : A) (hx : x ∉ dom E) :
-    «extends» E (E & x ~ v) :=
-  fun _ _ h => binds_push_neq h fun e => hx (e ▸ binds_dom h)
-
-end LN
 
 namespace LN.STLC_Ref
 

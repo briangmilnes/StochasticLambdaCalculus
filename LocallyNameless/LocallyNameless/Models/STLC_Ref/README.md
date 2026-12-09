@@ -21,9 +21,9 @@ All four files in scope are modeled, in `namespace LN.STLC_Ref`. They build with
 | - | --------- | ----- | -------- | ------------------------------ |
 | 1 | `STLC_Ref_Definitions.lean` | 230 | 1 (`hpow_eq_open_trm`) | `STLC_Ref_Definitions.v` (274 / 0) |
 | 2 | `STLC_Ref_Infrastructure.lean` | 302 | 16 | `STLC_Ref_Infrastructure.v` (251 / 14) |
-| 3 | `STLC_Ref_Soundness_Common.lean` | 155 | 6 (4 + 2 `HOIST`) | `STLC_Ref_Soundness_Common.v` (85 / 4) |
+| 3 | `STLC_Ref_Soundness_Common.lean` | 136 | 4 | `STLC_Ref_Soundness_Common.v` (85 / 4) |
 | 4 | `STLC_Ref_Soundness_Small.lean` | 200 | 3 | `STLC_Ref_Soundness_Small.v` (138 / 3) |
-| | Total | 887 | 26 | 748 / 21 |
+| | Total | 868 | 24 | 748 / 21 |
 
 Not modeled here: `STLC_Ref_Soundness_OmniBig.v` (311) and `STLC_Ref_Soundness_OmniSmall.v`
 (196), ported in
@@ -32,9 +32,8 @@ together with that project's own copies of the definitions, infrastructure, and 
 
 All 21 of Arthur's lemmas are proved under his names; none is "not needed". Not needed: the
 `Ltac`s `gather_vars`, `pick_fresh`, `apply_fresh`, and `pres`, and the `Hint`/`Hint Extern`
-declarations (no custom tactics, user decision). The 5 extra theorems are `hpow_eq_open_trm`
-(the `t ^ u` notation), the level-`k` helpers `subst_open_rec` and `subst_intro_rec`, and the
-`HOIST` lemmas `extends_refl` and `extends_push`. Arthur's `subst_intro` takes `term u`; the
+declarations (no custom tactics, user decision). The 3 extra theorems are `hpow_eq_open_trm`
+(the `t ^ u` notation), and the level-`k` helpers `subst_open_rec` and `subst_intro_rec`. Arthur's `subst_intro` takes `term u`; the
 Lean `subst_intro` drops it.
 
 ## Store representation
@@ -48,10 +47,10 @@ distinct keys: a store grows by one entry on every `set`. Configurations are pai
 
 ## HOIST
 
-`STLC_Ref_Soundness_Common.lean` opens with a section `HOIST: to LibEnv.lean` in `namespace LN`:
+Written here during the parallel wave and moved to `LibEnv.lean` at the merge (2026-12-09):
 TLC's `extends E F` (`∀ x v, binds x v E → binds x v F`; the name is a Lean keyword, so it is
 `«extends»`), `extends_refl`, and `extends_push` (`x ∉ dom E → extends E (E & x ~ v)`).
-3 declarations, 8 lines.
+3 declarations.
 
 ## Repetition measurement (plan, "Repetition")
 
@@ -82,8 +81,7 @@ In `STLC_Ref_Soundness_Common.lean`, `typing_weaken` (37 lines) and `typing_subs
 STLC_Exn's lemmas with the `Y` index threaded through and 7 constructor cases instead of 2
 (`typing_subst` also passes `hu` to each induction hypothesis, because `Y` is an index of
 `typing` that `induction` generalizes). `typing_stability` (14) has a counterpart only in its
-shape: it is one more induction on `typing` with one case per rule. `sto_typing_push` (13), the
-`HOIST` section (8), and all of `STLC_Ref_Soundness_Small.lean` are new.
+shape: it is one more induction on `typing` with one case per rule. `sto_typing_push` (13), and all of `STLC_Ref_Soundness_Small.lean` are new.
 
 ## Findings
 
