@@ -16,9 +16,10 @@ Mathlib `31ce06ea`, the revision CSLib `5d861be6` uses.
 
 ## Build status
 
-`lake build` from a clean `.lake/build`: 18,303 jobs, 0 errors, 0 warnings, 0 `sorry`.
-`#print axioms` for `preservation`, `progress`, `lc_iff_lc_at`, `close_var_rename` and
-`para_regular`: `propext`, `Classical.choice`, `Quot.sound`.
+`lake build` from a clean `.lake/build`: 18,309 jobs, 0 errors, 0 warnings, 0 `sorry`.
+`#print axioms` for `preservation`, `progress`, `typing_subst`, `lc_iff_lc_at`,
+`close_var_rename`, `para_regular` and `bigstep_regular`: `propext`, `Classical.choice`,
+`Quot.sound`; for `subst_as_close_open_false`: `propext` only.
 
 ```
 cd /home/milnes/projects/StochasticLambdaCalculus/LocallyNameless && lake build
@@ -26,16 +27,47 @@ cd /home/milnes/projects/StochasticLambdaCalculus/LocallyNameless && lake build
 
 ## Files
 
+The language-independent files carry the names of TLC's files (`LibVar.v`, `LibEnv.v`); the
+language files live under `LocallyNameless/Models/<Family>/` and carry the names of Arthur's
+files in `/home/milnes/projects/StochasticLambdaCalculus/RocqDevelopments/formalmetacoq/ln/`.
 Each file opens with a table mapping the paper's definitions and lemmas to Lean names.
+Every declaration is in namespace `LN`.
 
 | # | File | Lines | Theorems | Paper sections | Contents |
 | - | ---- | ----- | -------- | -------------- | -------- |
-| 1 | `LocallyNameless/Syntax.lean` | 136 | 3 | §2.4, §3.1–§3.6 | `Atom := ℕ`, `fresh`, `trm`, `open_rec`, `t ^ u`, `close_rec`, `close_var`, `lc`, `lc_at`, `body`, `fv`, `closed`, `subst` |
-| 2 | `LocallyNameless/Properties.lean` | 405 | 59 | §3.2–§3.8 | the 19 lemmas of §3 |
-| 3 | `LocallyNameless/Reduction.lean` | 103 | 6 | §4.5, §5.1, §5.2 | `beta`, `value`, `cbv`, `para`, `beta_star`, `bigstep`, and a regularity lemma for each |
-| 4 | `LocallyNameless/Env.lean` | 183 | 21 | §5.3 | environments `env β := List (Atom × β)`, TLC notation `x ~ v` and `E & F`, `dom`, `get`, `ok`, and the lemmas §6.1–§6.2 use |
-| 5 | `LocallyNameless/Stlc.lean` | 146 | 7 | §5.3, §6.1–§6.4 | λ→: `typ`, `typing`, `typing_regular`, weakening, substitution, `preservation`, `progress` |
-| | Total | 973 | 96 | | |
+| 1 | `LocallyNameless/LibVar.lean` | 33 | 2 | §2.4 | `Atom := ℕ`, `fresh`, `fresh_not_mem`, `exists_fresh` |
+| 2 | `LocallyNameless/LibEnv.lean` | 183 | 21 | §5.3 | environments `env A := List (Atom × A)`, TLC notation `x ~ v` and `E & F`, `dom`, `get`, `ok`, and the lemmas §6.1–§6.2 use |
+| 3 | `LocallyNameless/Models/Lambda/Lambda_Definitions.lean` | 127 | 1 | §2.4, §3.1–§3.4, §3.6, §4.5, §5.1, §5.2 | `trm`, `open_rec`, `t ^ u`, `close_rec`, `close_var`, `lc`, `lc_at`, `body`, `size`, `beta`, `value`, `cbv`, `beta_star` |
+| 4 | `LocallyNameless/Models/Lambda/Lambda_Infrastructure.lean` | 504 | 64 | §3.2–§3.8, §4.5, §5.1, §5.2 | `fv`, `closed`, `subst`; the 19 lemmas of §3; `para`; the regularity lemmas of `beta`, `value`, `cbv`, `para`, `beta_star` |
+| 5 | `LocallyNameless/Models/BigStep/BigStep_Definitions.lean` | 27 | 1 | §5.2 | `bigstep`, `bigstep_regular` |
+| 6 | `LocallyNameless/Models/STLC_Core/STLC_Core_Definitions.lean` | 37 | 0 | §5.3 | λ→: `typ`, `typing` |
+| 7 | `LocallyNameless/Models/STLC_Core/STLC_Core_Infrastructure.lean` | 87 | 5 | §5.3, §6.1–§6.2 | `typing_regular`, weakening, substitution |
+| 8 | `LocallyNameless/Models/STLC_Core/STLC_Core_Soundness.lean` | 54 | 2 | §6.3–§6.4 | `preservation`, `progress` |
+| | Total | 1,052 | 96 | | |
+
+`STLC_Core` uses the terms, `value` and `cbv` of `Lambda`; unlike Arthur's
+`STLC_Core_Definitions.v`, it does not redefine them.
+
+## Models
+
+One directory per language family of Arthur's `ln/`, 11 in all. Line counts of Arthur's files
+are from `wc -l` at formalmetacoq commit `1308fc39`. Arthur's three omnisemantics proofs are not
+modeled here; they are ported in
+`/home/milnes/projects/StochasticLambdaCalculus/omnisemantics/Omnisemantics/Models/`.
+
+| # | Directory | Status | Arthur's files to model (lines) | Not modeled here |
+| - | --------- | ------ | ------------------------------- | ---------------- |
+| 1 | `Models/Lambda/` | Files rows 3–4 | `Lambda_ChurchRosser` (307), `Lambda_JAR_paper` (723) remain | |
+| 2 | `Models/BigStep/` | Files row 5 | `BigStep_Infrastructure` (240), `BigStep_Equivalence` (238) remain | |
+| 3 | `Models/STLC_Core/` | Files rows 6–8 | `STLC_Core_Adequacy` (217), `_FullBeta` (70), `_Light` (267), `_Safety` (199), `_Tutorial` (956) remain | |
+| 4 | `Models/STLC_Data/` | `README.md` only | `STLC_Data_Definitions` (307), `_Infrastructure` (434), `_Soundness` (161) | |
+| 5 | `Models/STLC_Exn/` | `README.md` only | `STLC_Exn_Definitions` (162), `_Infrastructure` (226), `_Soundness` (101) | |
+| 6 | `Models/STLC_Ref/` | `README.md` only | `STLC_Ref_Definitions` (274), `_Infrastructure` (251), `_Soundness_Common` (85), `_Soundness_Small` (138) | `_Soundness_OmniBig` (311), `_Soundness_OmniSmall` (196): in `omnisemantics/Omnisemantics/Models/STLC/` |
+| 7 | `Models/Fsub/` | `README.md` only | `Fsub_Definitions` (264), `_Infrastructure` (842), `_Part1A` (451), `_Soundness` (373) | `_Soundness_OmniSmall` (109): in `omnisemantics/Omnisemantics/Models/Fsub/` |
+| 8 | `Models/CPS/` | `README.md` only | `CPS_Definitions` (193), `_Infrastructure` (489), `_Correctness` (231) | |
+| 9 | `Models/ML/` | `README.md` only | `ML_Definitions` (705), `_Infrastructure` (968), `_Soundness` (500) | |
+| 10 | `Models/CoC/` | `README.md` only | `CoC_Definitions` (234), `_Infrastructure` (583), `_BetaStar` (172), `_Conversion` (124), `_ChurchRosser` (285), `_Preservation` (374) | |
+| 11 | `Models/ISK/` | `README.md` only | `ISK_Confluence` (147) | |
 
 ## Findings
 

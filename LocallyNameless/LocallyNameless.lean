@@ -1,5 +1,8 @@
-import LocallyNameless.Syntax
-import LocallyNameless.Properties
-import LocallyNameless.Reduction
-import LocallyNameless.Env
-import LocallyNameless.Stlc
+import LocallyNameless.LibVar
+import LocallyNameless.LibEnv
+import LocallyNameless.Models.Lambda.Lambda_Definitions
+import LocallyNameless.Models.Lambda.Lambda_Infrastructure
+import LocallyNameless.Models.BigStep.BigStep_Definitions
+import LocallyNameless.Models.STLC_Core.STLC_Core_Definitions
+import LocallyNameless.Models.STLC_Core.STLC_Core_Infrastructure
+import LocallyNameless.Models.STLC_Core.STLC_Core_Soundness

@@ -3,11 +3,11 @@ Charguéraud 2012, §5.3: typing environments as association lists.
 
 "Environments are implemented using association lists, of type list (atom ∗ T). So, ∅ is
 represented as nil and 'E, x : T' is represented as '(x, T) :: E'." The paper's environment
-library is language independent; this file is generic in the type `β` of bound values.
+library is language independent; this file is generic in the type `A` of bound values.
 
 | # | Paper (section)                 | Paper notation   | Lean                                       |
 | - | ------------------------------- | ---------------- | ------------------------------------------ |
-| 1 | environment (§5.3)              | E                | `env β := List (Atom × β)`                 |
+| 1 | environment (§5.3)              | E                | `env A := List (Atom × A)`                 |
 | 2 | empty environment (§5.3)        | ∅                | `[]`                                       |
 | 3 | singleton (TLC `LibEnv`)        | x : T            | `x ~ T := single x T`, the list `[(x, T)]` |
 | 4 | concatenation (§6.1)            | E, F             | `E & F := concat E F`, the list `F ++ E`   |
@@ -26,52 +26,52 @@ the paper's membership.
 
 The lemmas below are the ones §6.1 and §6.2 use; they are stated here, not in the paper.
 -/
-import LocallyNameless.Syntax
+import LocallyNameless.LibVar
 
 namespace LN
 
-/-- `list (atom ∗ β)`. -/
-abbrev env (β : Type) := List (Atom × β)
+/-- `list (atom ∗ A)`. -/
+abbrev env (A : Type) := List (Atom × A)
 
-variable {β : Type}
+variable {A : Type}
 
 /-- `x ~ v`: the environment binding only `x`, to `v`. -/
-def single (x : Atom) (v : β) : env β := [(x, v)]
+def single (x : Atom) (v : A) : env A := [(x, v)]
 
 /-- `E & F`: `E` followed by `F`; the bindings of `F` are the more recent. -/
-def concat (E F : env β) : env β := F ++ E
+def concat (E F : env A) : env A := F ++ E
 
 @[inherit_doc] scoped infixl:65 " & " => concat
 @[inherit_doc] scoped infix:70 " ~ " => single
 
 /-- `dom(E)`: the names bound by `E`. -/
-def dom : env β → Finset Atom
+def dom : env A → Finset Atom
   | []          => ∅
   | (x, _) :: E => insert x (dom E)
 
 /-- The value bound to `x`, most recent first. -/
-def get (x : Atom) : env β → Option β
+def get (x : Atom) : env A → Option A
   | []          => none
   | (y, T) :: E => if x = y then some T else get x E
 
 /-- `ok E`: no name is bound twice (rules ok-nil and ok-cons). -/
-inductive ok : env β → Prop
+inductive ok : env A → Prop
   | nil : ok []
-  | cons {E : env β} {x : Atom} {T : β} : ok E → x ∉ dom E → ok ((x, T) :: E)
+  | cons {E : env A} {x : Atom} {T : A} : ok E → x ∉ dom E → ok ((x, T) :: E)
 
-@[simp] theorem concat_single (E : env β) (x : Atom) (v : β) : E & x ~ v = (x, v) :: E := rfl
-@[simp] theorem concat_nil (E : env β) : E & [] = E := rfl
-@[simp] theorem concat_cons (E F : env β) (x : Atom) (v : β) :
+@[simp] theorem concat_single (E : env A) (x : Atom) (v : A) : E & x ~ v = (x, v) :: E := rfl
+@[simp] theorem concat_nil (E : env A) : E & [] = E := rfl
+@[simp] theorem concat_cons (E F : env A) (x : Atom) (v : A) :
     E & ((x, v) :: F) = (x, v) :: (E & F) := rfl
 
-theorem concat_assoc (E F G : env β) : E & (F & G) = E & F & G := List.append_assoc G F E
+theorem concat_assoc (E F G : env A) : E & (F & G) = E & F & G := List.append_assoc G F E
 
-@[simp] theorem dom_nil : dom ([] : env β) = ∅ := rfl
-@[simp] theorem dom_cons (x : Atom) (T : β) (E : env β) :
+@[simp] theorem dom_nil : dom ([] : env A) = ∅ := rfl
+@[simp] theorem dom_cons (x : Atom) (T : A) (E : env A) :
     dom ((x, T) :: E) = insert x (dom E) := rfl
-@[simp] theorem dom_single (x : Atom) (v : β) : dom (x ~ v) = {x} := rfl
+@[simp] theorem dom_single (x : Atom) (v : A) : dom (x ~ v) = {x} := rfl
 
-@[simp] theorem dom_concat (E F : env β) : dom (E & F) = dom E ∪ dom F := by
+@[simp] theorem dom_concat (E F : env A) : dom (E & F) = dom E ∪ dom F := by
   induction F with
   | nil => simp
   | cons p F ih =>
@@ -79,23 +79,23 @@ theorem concat_assoc (E F G : env β) : E & (F & G) = E & F & G := List.append_a
     simp only [concat_cons, dom_cons, ih]
     rw [Finset.union_insert]
 
-@[simp] theorem get_nil (x : Atom) : get x ([] : env β) = none := rfl
-@[simp] theorem get_cons (x y : Atom) (T : β) (E : env β) :
+@[simp] theorem get_nil (x : Atom) : get x ([] : env A) = none := rfl
+@[simp] theorem get_cons (x y : Atom) (T : A) (E : env A) :
     get x ((y, T) :: E) = if x = y then some T else get x E := rfl
 
-theorem get_eq_none_iff {x : Atom} {E : env β} : get x E = none ↔ x ∉ dom E := by
+theorem get_eq_none_iff {x : Atom} {E : env A} : get x E = none ↔ x ∉ dom E := by
   induction E with
   | nil => simp
   | cons p E ih =>
     obtain ⟨y, T⟩ := p
     by_cases h : x = y <;> simp [h, ih]
 
-theorem mem_dom_of_get {x : Atom} {T : β} {E : env β} (h : get x E = some T) : x ∈ dom E := by
+theorem mem_dom_of_get {x : Atom} {T : A} {E : env A} (h : get x E = some T) : x ∈ dom E := by
   by_contra hx
   rw [get_eq_none_iff.2 hx] at h
   cases h
 
-theorem get_concat_of_not_mem {x : Atom} {E F : env β} (h : x ∉ dom F) :
+theorem get_concat_of_not_mem {x : Atom} {E F : env A} (h : x ∉ dom F) :
     get x (E & F) = get x E := by
   induction F with
   | nil => rfl
@@ -104,7 +104,7 @@ theorem get_concat_of_not_mem {x : Atom} {E F : env β} (h : x ∉ dom F) :
     simp only [dom_cons, Finset.mem_insert, not_or] at h
     simp [h.1, ih h.2]
 
-theorem get_concat_of_get {x : Atom} {T : β} {E F : env β} (h : get x F = some T) :
+theorem get_concat_of_get {x : Atom} {T : A} {E F : env A} (h : get x F = some T) :
     get x (E & F) = some T := by
   induction F with
   | nil => cases h
@@ -115,17 +115,17 @@ theorem get_concat_of_get {x : Atom} {T : β} {E F : env β} (h : get x F = some
     · simp only [get_cons, hx, ↓reduceIte] at h
       simp [hx, ih h]
 
-theorem ok_cons_inv {x : Atom} {T : β} {E : env β} (h : ok ((x, T) :: E)) :
+theorem ok_cons_inv {x : Atom} {T : A} {E : env A} (h : ok ((x, T) :: E)) :
     ok E ∧ x ∉ dom E := by
   cases h with
   | cons hE hx => exact ⟨hE, hx⟩
 
-theorem ok_concat_left {E F : env β} (h : ok (E & F)) : ok E := by
+theorem ok_concat_left {E F : env A} (h : ok (E & F)) : ok E := by
   induction F with
   | nil => exact h
   | cons p F ih => obtain ⟨y, T⟩ := p; exact ih (ok_cons_inv h).1
 
-theorem ok_disjoint {x : Atom} {E F : env β} (h : ok (E & F)) (hx : x ∈ dom E) :
+theorem ok_disjoint {x : Atom} {E F : env A} (h : ok (E & F)) (hx : x ∈ dom E) :
     x ∉ dom F := by
   induction F with
   | nil => simp
@@ -137,7 +137,7 @@ theorem ok_disjoint {x : Atom} {E F : env β} (h : ok (E & F)) (hx : x ∈ dom E
     exact ⟨fun hxy => hy.1 (hxy ▸ hx), ih hFE⟩
 
 /-- A binding in `E, G` survives the insertion of `F`: `E, G` to `E, F, G` (§6.1). -/
-theorem get_weaken {x : Atom} {T : β} {E F G : env β} (h : get x (E & G) = some T)
+theorem get_weaken {x : Atom} {T : A} {E F G : env A} (h : get x (E & G) = some T)
     (hok : ok (E & F & G)) : get x (E & F & G) = some T := by
   cases hg : get x G with
   | some U =>
@@ -150,7 +150,7 @@ theorem get_weaken {x : Atom} {T : β} {E F G : env β} (h : get x (E & G) = som
     rw [get_concat_of_not_mem hxF, h]
 
 /-- Removing the middle binding of `E, z : U, F` keeps the environment well formed. -/
-theorem ok_remove {z : Atom} {U : β} {E F : env β} (h : ok (E & z ~ U & F)) :
+theorem ok_remove {z : Atom} {U : A} {E F : env A} (h : ok (E & z ~ U & F)) :
     ok (E & F) := by
   induction F with
   | nil => exact (ok_cons_inv h).1
@@ -163,14 +163,14 @@ theorem ok_remove {z : Atom} {U : β} {E F : env β} (h : ok (E & z ~ U & F)) :
     exact ⟨hy.1.1, hy.2⟩
 
 /-- In `E, z : U, F`, the name `z` is bound to `U`. -/
-theorem get_mid {z : Atom} {U : β} {E F : env β} (h : ok (E & z ~ U & F)) :
+theorem get_mid {z : Atom} {U : A} {E F : env A} (h : ok (E & z ~ U & F)) :
     get z (E & z ~ U & F) = some U := by
   have hz : z ∉ dom F := ok_disjoint h (by simp)
   rw [get_concat_of_not_mem hz]
   simp
 
 /-- A name other than `z` has the same binding in `E, z : U, F` and in `E, F`. -/
-theorem get_remove {x z : Atom} {U : β} {E F : env β} (hxz : x ≠ z) :
+theorem get_remove {x z : Atom} {U : A} {E F : env A} (hxz : x ≠ z) :
     get x (E & z ~ U & F) = get x (E & F) := by
   induction F with
   | nil => simp [hxz]

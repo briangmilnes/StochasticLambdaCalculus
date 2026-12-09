@@ -1,7 +1,23 @@
 /-
-Charguéraud 2012, §3.2–§3.8: properties of the operations on locally nameless terms.
+Charguéraud 2012, §3.2–§3.8, §4.5, §5.1, §5.2: free variables and substitution, properties of
+the operations on locally nameless terms, parallel reduction, and the regularity lemmas of the
+reductions. Arthur's counterpart is `ln/Lambda_Infrastructure.v`.
 
-| #  | Paper lemma (section)           | Paper statement                                   | Lean                    |
+Definitions:
+
+| #  | Paper (section)                 | Paper notation          | Lean                          |
+| -- | ------------------------------- | ----------------------- | ----------------------------- |
+| 1  | free variables (§3.5)           | fv(t)                   | `fv t : Finset Atom`          |
+| 2  | freshness (§3.5)                | x # t                   | `x ∉ fv t`                    |
+| 3  | closed term (§3.5)              | closed t                | `closed t`                    |
+| 4  | substitution (§3.5)             | [x → u] t               | `subst x u t`                 |
+| 5  | parallel reduction (§5.1)       | t ⇉ t'                  | `para`                        |
+
+Multi-substitution (end of §3.5) is described but not defined in the paper; it is not here.
+
+Lemmas:
+
+| #  | Paper lemma (section)         | Paper statement                                   | Lean                    |
 | -- | ------------------------------- | ------------------------------------------------- | ----------------------- |
 | 1  | close open var (§3.2)           | \x (t^x) = t when x # t                           | `close_open_var`        |
 | 2  | open close var (§3.2)           | (\x t)^x = t when lc t                            | `open_close_var`        |
@@ -23,6 +39,20 @@ Charguéraud 2012, §3.2–§3.8: properties of the operations on locally namele
 | 18 | subst as close open (§3.7)      | [x → u] t = (\x t)^u                              | `subst_as_close_open`, needs `lc t` |
 | 19 | open rec lc (§3.8)              | lc u ⇒ ∀ k, {k → v} u = u                         | `open_rec_lc`           |
 
+Regularity lemmas of the reductions:
+
+| #  | Paper (section)                  | Paper notation | Lean           | Regularity lemma      |
+| -- | -------------------------------- | -------------- | -------------- | --------------------- |
+| 1  | full β-reduction (§4.5)          | t −→ t'        | `beta`         | `beta_regular`        |
+| 2  | values (§5.1)                    | value t        | `value`        | `value_regular`       |
+| 3  | call-by-value reduction (§5.1)   | t −→cbv t'     | `cbv`          | `cbv_regular`         |
+| 4  | parallel reduction (§5.1)        | t ⇉ t'         | `para`         | `para_regular`        |
+| 5  | reflexive-transitive β (§5.2)    | t −→∗ t'       | `beta_star`    | `beta_star_regular`   |
+
+The paper states only `beta regular` (§4.5); rows 2–5 are the analogous statements, and §5.1
+says parallel reduction needs no local-closure premise. `bigstep_regular` is in
+`Models/BigStep/BigStep_Definitions.lean`.
+
 Differences from the paper:
 
 1. Row 18 is false as the paper states it, with no hypothesis. `subst_as_close_open_false`
@@ -33,11 +63,30 @@ Differences from the paper:
    mentions induction on `lc at k` as an alternative. This file takes the alternative: it
    proves row 3 first and then proves rows 2, 6, and 19 by structural induction at level k.
 -/
-import LocallyNameless.Syntax
+import LocallyNameless.Models.Lambda.Lambda_Definitions
 
 namespace LN
 
 open trm
+
+/-! ## Free variables and substitution (§3.5) -/
+
+/-- `fv(t)`. -/
+def fv : trm → Finset Atom
+  | bvar _    => ∅
+  | fvar x    => {x}
+  | .abs t    => fv t
+  | app t1 t2 => fv t1 ∪ fv t2
+
+/-- `closed t ≡ fv(t) = ∅`. -/
+def closed (t : trm) : Prop := fv t = ∅
+
+/-- `[z → u] t`. -/
+def subst (z : Atom) (u : trm) : trm → trm
+  | bvar i    => bvar i
+  | fvar y    => if y = z then u else fvar y
+  | .abs t    => abs (subst z u t)
+  | app t1 t2 => app (subst z u t1) (subst z u t2)
 
 /-! ## Simp lemmas for the definitions -/
 
@@ -401,5 +450,55 @@ theorem subst_as_close_open_false :
   intro h
   have := h 0 (fvar 0) (bvar 0)
   simp [close_var, open_trm] at this
+
+/-! ## Regularity of full β-reduction (§4.5) -/
+
+/-- Beta regular (§4.5): `t −→ t' ⇒ lc t ∧ lc t'`. -/
+theorem beta_regular {t t' : trm} (h : beta t t') : lc t ∧ lc t' := by
+  induction h with
+  | reduce hb hu => exact ⟨lc.app ((lc_abs_iff_body _).2 hb) hu, open_lc hb hu⟩
+  | app_1 _ h2 ih => exact ⟨lc.app ih.1 h2, lc.app ih.2 h2⟩
+  | app_2 h1 _ ih => exact ⟨lc.app h1 ih.1, lc.app h1 ih.2⟩
+  | abs L _ ih => exact ⟨lc.abs L fun x hx => (ih x hx).1, lc.abs L fun x hx => (ih x hx).2⟩
+
+/-! ## Regularity of call-by-value reduction (§5.1) -/
+
+theorem value_regular {t : trm} (h : value t) : lc t := by
+  cases h with
+  | abs hb => exact (lc_abs_iff_body _).2 hb
+
+theorem cbv_regular {t t' : trm} (h : cbv t t') : lc t ∧ lc t' := by
+  induction h with
+  | reduce hb hu =>
+    exact ⟨lc.app ((lc_abs_iff_body _).2 hb) (value_regular hu), open_lc hb (value_regular hu)⟩
+  | app_1 _ h2 ih => exact ⟨lc.app ih.1 h2, lc.app ih.2 h2⟩
+  | app_2 h1 _ ih => exact ⟨lc.app (value_regular h1) ih.1, lc.app (value_regular h1) ih.2⟩
+
+/-! ## Parallel reduction (§5.1) -/
+
+inductive para : trm → trm → Prop
+  | var (x : Atom) : para (fvar x) (fvar x)
+  | reduce {t1 t1' t2 t2' : trm} (L : Finset Atom) :
+      (∀ x ∉ L, para (t1 ^ fvar x) (t1' ^ fvar x)) → para t2 t2' →
+      para (app (abs t1) t2) (t1' ^ t2')
+  | abs {t t' : trm} (L : Finset Atom) :
+      (∀ x ∉ L, para (t ^ fvar x) (t' ^ fvar x)) → para (abs t) (abs t')
+  | app {t1 t1' t2 t2' : trm} : para t1 t1' → para t2 t2' → para (app t1 t2) (app t1' t2')
+
+theorem para_regular {t t' : trm} (h : para t t') : lc t ∧ lc t' := by
+  induction h with
+  | var x => exact ⟨lc.var x, lc.var x⟩
+  | reduce L _ _ ih1 ih2 =>
+    exact ⟨lc.app (lc.abs L fun x hx => (ih1 x hx).1) ih2.1,
+      open_lc ⟨L, fun x hx => (ih1 x hx).2⟩ ih2.2⟩
+  | abs L _ ih => exact ⟨lc.abs L fun x hx => (ih x hx).1, lc.abs L fun x hx => (ih x hx).2⟩
+  | app _ _ ih1 ih2 => exact ⟨lc.app ih1.1 ih2.1, lc.app ih1.2 ih2.2⟩
+
+/-! ## Regularity of multiple-step reductions (§5.2) -/
+
+theorem beta_star_regular {t t' : trm} (h : beta_star t t') : lc t ∧ lc t' := by
+  induction h with
+  | refl h => exact ⟨h, h⟩
+  | head h1 _ ih => exact ⟨(beta_regular h1).1, ih.2⟩
 
 end LN
