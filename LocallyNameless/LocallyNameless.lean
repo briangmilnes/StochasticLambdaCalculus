@@ -23,6 +23,10 @@ import LocallyNameless.Models.STLC_Ref.STLC_Ref_Definitions
 import LocallyNameless.Models.STLC_Ref.STLC_Ref_Infrastructure
 import LocallyNameless.Models.STLC_Ref.STLC_Ref_Soundness_Common
 import LocallyNameless.Models.STLC_Ref.STLC_Ref_Soundness_Small
+import LocallyNameless.Models.Fsub.Fsub_Definitions
+import LocallyNameless.Models.Fsub.Fsub_Infrastructure
+import LocallyNameless.Models.Fsub.Fsub_Soundness
+import LocallyNameless.Models.Fsub.Fsub_Part1A
 import LocallyNameless.Models.CPS.CPS_Definitions
 import LocallyNameless.Models.CPS.CPS_Infrastructure
 import LocallyNameless.Models.CPS.CPS_Correctness
