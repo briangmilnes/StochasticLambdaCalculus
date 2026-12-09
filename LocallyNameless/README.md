@@ -16,14 +16,13 @@ Mathlib `31ce06ea`, the revision CSLib `5d861be6` uses.
 
 ## Build status
 
-`lake build` (2026-12-08, after the wave-1 merge): 18,331 jobs, 0 errors, 0 warnings, 0 `sorry`,
-0 `axiom`. `#print axioms` for the 13 main theorems of Lambda, BigStep, STLC_Core and STLC_Exn
-(`para_confluence`, `beta_star_confluence`, `beta_church_rosser`, `equivalence_result`,
-`cbv_star_to_bigstep'`, `preservation_for_full_reduction`, `typing_to_etyping`,
-`etyping_to_typing`, `cpssmall_characterization`, `soundness_of_cpssmall_soundness`,
-`combined_deterministic_soundness_result`, `STLC_Exn.preservation_result`,
-`STLC_Exn.progress_result`): `propext`, `Classical.choice`, `Quot.sound`. `ISK.para_diamond` and
-`ISK.para_confluence` depend on no axioms. `subst_as_close_open_false`: `propext` only.
+`lake build` (2026-12-09, after all 11 families and the library consolidation were merged): 18,379
+jobs, 0 errors, 0 warnings, 0 `sorry`, 0 `axiom`. `#print axioms` for 23 main theorems across the 11
+families (`beta_church_rosser`, `equivalence_result`, `cpssmall_characterization`, and
+`preservation_result`/`progress_result`, `cps_correctness`, `sub_transitivity`, `sub_narrowing`,
+`church_rosser_beta`, `subject_reduction_result`, `subject_reduction_star_result`,
+`typing_stability` in their family namespaces): `propext`, `Classical.choice`, `Quot.sound`.
+`ISK.para_diamond` depends on no axioms. `subst_as_close_open_false`: `propext` only.
 
 ```
 cd /home/milnes/projects/StochasticLambdaCalculus/LocallyNameless && lake build
@@ -36,30 +35,26 @@ language files live under `LocallyNameless/Models/<Family>/` and carry the names
 files in `/home/milnes/projects/StochasticLambdaCalculus/RocqDevelopments/formalmetacoq/ln/`.
 Each file opens with a table mapping the paper's definitions and lemmas to Lean names.
 Every declaration is in namespace `LN`; families with their own term syntax use a sub-namespace
-(`LN.STLC_Exn`, `LN.ISK`). Theorem counts are `grep -cE '^(@[...] )?(theorem|lemma)'`.
+(`LN.<Family>`). Per-file counts are in each `Models/<Family>/README.md`. Theorem counts are `grep -cE '^(@[...] )?(theorem|lemma)'`.
 
-| # | File | Lines | Theorems | Paper sections | Contents |
-| - | ---- | ----- | -------- | -------------- | -------- |
-| 1 | `LocallyNameless/LibVar.lean` | 64 | 4 | §2.4, §7.1 | `Atom := ℕ`, `fresh`, `fresh_not_mem`, `exists_fresh`; lists of fresh atoms `fresh_names`, `fresh_list` |
-| 2 | `LocallyNameless/LibEnv.lean` | 330 | 45 | §5.3 | environments `env A := List (Atom × A)`, TLC notation `x ~ v` and `E & F`, `dom`, `get`, `ok`, the lemmas §6.1–§6.2 use; TLC's `binds`, `map`, `env_ind` and `binds`/`ok` inversion lemmas |
-| 2a | `LocallyNameless/LibRelation.lean` | 63 | 0 | (Arthur's `Lambda_Definitions.v`) | relation combinators `star_`, `equiv_`, `iter_`, `simulated`, `confluence`, `church_rosser`, generic in the term type and its well-formedness predicate |
-| 3 | `LocallyNameless/Models/Lambda/Lambda_Definitions.lean` | 102 | 1 | §2.4, §3.3–§3.4, §3.6, §4.5, §5.1, §5.2 | the trusted part: `trm`, `open_rec`, `t ^ u`, `lc`, `body`, `beta`, `value`, `cbv`, `beta_star` |
-| 4 | `LocallyNameless/Models/Lambda/Lambda_Infrastructure.lean` | 618 | 55 | §3.2–§3.8, §4.5, §5.1, §5.2 | proof-only definitions `close_rec`, `close_var`, `lc_at`, `size`, `fv`, `closed`, `subst`, `para`; the 19 lemmas of §3; regularity; Arthur's `red_*` properties, `open_var_inj`, `close_var_spec`, `value_of_lc_abs`, `value_no_cbv` |
-| 5 | `LocallyNameless/Models/Lambda/Lambda_ChurchRosser.lean` | 360 | 26 | §6.7–§6.8 | `para_confluence`, `para_iter_confluence`, `beta_star_confluence`, `beta_church_rosser` |
-| 6 | `LocallyNameless/Models/BigStep/BigStep_Definitions.lean` | 62 | 1 | §5.2 | `bigstep`, `bigstep_regular`, `cbv_star`, `equivalence` |
-| 7 | `LocallyNameless/Models/BigStep/BigStep_Infrastructure.lean` | 51 | 2 | | `cbv_star_regular`, `bigstep_lc_regular` |
-| 8 | `LocallyNameless/Models/BigStep/BigStep_Equivalence.lean` | 222 | 17 | | `equivalence_result`: `bigstep t v ↔ cbv_star t v ∧ value v` |
-| 9 | `LocallyNameless/Models/STLC_Core/STLC_Core_Definitions.lean` | 37 | 0 | §5.3 | λ→: `typ`, `typing` |
-| 10 | `LocallyNameless/Models/STLC_Core/STLC_Core_Infrastructure.lean` | 87 | 5 | §5.3, §6.1–§6.2 | `typing_regular`, weakening, substitution |
-| 11 | `LocallyNameless/Models/STLC_Core/STLC_Core_Soundness.lean` | 54 | 2 | §6.3–§6.4 | `preservation`, `progress` |
-| 12 | `LocallyNameless/Models/STLC_Core/STLC_Core_FullBeta.lean` | 46 | 1 | | `preservation_for_full_reduction` |
-| 13 | `LocallyNameless/Models/STLC_Core/STLC_Core_Adequacy.lean` | 165 | 12 | | `typing_to_etyping`, `etyping_to_typing` (cofinite ⇔ existential typing) |
-| 14 | `LocallyNameless/Models/STLC_Core/STLC_Core_Safety.lean` | 232 | 10 | | `cpssmall` (defined; Arthur's `Parameter`), `cpssmall_characterization`, `combined_deterministic_soundness_result`, `soundness_of_cpssmall_soundness` |
-| 15 | `LocallyNameless/Models/STLC_Exn/STLC_Exn_Definitions.lean` | 143 | 1 | | λ→ with `raise`/`catch`; exception atoms `atm` a type parameter (Arthur's `Parameter atm`) |
-| 16 | `LocallyNameless/Models/STLC_Exn/STLC_Exn_Infrastructure.lean` | 235 | 16 | | `fv`, `subst`, the `subst_*` lemmas, regularity |
-| 17 | `LocallyNameless/Models/STLC_Exn/STLC_Exn_Soundness.lean` | 155 | 5 | | `preservation_result`, `progress_result` |
-| 18 | `LocallyNameless/Models/ISK/ISK_Confluence.lean` | 161 | 12 | | combinators I, S, K; `para_diamond`, `para_confluence` |
-| | Total | 3,187 | 215 | | |
+| # | File or directory | Files | Lines | Theorems | Paper sections | Contents |
+| - | ----------------- | ----- | ----- | -------- | -------------- | -------- |
+| 1 | `LocallyNameless/LibVar.lean` | 1 | 137 | 16 | §2.4, §7.1 | `Atom := ℕ`, `fresh`, `exists_fresh`; lists of fresh atoms `fresh_names`, `fresh_list` and TLC's `fresh_*` lemmas |
+| 2 | `LocallyNameless/LibEnv.lean` | 1 | 451 | 56 | §5.3 | environments `env A`, TLC notation `x ~ v`, `E & F`; `dom`, `get`, `ok`, `binds`, `map`, `extends`, `singles`, `iter_push`, and TLC-named lemmas |
+| 3 | `LocallyNameless/LibList.lean` | 1 | 33 | 1 |  | `list_for_n` (TLC), `list_for_n_concat` |
+| 4 | `LocallyNameless/LibRelation.lean` | 1 | 63 | 0 |  | `star_`, `equiv_`, `iter_`, `simulated`, `confluence`, `church_rosser`, generic in the term type and a well-formedness predicate |
+| 5 | `LocallyNameless/Models/Lambda/` | 3 | 1,080 | 81 | §2.4–§4.5, §5.1–§5.2, §6.7–§6.8 | pure λ-calculus: terms, opening, closing, `lc`, substitution, the §3 lemmas, parallel reduction, Church–Rosser |
+| 6 | `LocallyNameless/Models/BigStep/` | 3 | 335 | 20 | §5.2 | big-step ⇔ call-by-value small-step (`equivalence_result`) |
+| 7 | `LocallyNameless/Models/STLC_Core/` | 6 | 621 | 30 | §5.3, §6.1–§6.4 | λ→: typing, weakening, substitution, preservation, progress; full-β preservation; cofinite ⇔ existential typing; safety, `cpssmall` |
+| 8 | `LocallyNameless/Models/STLC_Exn/` | 3 | 533 | 22 |  | λ→ with exceptions (own syntax) |
+| 9 | `LocallyNameless/Models/STLC_Data/` | 3 | 1,056 | 37 | §7 | λ→ with datatypes and pattern matching; multiple binders |
+| 10 | `LocallyNameless/Models/STLC_Ref/` | 4 | 868 | 24 |  | λ→ with references and a store |
+| 11 | `LocallyNameless/Models/CPS/` | 3 | 931 | 59 | §5.5, §6.9 | CPS transformation and `cps_correctness` |
+| 12 | `LocallyNameless/Models/Fsub/` | 4 | 1,952 | 88 | §5.4, §6.5 | System F<:, POPLmark 1A, preservation, progress |
+| 13 | `LocallyNameless/Models/CoC/` | 6 | 1,875 | 106 |  | Calculus of Constructions: Church–Rosser, conversion inversions, subject reduction |
+| 14 | `LocallyNameless/Models/ML/` | 3 | 2,260 | 87 | §7 | mini-ML: patterns, `let`, recursion, references, exceptions; preservation, progress |
+| 15 | `LocallyNameless/Models/ISK/` | 1 | 161 | 12 |  | I, S, K combinators: diamond of parallel reduction |
+| | Total | 43 | 12,356 | 639 | | |
 
 `STLC_Core` uses the terms, `value` and `cbv` of `Lambda`; unlike Arthur's
 `STLC_Core_Definitions.v`, it does not redefine them.
@@ -71,19 +66,19 @@ are from `wc -l` at formalmetacoq commit `1308fc39`. Arthur's three omnisemantic
 modeled here; they are ported in
 `/home/milnes/projects/StochasticLambdaCalculus/omnisemantics/Omnisemantics/Models/`.
 
-| # | Directory | Status | Arthur's files to model (lines) | Not modeled here |
+| # | Directory | Status (Arthur's lemmas proved) | Remaining | Not modeled here |
 | - | --------- | ------ | ------------------------------- | ---------------- |
-| 1 | `Models/Lambda/` | Files rows 3–5 | `Lambda_JAR_paper` (723) remains (out of scope) | |
-| 2 | `Models/BigStep/` | Files rows 6–8; done | | |
-| 3 | `Models/STLC_Core/` | Files rows 9–14; done | `_Light` (267), `_Tutorial` (956) out of scope (axioms) | |
-| 4 | `Models/STLC_Data/` | `README.md` only | `STLC_Data_Definitions` (307), `_Infrastructure` (434), `_Soundness` (161) | |
-| 5 | `Models/STLC_Exn/` | Files rows 15–17; done | | |
-| 6 | `Models/STLC_Ref/` | `README.md` only | `STLC_Ref_Definitions` (274), `_Infrastructure` (251), `_Soundness_Common` (85), `_Soundness_Small` (138) | `_Soundness_OmniBig` (311), `_Soundness_OmniSmall` (196): in `omnisemantics/Omnisemantics/Models/STLC/` |
-| 7 | `Models/Fsub/` | `README.md` only | `Fsub_Definitions` (264), `_Infrastructure` (842), `_Part1A` (451), `_Soundness` (373) | `_Soundness_OmniSmall` (109): in `omnisemantics/Omnisemantics/Models/Fsub/` |
-| 8 | `Models/CPS/` | `README.md` only | `CPS_Definitions` (193), `_Infrastructure` (489), `_Correctness` (231) | |
-| 9 | `Models/ML/` | `README.md` only | `ML_Definitions` (705), `_Infrastructure` (968), `_Soundness` (500) | |
-| 10 | `Models/CoC/` | `README.md` only | `CoC_Definitions` (234), `_Infrastructure` (583), `_BetaStar` (172), `_Conversion` (124), `_ChurchRosser` (285), `_Preservation` (374) | |
-| 11 | `Models/ISK/` | Files row 18; done | | |
+| 1 | `Models/Lambda/` | done: 25 of 25 lemmas of `Lambda_ChurchRosser` | | `Lambda_JAR_paper` (723): the paper's appendix |
+| 2 | `Models/BigStep/` | done: 32 of 32 | | |
+| 3 | `Models/STLC_Core/` | done: 19 of 19, plus `cpssmall` defined | | `_Light` (267), `_Tutorial` (956): contain axioms |
+| 4 | `Models/STLC_Data/` | done: 32 of 32 | | |
+| 5 | `Models/STLC_Exn/` | done: 19 of 19 | | |
+| 6 | `Models/STLC_Ref/` | done: 21 of 21 | | `_Soundness_OmniBig` (311), `_Soundness_OmniSmall` (196): in `omnisemantics/Omnisemantics/Models/STLC/` |
+| 7 | `Models/Fsub/` | done: 83 of 83 | | `_Soundness_OmniSmall` (109): in `omnisemantics/Omnisemantics/Models/Fsub/` |
+| 8 | `Models/CPS/` | done: 45 of 45 | | |
+| 9 | `Models/ML/` | done: 82 of 82, including Arthur's `Admitted` `typing_stability` | | |
+| 10 | `Models/CoC/` | done: 92 of 92 | | |
+| 11 | `Models/ISK/` | done: 11 of 11 | | |
 
 ## Findings
 
@@ -94,6 +89,10 @@ modeled here; they are ported in
 | 3 | Arthur's `STLC_Core_Safety.v` assumes `Parameter cpssmall` and its characterization | Removed: `cpssmall` is an inductive judgment and the characterization is a theorem. | `cpssmall_characterization` |
 | 4 | Arthur's `red_all_to_through` (`Lambda_Infrastructure.v`) and `beta_reds_to_reds` (`BigStep_Equivalence.v`) | One hypothesis of each is unused (`red_regular R`; `value v`); kept, prefixed `_`, to match Arthur's statements. | `red_all_to_through`, `cbv_bigstep_to_bigstep` |
 | 5 | Arthur's `BigStep_*.v` reuse the names `beta`, `beta_star` for call-by-value reduction | Renamed to `cbv`, `cbv_star`; `beta` here is full β (paper §4.5). | `BigStep_Definitions.lean` |
+| 6 | Arthur's `ML_Soundness.v` ends `typing_stability` with `Admitted` ("COQBUG") | True; proved by a 19-case induction on typing, so ML preservation has no unproved dependency. | `LN.ML.typing_stability` |
+| 7 | Arthur's `Parameter typ_exn` and `typ_exn_fresh` (`ML_Definitions.v`), `Parameter atm` (`STLC_Exn_Definitions.v`) | Became a parameter (`typ_exn`, `atm`) and a hypothesis (`typ_fv typ_exn = ∅`, needed only for preservation). | `LN.ML.preservation_result`, `LN.STLC_Exn` |
+| 8 | `close_var_fresh_ind` in a comment of `CPS_Infrastructure.v` ("todo: prove and use") | Proved at every level and used. | `LN.CPS.close_var_fresh_ind` |
+| 9 | All 461 in-scope Rocq lemmas | None is false as stated; several have unused hypotheses (`term u` in every `subst_intro`; listed in the family READMEs). | |
 
 ## Differences from the paper
 
@@ -112,6 +111,3 @@ modeled here; they are ported in
 | 1 | §2.1–§2.3 | named, locally named, and de Bruijn representations (motivation only) |
 | 2 | §3.5 | multi-substitution (described, not defined, in the paper) |
 | 3 | §4.3, §6.6 | introduction lemma and renaming lemma (`typing-abs-intro`, `typing rename`) |
-| 4 | §5.4, §6.5 | System F<: and transitivity of subtyping |
-| 5 | §5.5, §6.9 | CPS transformation and its properties |
-| 6 | §7 | lists of fresh atoms, multiple bindings, pattern matching, recursive bindings |

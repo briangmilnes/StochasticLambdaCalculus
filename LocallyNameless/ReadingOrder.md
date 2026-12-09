@@ -37,23 +37,27 @@ Charguéraud, "The Locally Nameless Representation", Journal of Automated Reason
 | 12 | §5.1–5.2 Small-step, multiple-step and big-step reductions | 17 | yes | `Lambda_Definitions.lean`: `value`, `cbv`, `beta_star`; `Lambda_Infrastructure.lean`: `para` and the regularity lemmas; `BigStep_Definitions.lean`: `bigstep` |
 | 13 | §5.3 Simply-typed λ-calculus | 19 | yes | `LibEnv.lean`; `STLC_Core_Definitions.lean`: `typ`, `typing`; `STLC_Core_Infrastructure.lean`: `typing_regular` |
 | 14 | §6.1–6.4 Weakening, substitution, preservation, progress | 24 | yes | `STLC_Core_Infrastructure.lean`: §6.1–6.2; `STLC_Core_Soundness.lean`: §6.3–6.4 |
-| 15 | §5.4 System F<:, §6.5 transitivity of subtyping | 19, 27 | optional | not modeled |
-| 16 | §5.5 CPS transformation, §6.9 its properties | 22 | optional | not modeled |
+| 15 | §5.4 System F<:, §6.5 transitivity of subtyping | 19, 27 | optional | `Models/Fsub/`: `Fsub_Definitions.lean`; `Fsub_Soundness.lean`: `sub_transitivity`, `sub_narrowing` |
+| 16 | §5.5 CPS transformation, §6.9 its properties | 22 | optional | `Models/CPS/`: `cps`, `cps_correctness` |
 | 17 | §6.6–6.8 Introduction lemma proof, β∗ under binders, confluence | 28 | optional | §6.6 not modeled; `Lambda_ChurchRosser.lean`: `beta_star_abs` (§6.7), `beta_star_confluence`, `beta_church_rosser` (§6.8) |
-| 18 | §7 Advanced binding structures | 32 | optional | not modeled |
+| 18 | §7 Advanced binding structures | 32 | optional | `LibVar.lean`: `fresh_names`; `Models/STLC_Data/` (patterns, multiple binders); `Models/ML/` (patterns, `let`, recursive bindings) |
 | 19 | §8 Related work, §9 Conclusion | 40 | optional | none |
 
 ## 2. Lean files
 
-Line numbers below were recomputed from the files on 2026-12-08, after the wave-1 merge.
+Line numbers below were recomputed from the files on 2026-12-09, after all 11 families were merged.
 
-1. `LibVar.lean`, 64 lines
+1. `LibVar.lean`, 137 lines
 /home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/LibVar.lean
-Atoms, TLC's `LibVar.v` counterpart: `Atom` (line 22), `fresh` (line 25), `fresh_not_mem` (line 27), `exists_fresh` (line 32). Then lists of fresh atoms (§7.1): `fresh_names` (line 40), `fresh_list` (line 44), `fresh_list_spec` (line 48), `exists_fresh_names` (line 61). 4 theorems.
+Atoms, TLC's `LibVar.v` counterpart: `Atom` (line 23), `fresh` (line 26), `fresh_not_mem` (line 28), `exists_fresh` (line 33). Then lists of fresh atoms (§7.1): `fresh_names` (line 41), `fresh_list` (line 45), `fresh_list_spec` (line 49), `exists_fresh_names` (line 62), and the TLC lemmas moved from STLC_Data and ML: `fresh_names_one` (line 111), `fresh_names_two` (line 120), `exists_fresh_names_two` (line 132), `fresh_union_r1` (line 80), `fresh_cons_inv` (line 96). 16 theorems.
 
-2. `LibEnv.lean`, 330 lines
+2. `LibEnv.lean`, 451 lines
 /home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/LibEnv.lean
-The language-independent part: environments as association lists, generic in the bound type `A` (`env` (line 37)), TLC's `LibEnv.v` counterpart. Read the TLC notation next: `x ~ v` is `single` (line 42) and `E & F` is `concat` (line 45), defined as `F ++ E`, so `E & F & G` reads in the paper's order while the list head stays the newest binding. Then `dom` (line 51), `get` (line 56), `ok`, the rewriting lemmas `concat_single` (line 65), `concat_assoc` (line 70), `dom_concat` (line 77), and the lemmas §6.1–§6.2 need: `get_weaken` (line 143), `ok_remove` (line 156), `get_mid` (line 169), `get_remove` (line 176). The second half is TLC's vocabulary, used by STLC_Exn and the later families: `binds` (line 192), `map` (line 195), `env_ind` (line 198), the inversions `binds_push_inv` (line 218), `binds_concat_inv` (line 247), `binds_functional` (line 232), and `binds_weaken` (line 266), `binds_mid` (line 271), `ok_push_inv` (line 279), `ok_concat_inv` (line 283), `binds_map` (line 306), `ok_map` (line 322). 45 theorems.
+The language-independent part: environments as association lists, generic in the bound type `A` (`env` (line 40)), TLC's `LibEnv.v` counterpart. Read the TLC notation next: `x ~ v` is `single` (line 45) and `E & F` is `concat` (line 48), defined as `F ++ E`, so `E & F & G` reads in the paper's order while the list head stays the newest binding. Then `dom` (line 54), `get` (line 59), `ok`, the rewriting lemmas `concat_single` (line 68), `concat_assoc` (line 73), `dom_concat` (line 80), and the lemmas §6.1–§6.2 need: `get_weaken` (line 146), `ok_remove` (line 159), `get_mid` (line 172), `get_remove` (line 179). The second half is TLC's vocabulary, used by STLC_Exn and the later families: `binds` (line 195), `map` (line 198), `env_ind` (line 201), the inversions `binds_push_inv` (line 221), `binds_concat_inv` (line 250), `binds_functional` (line 235), and `binds_weaken` (line 269), `binds_mid` (line 274), `ok_push_inv` (line 282), `ok_concat_inv` (line 286), `binds_map` (line 309), `ok_map` (line 325). Last, the groups moved from the families at the merges: TLC's `«extends»` (line 336), `binds_not_middle_inv` (line 349), `singles` (line 398) (ML) and `iter_push` (line 432) (STLC_Data; the same bindings in the reverse order), `fv_in_values` (line 371). 56 theorems.
+
+2a. `LibList.lean`, 33 lines
+/home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/LibList.lean
+TLC's `list_for_n` (line 19) (a predicate on every element and a fixed length) and `list_for_n_concat` (line 23), used by ML. Mathlib has no counterpart that carries the length. 1 theorem.
 
 3. `LibRelation.lean`, 63 lines
 /home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/LibRelation.lean
@@ -131,7 +135,99 @@ The first family with its own syntax, in namespace `LN.STLC_Exn`. `typ` (line 43
 /home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/Models/ISK/ISK_Confluence.lean
 Combinators I, S, K with no binders, in namespace `LN.ISK`: `term` (line 46), `base` (line 54), parallel reduction `para` (line 60), the diamond `para_diamond` (line 134) and `para_confluence` (line 151). Arthur's file is marked "NOT COMPLETE" and stops at the diamond. 12 theorems.
 
-20. `README.md`
+20. `Models/STLC_Data/STLC_Data_Definitions.lean`, 245 lines
+/home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/Models/STLC_Data/STLC_Data_Definitions.lean
+Multiple binders (paper §7.1), in `LN.STLC_Data`: patterns `pat` (line 57), terms `trm` (line 67) with two-index bound variables, `pat_match` (line 92), opening by a list `opens_rec` (line 118)/`opens` (line 132) (`t ^ us`), `lc` (line 145), `typing` (line 180), `red` (line 216). 1 theorem.
+
+21. `Models/STLC_Data/STLC_Data_Infrastructure.lean`, 528 lines
+/home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/Models/STLC_Data/STLC_Data_Infrastructure.lean
+`fv` (line 65), `subst` (line 85), `substs` (line 98); `subst_opens_rec_mid` (line 281) and `substs_intro` (line 342); the body lemmas for `fix` and `match` (`term_fix_to_body` (line 402), `term_match_to_body` (line 417)); `pat_match_terms` (line 438); regularity `typing_regular` (line 479), `red_regular` (line 505). 30 theorems.
+
+22. `Models/STLC_Data/STLC_Data_Soundness.lean`, 283 lines
+/home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/Models/STLC_Data/STLC_Data_Soundness.lean
+`typing_weaken` (line 26), `typing_subst` (line 74), `typing_substs` (line 124), `typing_pattern_match` (line 138), `preservation_result` (line 173), `progress_result` (line 230). 6 theorems.
+
+23. `Models/STLC_Ref/STLC_Ref_Definitions.lean`, 230 lines
+/home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/Models/STLC_Ref/STLC_Ref_Definitions.lean
+References, in `LN.STLC_Ref`: `trm` (line 64) with locations, stores `sto` (line 122) and store typings `phi` (line 125) as `env`, `typing` (line 135), `sto_typing` (line 168), configurations `conf` (line 176) and `red` (line 179) (nondeterministic through `rand`), `soundness` (line 228). 1 theorem.
+
+24. `Models/STLC_Ref/STLC_Ref_Infrastructure.lean`, 302 lines
+/home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/Models/STLC_Ref/STLC_Ref_Infrastructure.lean
+The STLC_Exn infrastructure with 7 more constructors, and `sto_ok_binds` (line 242). 16 theorems.
+
+25. `Models/STLC_Ref/STLC_Ref_Soundness_Common.lean`, 136 lines
+/home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/Models/STLC_Ref/STLC_Ref_Soundness_Common.lean
+`typing_weaken` (line 23), `typing_subst` (line 61), `typing_stability` (line 108), `sto_typing_push` (line 123). 4 theorems.
+
+26. `Models/STLC_Ref/STLC_Ref_Soundness_Small.lean`, 200 lines
+/home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/Models/STLC_Ref/STLC_Ref_Soundness_Small.lean
+`preservation_result` (line 37), `progress_result` (line 117), `soundness_result` (line 189). 3 theorems.
+
+27. `Models/CPS/CPS_Definitions.lean`, 218 lines
+/home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/Models/CPS/CPS_Definitions.lean
+In `LN.CPS`, terms with constants `trm` (line 60), `eval` (line 140), the size measure `trm_size` (line 147), Arthur's functional `Cps` (line 167) and the transformation `cps` (line 182) by well-founded recursion on size, choosing fresh names with `fresh`; `cpsval` (line 205), `cps_correctness_statement` (line 215) (paper §5.5). 2 theorems.
+
+28. `Models/CPS/CPS_Infrastructure.lean`, 460 lines
+/home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/Models/CPS/CPS_Infrastructure.lean
+Opening, closing and substitution lemmas for CPS terms, including `close_var_fresh_ind` (line 243), which Arthur left as a "todo", and `cps_fix` (line 408). 38 theorems.
+
+29. `Models/CPS/CPS_Correctness.lean`, 253 lines
+/home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/Models/CPS/CPS_Correctness.lean
+`cps_rename_body` (line 162) (the chosen fresh name does not matter), `cps_subst` (line 171), `cps_open` (line 196), `cps_correct_ind` (line 207), `cps_correctness` (line 242) (paper §6.9). 19 theorems.
+
+30. `Models/Fsub/Fsub_Definitions.lean`, 218 lines
+/home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/Models/Fsub/Fsub_Definitions.lean
+System F<: (paper §5.4), in `LN.Fsub`: two sorts `typ` (line 50), `trm` (line 59); three openings `open_tt` (line 79), `open_te` (line 91), `open_ee` (line 103); `bind` (line 129), `wft` (line 141), `okt` (line 151), `sub` (line 161), `typing` (line 175), `red` (line 199). 0 theorems.
+
+31. `Models/Fsub/Fsub_Infrastructure.lean`, 859 lines
+/home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/Models/Fsub/Fsub_Infrastructure.lean
+The largest infrastructure: substitution lemmas for the three openings, well-formedness and environment lemmas. Read its header table. 57 theorems.
+
+32. `Models/Fsub/Fsub_Soundness.lean`, 498 lines
+/home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/Models/Fsub/Fsub_Soundness.lean
+`sub_reflexivity` (line 45), `transitivity_on` (line 75), `sub_narrowing_aux` (line 79), `sub_transitivity` (line 115), `sub_narrowing` (line 160) (paper §6.5), `typing_through_subst_te` (line 314), `preservation_result` (line 402), `progress_result` (line 472). 17 theorems.
+
+33. `Models/Fsub/Fsub_Part1A.lean`, 377 lines
+/home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/Models/Fsub/Fsub_Part1A.lean
+POPLmark 1A standalone, in `LN.Fsub.Part1A`, with its own types and subtyping: `sub_transitivity` (line 328), `sub_narrowing` (line 373). 14 theorems.
+
+34. `Models/CoC/CoC_Definitions.lean`, 151 lines
+/home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/Models/CoC/CoC_Definitions.lean
+In `LN.CoC`, one syntax for terms and types `trm` (line 42), `beta` (line 90), conversion `conv` (line 104) (`equiv_ lc beta` from LibRelation), `less` (line 107), the mutual `typing` (line 120)/`wf` (line 138), `subject_reduction` (line 148). 1 theorem.
+
+35. `Models/CoC/CoC_Infrastructure.lean`, 605 lines
+/home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/Models/CoC/CoC_Infrastructure.lean
+Opening and substitution lemmas, Arthur's `red_*` properties restated for CoC. 41 theorems.
+
+36. `Models/CoC/CoC_BetaStar.lean`, 202 lines
+/home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/Models/CoC/CoC_BetaStar.lean
+β∗ under binders, as in entry 6. 16 theorems.
+
+37. `Models/CoC/CoC_ChurchRosser.lean`, 321 lines
+/home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/Models/CoC/CoC_ChurchRosser.lean
+The proof of entry 6 for CoC: `para` (line 42), `para_confluence` (line 195), `confluence_beta_star` (line 301), `church_rosser_beta` (line 307). 17 theorems.
+
+38. `Models/CoC/CoC_Conversion.lean`, 128 lines
+/home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/Models/CoC/CoC_Conversion.lean
+`conv_prod_prod_inv` (line 103), `conv_type_type_inv` (line 114), `conv_type_prod_inv` (line 121). 10 theorems.
+
+39. `Models/CoC/CoC_Preservation.lean`, 468 lines
+/home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/Models/CoC/CoC_Preservation.lean
+Inversions (`typing_prod_inv` (line 123), `typing_abs_inv` (line 149)), `typing_weaken` (line 192), `typing_substitution` (line 286), `subject_reduction_result` (line 458), `subject_reduction_star_result` (line 461). 21 theorems.
+
+40. `Models/ML/ML_Definitions.lean`, 486 lines
+/home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/Models/ML/ML_Definitions.lean
+mini-ML (paper §7), in `LN.ML`: type schemes `scheme` (line 158), patterns `pat` (line 166), `trm` (line 176), `opens` (line 252), `lc` (line 263), stores `sto` (line 294), `red` (line 333), `typing` (line 414) parameterised by the exception type, `preservation` (line 472), `progress` (line 479). 2 theorems.
+
+41. `Models/ML/ML_Infrastructure.lean`, 958 lines
+/home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/Models/ML/ML_Infrastructure.lean
+Term and type substitution, multiple opening, regularity. Read its header table. 66 theorems.
+
+42. `Models/ML/ML_Soundness.lean`, 816 lines
+/home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/Models/ML/ML_Soundness.lean
+`typing_typ_subst` (line 79), `typing_weaken` (line 181), `typing_stability` (line 250) (`Admitted` in Arthur's file), `typing_trm_substs` (line 331), `typing_pattern_match` (line 356), `sto_typing_push` (line 435), `preservation_result` (line 528), `progress_result` (line 706). 19 theorems.
+
+43. `README.md`
 /home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/README.md
 Build status, the file and `Models/` tables, the findings, the differences from the paper, and the sections not yet modeled. Each `Models/<Family>/README.md` has the family's own table.
 
@@ -192,3 +288,13 @@ Re-exports the two files above and adds the cofinite tactics `apply_fresh` and `
 | 25 | `STLC_Exn.preservation_result` | `STLC_Exn_Soundness.lean` | 96 | Arthur `STLC_Exn_Soundness.v` |
 | 26 | `STLC_Exn.progress_result` | `STLC_Exn_Soundness.lean` | 122 | Arthur `STLC_Exn_Soundness.v` |
 | 27 | `ISK.para_diamond` | `ISK_Confluence.lean` | 134 | Arthur `ISK_Confluence.v` |
+| 28 | `STLC_Data.typing_pattern_match` | `STLC_Data_Soundness.lean` | 138 | §7; Arthur `STLC_Data_Soundness.v` |
+| 29 | `STLC_Data.preservation_result`, `progress_result` | `STLC_Data_Soundness.lean` | 173, 230 | Arthur `STLC_Data_Soundness.v` |
+| 30 | `STLC_Ref.soundness_result` | `STLC_Ref_Soundness_Small.lean` | 189 | Arthur `STLC_Ref_Soundness_Small.v` |
+| 31 | `CPS.cps_correctness` | `CPS_Correctness.lean` | 242 | §6.9; Arthur `CPS_Correctness.v` |
+| 32 | `Fsub.sub_transitivity`, `sub_narrowing` | `Fsub_Soundness.lean` | 115, 160 | §6.5; POPLmark 1A |
+| 33 | `Fsub.preservation_result`, `progress_result` | `Fsub_Soundness.lean` | 402, 472 | Arthur `Fsub_Soundness.v` |
+| 34 | `CoC.church_rosser_beta` | `CoC_ChurchRosser.lean` | 307 | Arthur `CoC_ChurchRosser.v` |
+| 35 | `CoC.subject_reduction_result`, `subject_reduction_star_result` | `CoC_Preservation.lean` | 458, 461 | Arthur `CoC_Preservation.v` |
+| 36 | `ML.typing_stability` | `ML_Soundness.lean` | 250 | `Admitted` in Arthur's `ML_Soundness.v` |
+| 37 | `ML.preservation_result`, `progress_result` | `ML_Soundness.lean` | 528, 706 | §7; Arthur `ML_Soundness.v` |

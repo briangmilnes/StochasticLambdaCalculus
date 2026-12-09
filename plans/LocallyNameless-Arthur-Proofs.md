@@ -7,7 +7,11 @@
 
 STATUS: wave 1 done and merged (2026-12-08): phases 1 (Lambda), 2 (STLC_Core), 3 (BigStep),
 5 (ISK) and the STLC_Exn part of phase 4, run as 5 parallel agents on branches `ln/<family>`.
-Remaining: STLC_Data, STLC_Ref (phase 4), CPS (6), Fsub (7), CoC (8), ML (9). DATE: 2026-12-08.
+Waves 2 and 3 done and merged (2026-12-09): STLC_Data, STLC_Ref, CPS, Fsub, CoC, ML, run as 6
+parallel agents; then one agent moved the 32 HOIST declarations into LibVar, LibEnv and the new
+LibList, dropping 5 duplicates. STATUS: DONE. All 461 in-scope lemmas proved; Lean total 43 files,
+12,356 lines, 639 theorems; lake build 18,379 jobs, 0 errors, 0 warnings, 0 sorry. Gaps 1–4 all
+closed (gap 1: `typing_stability` proved; gap 3: `typ_exn` a parameter). DATE: 2026-12-09.
 
 Wave 1 measurements: 5 agents; Lean grew from 1,269 lines / 102 theorems to 3,187 / 215
 (10 new files, 2 extended); the 2 gaps in wave 1's scope closed (gap 2: `cpssmall` defined and
