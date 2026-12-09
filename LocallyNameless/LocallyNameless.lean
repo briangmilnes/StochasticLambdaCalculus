@@ -1,5 +1,6 @@
 import LocallyNameless.LibVar
 import LocallyNameless.LibEnv
+import LocallyNameless.LibRelation
 import LocallyNameless.Models.Lambda.Lambda_Definitions
 import LocallyNameless.Models.Lambda.Lambda_Infrastructure
 import LocallyNameless.Models.BigStep.BigStep_Definitions

@@ -24,7 +24,10 @@ Both notations are `scoped` in `LN`: core Lean's `List.Perm` notation `l₁ ~ l�
 `get` returns the most recent binding; under `ok` a name has at most one binding, so this is
 the paper's membership.
 
-The lemmas below are the ones §6.1 and §6.2 use; they are stated here, not in the paper.
+The first group of lemmas below is the one §6.1 and §6.2 use; they are stated here, not in
+the paper. The second group adds TLC's `binds`, `map`, `env_ind` and the `binds`/`ok`
+inversion lemmas the larger models use (`binds_push_inv`, `binds_concat_inv`,
+`binds_functional`, `ok_concat_inv`, `binds_map`, `ok_map`, …), under TLC's names.
 -/
 import LocallyNameless.LibVar
 
@@ -179,5 +182,149 @@ theorem get_remove {x z : Atom} {U : A} {E F : env A} (hxz : x ≠ z) :
     by_cases hx : x = y
     · simp [hx]
     · simp only [concat_cons, get_cons, hx, ↓reduceIte, ih]
+
+/-! ## TLC `LibEnv` operations and lemmas used by the larger models
+
+Added for the Fsub, CoC, ML, STLC_Data, STLC_Exn and STLC_Ref ports; names are TLC's.
+Use counts are `grep` occurrences across those families' Rocq files. -/
+
+/-- TLC `binds x v E`: `x` is bound to `v` in `E`. -/
+def binds (x : Atom) (v : A) (E : env A) : Prop := get x E = some v
+
+/-- TLC `map f E`: apply `f` to every bound value. -/
+def map {B : Type} (f : A → B) (E : env A) : env B := E.map fun p => (p.1, f p.2)
+
+/-- TLC `env_ind`: induction on environments built by `E & x ~ v`. -/
+theorem env_ind {P : env A → Prop} (h0 : P [])
+    (h1 : ∀ E x v, P E → P (E & x ~ v)) : ∀ E, P E := by
+  intro E
+  induction E with
+  | nil => exact h0
+  | cons p E ih => obtain ⟨x, v⟩ := p; exact h1 E x v ih
+
+@[simp] theorem concat_empty_l (E : env A) : ([] : env A) & E = E := List.append_nil E
+
+theorem empty_push_inv {E : env A} {x : Atom} {v : A} : E & x ~ v ≠ [] := by
+  simp
+
+theorem binds_empty_inv {x : Atom} {v : A} : ¬ binds x v ([] : env A) := by
+  simp [binds]
+
+theorem binds_push_eq_inv {x : Atom} {v w : A} {E : env A} (h : binds x v (E & x ~ w)) :
+    v = w := by
+  simp only [binds, concat_single, get_cons, ↓reduceIte, Option.some.injEq] at h
+  exact h.symm
+
+theorem binds_push_inv {x y : Atom} {v w : A} {E : env A} (h : binds x v (E & y ~ w)) :
+    (x = y ∧ v = w) ∨ (x ≠ y ∧ binds x v E) := by
+  by_cases hxy : x = y
+  · subst hxy; exact Or.inl ⟨rfl, binds_push_eq_inv h⟩
+  · refine Or.inr ⟨hxy, ?_⟩
+    simpa [binds, hxy] using h
+
+theorem binds_push_eq (x : Atom) (v : A) (E : env A) : binds x v (E & x ~ v) := by
+  simp [binds]
+
+theorem binds_push_neq {x y : Atom} {v w : A} {E : env A} (h : binds x v E) (hxy : x ≠ y) :
+    binds x v (E & y ~ w) := by
+  simpa [binds, hxy] using h
+
+theorem binds_functional {x : Atom} {v w : A} {E : env A} (h1 : binds x v E)
+    (h2 : binds x w E) : v = w := by
+  unfold binds at h1 h2
+  rw [h1] at h2
+  exact Option.some.inj h2
+
+theorem binds_concat_right {x : Atom} {v : A} (E : env A) {F : env A} (h : binds x v F) :
+    binds x v (E & F) :=
+  get_concat_of_get h
+
+theorem binds_concat_left {x : Atom} {v : A} {E : env A} (F : env A) (h : binds x v E)
+    (hx : x ∉ dom F) : binds x v (E & F) := by
+  unfold binds at h ⊢
+  rw [get_concat_of_not_mem hx, h]
+
+theorem binds_concat_inv {x : Atom} {v : A} {E F : env A} (h : binds x v (E & F)) :
+    binds x v F ∨ (x ∉ dom F ∧ binds x v E) := by
+  cases hg : get x F with
+  | some w =>
+    left
+    unfold binds at h ⊢
+    rw [get_concat_of_get hg] at h
+    rw [hg, h]
+  | none =>
+    have hx := get_eq_none_iff.1 hg
+    right
+    refine ⟨hx, ?_⟩
+    unfold binds at h ⊢
+    rwa [get_concat_of_not_mem hx] at h
+
+theorem binds_dom {x : Atom} {v : A} {E : env A} (h : binds x v E) : x ∈ dom E :=
+  mem_dom_of_get h
+
+/-- TLC `binds_weaken`, the `binds` form of `get_weaken`. -/
+theorem binds_weaken {x : Atom} {v : A} {E F G : env A} (h : binds x v (E & G))
+    (hok : ok (E & F & G)) : binds x v (E & F & G) :=
+  get_weaken h hok
+
+/-- TLC `binds_mid`, the `binds` form of `get_mid`. -/
+theorem binds_mid {z : Atom} {U : A} {E F : env A} (h : ok (E & z ~ U & F)) :
+    binds z U (E & z ~ U & F) :=
+  get_mid h
+
+theorem ok_push {E : env A} {x : Atom} {v : A} (h : ok E) (hx : x ∉ dom E) :
+    ok (E & x ~ v) :=
+  ok.cons h hx
+
+theorem ok_push_inv {E : env A} {x : Atom} {v : A} (h : ok (E & x ~ v)) :
+    ok E ∧ x ∉ dom E :=
+  ok_cons_inv h
+
+theorem ok_concat_inv {E F : env A} (h : ok (E & F)) : ok E ∧ ok F := by
+  refine ⟨ok_concat_left h, ?_⟩
+  induction F with
+  | nil => exact ok.nil
+  | cons p F ih =>
+    obtain ⟨y, T⟩ := p
+    obtain ⟨hFE, hy⟩ : ok (E & F) ∧ y ∉ dom (E & F) := ok_cons_inv h
+    refine ok.cons (ih hFE) ?_
+    simp only [dom_concat, Finset.mem_union, not_or] at hy
+    exact hy.2
+
+@[simp] theorem map_nil {B : Type} (f : A → B) : map f ([] : env A) = [] := rfl
+@[simp] theorem map_single {B : Type} (f : A → B) (x : Atom) (v : A) :
+    map f (x ~ v) = x ~ f v := rfl
+@[simp] theorem map_concat {B : Type} (f : A → B) (E F : env A) :
+    map f (E & F) = map f E & map f F := by
+  simp [map, concat]
+
+@[simp] theorem dom_map {B : Type} (f : A → B) (E : env A) : dom (map f E) = dom E := by
+  induction E with
+  | nil => rfl
+  | cons p E ih => obtain ⟨x, v⟩ := p; simp [map] at ih ⊢; rw [ih]
+
+theorem binds_map {B : Type} (f : A → B) {x : Atom} {v : A} {E : env A} (h : binds x v E) :
+    binds x (f v) (map f E) := by
+  induction E with
+  | nil => exact absurd h binds_empty_inv
+  | cons p E ih =>
+    obtain ⟨y, w⟩ := p
+    unfold binds at h ⊢
+    by_cases hxy : x = y
+    · subst hxy
+      simp only [get_cons, ↓reduceIte, Option.some.injEq] at h
+      simp [map, h]
+    · simp only [get_cons, hxy, ↓reduceIte] at h
+      have := ih h
+      unfold binds at this
+      simpa [map, hxy] using this
+
+theorem ok_map {B : Type} (f : A → B) {E : env A} (h : ok E) : ok (map f E) := by
+  induction h with
+  | nil => exact ok.nil
+  | @cons E x v _ hx ih =>
+    have hdom : dom (map f E) = dom E := dom_map f E
+    have hx' : x ∉ dom (map f E) := by rw [hdom]; exact hx
+    exact ok.cons ih hx'
 
 end LN
