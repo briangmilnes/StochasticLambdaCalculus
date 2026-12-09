@@ -20,4 +20,7 @@ import LocallyNameless.Models.STLC_Ref.STLC_Ref_Definitions
 import LocallyNameless.Models.STLC_Ref.STLC_Ref_Infrastructure
 import LocallyNameless.Models.STLC_Ref.STLC_Ref_Soundness_Common
 import LocallyNameless.Models.STLC_Ref.STLC_Ref_Soundness_Small
+import LocallyNameless.Models.CPS.CPS_Definitions
+import LocallyNameless.Models.CPS.CPS_Infrastructure
+import LocallyNameless.Models.CPS.CPS_Correctness
 import LocallyNameless.Models.ISK.ISK_Confluence
