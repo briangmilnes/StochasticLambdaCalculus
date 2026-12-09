@@ -29,7 +29,7 @@ Names follow `BigStep_Definitions.lean`: Arthur's `beta` is `cbv`, his `beta_sta
 | 15 | `beta_starn_inv_app`       | `cbv_starn_inv_app`         | splitting the reduction of an application     |
 | 16 | `beta_starn_to_red`        | `cbv_starn_to_bigstep`      | n-step to a value ⇒ big-step                  |
 | 17 | `beta_star_to_red`         | `cbv_star_to_bigstep'`      | second proof of row 8                         |
-| -  | (inline `false_invert`)    | `value_no_cbv`              | a value takes no `cbv` step (HOIST to Lambda) |
+| -  | (inline `false_invert`)    | `value_no_cbv`              | a value takes no `cbv` step (`Lambda_Infrastructure`) |
 
 Arthur's inductive `beta_starn` is `cbv_starn` here. Arthur's `peano_induction` is
 `Nat.strong_induction_on`, and his `math_rewrite` and `with maths` are `omega` and `simp`.
@@ -40,15 +40,6 @@ import LocallyNameless.Models.BigStep.BigStep_Infrastructure
 namespace LN
 
 open trm
-
--- HOIST: to Models/Lambda/Lambda_Infrastructure.lean
-
-/-- A value takes no call-by-value step (Arthur's inline `false_invert`). -/
-theorem value_no_cbv {t t' : trm} (hv : value t) (h : cbv t t') : False := by
-  cases hv
-  cases h
-
--- end HOIST
 
 /-! ## Basic lemmas used in the proofs -/
 

@@ -21,7 +21,7 @@ Differences from Arthur's file:
 
 1. Arthur's `value_abs` has the premise `term (trm_abs t1)`; `value.abs` in
    `Lambda_Definitions.lean` has `body t`. The two are equivalent by `lc_abs_iff_body`;
-   `value_of_lc_abs` in `BigStep_Infrastructure.lean` states Arthur's constructor.
+   `value_of_lc_abs` in `Lambda_Infrastructure.lean` states Arthur's constructor.
 2. Arthur's `BigStep_*` files name call-by-value reduction `beta` and its reflexive-transitive
    closure `beta_star`. In `Lambda_Definitions.lean`, `beta` and `beta_star` are full
    β-reduction (paper §4.5, §5.2), and call-by-value reduction is `cbv` (paper §5.1), whose

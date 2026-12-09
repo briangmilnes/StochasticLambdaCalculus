@@ -25,7 +25,7 @@ and `subst` are `fv` and `subst` there; his tactics `gather_vars`, `pick_fresh`,
 | 13 | `beta_regular`         | `cbv_regular`                          | `Lambda_Infrastructure`           |
 | 14 | `beta_star_regular`    | `cbv_star_regular`                     | this file                         |
 | 15 | `reds_regular`         | `bigstep_lc_regular`                   | this file                         |
-| -  | constructor `value_abs` | `value_of_lc_abs`                     | this file (HOIST to Lambda)       |
+| -  | constructor `value_abs` | `value_of_lc_abs`                     | `Lambda_Infrastructure`           |
 
 Arthur's `Hint Extern` for `term ?t` (regularity automation) has no counterpart: the proofs
 apply the regularity lemmas by name.
@@ -35,14 +35,6 @@ import LocallyNameless.Models.BigStep.BigStep_Definitions
 namespace LN
 
 open trm
-
--- HOIST: to Models/Lambda/Lambda_Infrastructure.lean
-
-/-- Arthur's constructor `value_abs`: `term (trm_abs t) → value (trm_abs t)`. -/
-theorem value_of_lc_abs {t : trm} (h : lc (abs t)) : value (abs t) :=
-  value.abs ((lc_abs_iff_body t).1 h)
-
--- end HOIST
 
 /-! ## Regularity of relations -/
 

@@ -54,6 +54,8 @@ Lemmas (rows 20–24 are the regularity lemmas of the reductions):
 | 22 | (analogue, §5.1)                | t −→cbv t' ⇒ lc t ∧ lc t'                         | `cbv_regular`           |
 | 23 | (analogue, §5.1)                | t ⇉ t' ⇒ lc t ∧ lc t'                             | `para_regular`          |
 | 24 | (analogue, §5.2)                | t −→∗ t' ⇒ lc t ∧ lc t'                           | `beta_star_regular`     |
+| 25 | (Arthur's `value_abs`)          | lc (abs t) ⇒ value (abs t)                        | `value_of_lc_abs`       |
+| 26 | (Arthur's `false_invert`)       | value t ⇒ ¬ (t −→cbv t')                          | `value_no_cbv`          |
 
 The paper states only `beta regular` (§4.5); rows 21–24 are the analogous statements, and §5.1
 says parallel reduction needs no local-closure premise. `bigstep_regular` is in
@@ -505,6 +507,15 @@ theorem cbv_regular {t t' : trm} (h : cbv t t') : lc t ∧ lc t' := by
     exact ⟨lc.app ((lc_abs_iff_body _).2 hb) (value_regular hu), open_lc hb (value_regular hu)⟩
   | app_1 _ h2 ih => exact ⟨lc.app ih.1 h2, lc.app ih.2 h2⟩
   | app_2 h1 _ ih => exact ⟨lc.app (value_regular h1) ih.1, lc.app (value_regular h1) ih.2⟩
+
+/-- Arthur's constructor `value_abs` (`BigStep_Definitions.v`): `term (trm_abs t) → value (trm_abs t)`. -/
+theorem value_of_lc_abs {t : trm} (h : lc (abs t)) : value (abs t) :=
+  value.abs ((lc_abs_iff_body t).1 h)
+
+/-- A value takes no call-by-value step (Arthur's inline `false_invert`). -/
+theorem value_no_cbv {t t' : trm} (hv : value t) (h : cbv t t') : False := by
+  cases hv
+  cases h
 
 /-! ## Parallel reduction (§5.1) -/
 

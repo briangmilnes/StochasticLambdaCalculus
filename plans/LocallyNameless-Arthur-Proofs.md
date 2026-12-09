@@ -5,7 +5,16 @@
 .md-reader__markdown-content td, .md-reader__markdown-content th { min-width: 0 !important; padding: .3em .8em !important; }
 </style>
 
-STATUS: not started; phases run one at a time on the user's request. DATE: 2026-12-08.
+STATUS: wave 1 done and merged (2026-12-08): phases 1 (Lambda), 2 (STLC_Core), 3 (BigStep),
+5 (ISK) and the STLC_Exn part of phase 4, run as 5 parallel agents on branches `ln/<family>`.
+Remaining: STLC_Data, STLC_Ref (phase 4), CPS (6), Fsub (7), CoC (8), ML (9). DATE: 2026-12-08.
+
+Wave 1 measurements: 5 agents; Lean grew from 1,269 lines / 102 theorems to 3,187 / 215
+(10 new files, 2 extended); the 2 gaps in wave 1's scope closed (gap 2: `cpssmall` defined and
+characterized; gap 4: `atm` a type parameter); 0 Rocq lemmas false; 2 HOIST lemmas moved to `Lambda_Infrastructure` at the merge.
+Setup lesson: `packagesDir = "../.lake/packages"` resolves to `<worktree>/.lake/packages`; the
+shared-checkout symlink must be there, not in `<worktree>/LocallyNameless/.lake/`.
+Namespace rule for later waves: a family with its own `trm` uses `namespace LN.<Family>`.
 Base: `LocallyNameless/` after the Models layout plan and the `@[simp]` cleanup (76 theorems, 0 `sorry`).
 
 ## Goal
