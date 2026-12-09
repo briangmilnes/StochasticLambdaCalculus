@@ -80,6 +80,54 @@ modeled here; they are ported in
 | 10 | `Models/CoC/` | done: 92 of 92 | | |
 | 11 | `Models/ISK/` | done: 11 of 11 | | |
 
+## Comparison with CSLib
+
+CSLib (`5d861be6`, `Cslib/Languages/LambdaCalculus/LocallyNameless/`, in
+`/home/milnes/projects/StochasticLambdaCalculus/.lake/packages/cslib/`) is the other locally
+nameless development in Lean. Counts are `wc -l` and the regex
+`^(@[...] )?(private )?(theorem|lemma)`; measured 2026-12-09.
+
+| # | Measure | CSLib | This project |
+| - | ------- | ----- | ------------ |
+| 1 | Files | 28 | 43 |
+| 2 | Lines | 4,515 | 12,356 |
+| 3 | Theorems and lemmas | 321 | 639 |
+| 4 | Arthur's 11 families covered | 3, in part | 11 (all 461 in-scope lemmas) |
+
+Coverage of Arthur's families:
+
+| # | Arthur's family | CSLib | This project |
+| - | --------------- | ----- | ------------ |
+| 1 | Lambda (Church–Rosser) | `Untyped/FullBetaConfluence.lean`: `parallel_diamond`, by parallel reduction | `Lambda_ChurchRosser.lean` |
+| 2 | BigStep (big-step ⇔ call-by-value) | no | yes |
+| 3 | STLC_Core | `Stlc/Safety.lean`: `preservation`, `progress` (for full β); no Adequacy, no Safety/`cpssmall` | all files |
+| 4 | STLC_Exn, STLC_Data, STLC_Ref | no | yes |
+| 5 | CPS | no | yes |
+| 6 | Fsub | `Fsub/`: `Sub.trans`, `Sub.narrow`, preservation, progress (call-by-value); no standalone Part1A | yes, including `Fsub_Part1A` |
+| 7 | CoC | no | yes |
+| 8 | ML | no | yes, including `typing_stability` (`Admitted` in Arthur's) |
+| 9 | ISK | no | yes |
+
+Results in CSLib that neither Arthur nor this project has: η-reduction and its confluence
+(`FullEta`, `FullEtaConfluence`), βη confluence (`confluent_beta_eta`), call-by-name reduction
+(`CallByName`), the standardization theorem (`Standard.standardization`) and leftmost
+normalization (`Leftmost.normalization`), strong normalization (untyped helper lemmas;
+`strong_norm` for STLC by saturated sets), and multi-substitution and multiple application
+(`MultiSubst`, `MultiApp`; the paper's §3.5 describes multi-substitution without defining it).
+
+Differences in design:
+
+| # | Aspect | CSLib | This project |
+| - | ------ | ----- | ------------ |
+| 1 | Organization and names | by topic (`Untyped`, `Stlc`, `Fsub`); its own names (`Term`, `LC`, `FullBeta`, `Typing.preservation`) | Arthur's 11 families, file names and lemma names, kept even where a descriptive name would read better (for example `red_out` for "an `R` step is preserved by substituting a locally closed term"); each file's header table maps Rocq name → Lean name |
+| 2 | Atoms | generic `Term (Var : Type u)`; fresh names from the class `HasFresh Var` (`fresh : Finset α → α`, `fresh_notMem`) | `Atom := ℕ`, `fresh L := L.sup id + 1` |
+| 3 | Trusted part | not separated | Arthur's `_Definitions` (trusted) / `_Infrastructure` (proofs only) split |
+| 4 | Automation | `grind`: 548 uses in the 28 files | no `grind`, no custom tactics; each `apply_fresh` of Arthur's is an explicit `exists_fresh` on a written-out finite set |
+| 5 | Closures of relations | Mathlib `Relation.ReflTransGen` | `LibRelation.star_ wf R`, whose reflexive rule has Arthur's well-formedness premise |
+| 6 | Environments | `Context` with class interfaces (`HasWellFormed`, …) | TLC's `LibEnv`: `E & x ~ v`, `binds`, `ok`, `extends`, under TLC's names |
+| 7 | Source | its own development | the paper first (Lambda, STLC_Core), then Arthur's Rocq; the paper's §3.7 error recorded as `subst_as_close_open_false` |
+| 8 | Repetition across languages | a separate `Term` for `Untyped` and for `Fsub`; no generic syntax | a separate `trm` per family; no generic syntax; copying measured at 43–89% of infrastructure declarations (STLC_Data, STLC_Exn, STLC_Ref READMEs) |
+
 ## Findings
 
 | # | Paper statement | Finding | Lean |
