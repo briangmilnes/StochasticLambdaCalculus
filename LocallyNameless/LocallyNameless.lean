@@ -36,4 +36,7 @@ import LocallyNameless.Models.CoC.CoC_BetaStar
 import LocallyNameless.Models.CoC.CoC_ChurchRosser
 import LocallyNameless.Models.CoC.CoC_Conversion
 import LocallyNameless.Models.CoC.CoC_Preservation
+import LocallyNameless.Models.ML.ML_Definitions
+import LocallyNameless.Models.ML.ML_Infrastructure
+import LocallyNameless.Models.ML.ML_Soundness
 import LocallyNameless.Models.ISK.ISK_Confluence
