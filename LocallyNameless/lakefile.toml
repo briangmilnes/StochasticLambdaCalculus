@@ -1,0 +1,16 @@
+name = "LocallyNameless"
+version = "0.1.0"
+defaultTargets = ["LocallyNameless"]
+# Share the repository's dependency checkout with UnivSemSLC/, omnisemantics/ and quasi-Borel/.
+# Mathlib is pinned to the revision CSLib 5d861be6 uses, so no second copy is fetched.
+# CSLib is deliberately not required: this project builds its own locally nameless library.
+packagesDir = "../.lake/packages"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
+
+[[lean_lib]]
+name = "LocallyNameless"
+allowNonModules = true

@@ -7,13 +7,14 @@
 
  This is a project under construction to formalize the Stochastic Lambda Calculus in Lean4
 and hopefully to formalize its semantics using Charguéraud et al.'s Omnisemantics.
-It holds two Lean projects:
+It holds four Lean projects:
 
 | # | Project | Status |
 | - | ------- | ------ |
 | 1 | `UnivSemSLC/` | the Kozen path: §II syntax (locally nameless) and §III–§III.B tossing processes of Azevedo de Amorim et al.; compiles, 0 errors, 1 warning (1 `sorry`, `exists_almostContinuous`) |
-| 2 | `omnisemantics/` | Lean port of all 15 files of `RocqDevelopments/formalmetacoq/omni/` (420 of 420 Rocq lemmas); compiles, 0 errors, 0 warnings, 0 `sorry` |
+| 2 | `omnisemantics/` | Lean port of all 15 files of `RocqDevelopments/formalmetacoq/omni/` (420 of 420 Rocq lemmas), plus `omnisemantics/Omnisemantics/Models/`: 6 type-soundness files ported from `RocqDevelopments/formalmetacoq/ln/` (STLC with references, System F<:); compiles, 0 errors, 0 warnings, 0 `sorry` |
 | 3 | `quasi-Borel/` | quasi-Borel spaces; project set up, no definitions yet; `quasi-Borel/MathematicalOverview.md` surveys the PPS 2018 paper |
+| 4 | `LocallyNameless/` | a fresh model of Charguéraud 2012, "The Locally Nameless Representation", §2.4–§6.4: operations and §3 lemmas, reductions, environments, λ→ type soundness; compiles, 0 errors, 0 warnings, 0 `sorry` |
 
 ## Layout
 
@@ -26,22 +27,24 @@ It holds two Lean projects:
 | 5 | `OtherModels/Metatheory/` | Arthur Ramos's Lean 4 framework for confluence and strong normalization of λ-calculi with products and sums (submodule) |
 | 6 | `OtherModels/HigherLambdaModel/` | Arthur Ramos's Lean 4 formalization of higher λ-models and the K∞ homotopy λ-model for the untyped λ-calculus (submodule) |
 | 7 | `docs/` | Documentation |
-| 8 | `omnisemantics/` | A separate Lean project (Mathlib, CSLib): a port of `RocqDevelopments/formalmetacoq/omni/`, covering small-step, big-step, omni-small-step and omni-big-step semantics, their equivalences, and separation logic on each, including ghost state; reading order in `omnisemantics/ReadingOrder.md` |
+| 8 | `omnisemantics/` | A separate Lean project (Mathlib, CSLib): a port of `RocqDevelopments/formalmetacoq/omni/`, covering small-step, big-step, omni-small-step and omni-big-step semantics, their equivalences, and separation logic on each, including ghost state. `omnisemantics/Omnisemantics/Models/STLC/` and `omnisemantics/Omnisemantics/Models/Fsub/` port the paper's §4 type-soundness proofs from `RocqDevelopments/formalmetacoq/ln/` onto CSLib's locally nameless infrastructure; `omnisemantics/RocqChecks/` holds a Rocq proof that the `Parameter omnismall_equiv_red` of `STLC_Ref_Soundness_OmniSmall.v` is inconsistent. Reading order in `omnisemantics/ReadingOrder.md` |
 | 9 | `quasi-Borel/` | A separate Lean project (cslib-frontier, and through it CSLib and Mathlib) for quasi-Borel spaces; `quasi-Borel/MathematicalOverview.md` lists the terms and results of the PPS 2018 paper |
+| 10 | `LocallyNameless/` | A separate Lean project (Mathlib only; neither CSLib nor TLC) modeling Charguéraud's locally nameless paper from the paper itself; file-to-paper tables in `LocallyNameless/README.md` |
 
 ## Build
 
-`UnivSemSLC/`, `omnisemantics/` and `quasi-Borel/` are separate Lake projects.
+`UnivSemSLC/`, `omnisemantics/`, `quasi-Borel/` and `LocallyNameless/` are separate Lake projects.
 
-All three share one dependency checkout, `.lake/packages/` (`packagesDir = "../.lake/packages"`),
+All four share one dependency checkout, `.lake/packages/` (`packagesDir = "../.lake/packages"`),
 on cslib-frontier's pins: Lean v4.37.0-rc1, CSLib `5d861be6`, and Mathlib `31ce06ea` through
 CSLib. `quasi-Borel/` also requires cslib-frontier as a path dependency on the local checkout
-`~/projects/cslib-frontier`.
+`~/projects/cslib-frontier`. `LocallyNameless/` requires Mathlib `31ce06ea` directly and not CSLib.
 
 ```
 cd UnivSemSLC && lake exe cache get && lake build
 cd ../omnisemantics && lake build
 cd ../quasi-Borel && lake build
+cd ../LocallyNameless && lake build
 ```
 
 ## Packages
