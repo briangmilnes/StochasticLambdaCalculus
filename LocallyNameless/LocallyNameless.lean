@@ -16,6 +16,9 @@ import LocallyNameless.Models.STLC_Core.STLC_Core_Safety
 import LocallyNameless.Models.STLC_Exn.STLC_Exn_Definitions
 import LocallyNameless.Models.STLC_Exn.STLC_Exn_Infrastructure
 import LocallyNameless.Models.STLC_Exn.STLC_Exn_Soundness
+import LocallyNameless.Models.STLC_Data.STLC_Data_Definitions
+import LocallyNameless.Models.STLC_Data.STLC_Data_Infrastructure
+import LocallyNameless.Models.STLC_Data.STLC_Data_Soundness
 import LocallyNameless.Models.STLC_Ref.STLC_Ref_Definitions
 import LocallyNameless.Models.STLC_Ref.STLC_Ref_Infrastructure
 import LocallyNameless.Models.STLC_Ref.STLC_Ref_Soundness_Common
