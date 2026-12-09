@@ -79,10 +79,11 @@ then omnisemantics and Lean.
 | 15 | Universal Semantics for the Stochastic λ-Calculus | Azevedo de Amorim, Kozen, Mardare, Panangaden, Roberts | `Amorim2021-UniversalSemanticsStochasticLambda.pdf` |
 | 16 | Engineering Formal Metatheory | Aydemir, Charguéraud, Pierce, Pollack, Weirich | `Aydemir2008-EngineeringFormalMetatheory.pdf` |
 | 17 | The Locally Nameless Representation | Charguéraud | `Chargueraud2012-LocallyNamelessRepresentation.pdf` |
-| 18 | Omnisemantics: Smooth Handling of Nondeterminism | Charguéraud, Chlipala, Erbsen, Gruetter | `Chargueraud2023-Omnisemantics.pdf` |
-| 19 | Foundational Integration Verification of a Cryptographic Server | Erbsen, Philipoom, Jamner, Lin, Gruetter, Pit-Claudel, Chlipala | `Erbsen2024-FoundationalIntegrationVerificationCryptoServer.pdf` |
-| 20 | A Metaprogramming Framework for Formal Verification | Ebner, Ullrich, Roesch, Avigad, de Moura | `Ebner2017-LeanMetaprogrammingFramework.pdf` |
-| 21 | A Modular Lean 4 Framework for Confluence and Strong Normalization of Lambda Calculi with Products and Sums | Ramos, de Oliveira, de Queiroz, de Veras | `Ramos2025-MetatheoryLean4ConfluenceStrongNormalization.pdf` |
+| 18 | Church–Rosser Made Easy (Fundamenta Informaticae 105, 2010) | Kozen | `Kozen2010-ChurchRosserMadeEasy.pdf` |
+| 19 | Omnisemantics: Smooth Handling of Nondeterminism | Charguéraud, Chlipala, Erbsen, Gruetter | `Chargueraud2023-Omnisemantics.pdf` |
+| 20 | Foundational Integration Verification of a Cryptographic Server | Erbsen, Philipoom, Jamner, Lin, Gruetter, Pit-Claudel, Chlipala | `Erbsen2024-FoundationalIntegrationVerificationCryptoServer.pdf` |
+| 21 | A Metaprogramming Framework for Formal Verification | Ebner, Ullrich, Roesch, Avigad, de Moura | `Ebner2017-LeanMetaprogrammingFramework.pdf` |
+| 22 | A Modular Lean 4 Framework for Confluence and Strong Normalization of Lambda Calculi with Products and Sums | Ramos, de Oliveira, de Queiroz, de Veras | `Ramos2025-MetatheoryLean4ConfluenceStrongNormalization.pdf` |
 
 Missing from `papers/`:
 

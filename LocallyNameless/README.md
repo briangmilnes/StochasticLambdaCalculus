@@ -37,13 +37,13 @@ Every declaration is in namespace `LN`.
 | - | ---- | ----- | -------- | -------------- | -------- |
 | 1 | `LocallyNameless/LibVar.lean` | 33 | 2 | §2.4 | `Atom := ℕ`, `fresh`, `fresh_not_mem`, `exists_fresh` |
 | 2 | `LocallyNameless/LibEnv.lean` | 183 | 21 | §5.3 | environments `env A := List (Atom × A)`, TLC notation `x ~ v` and `E & F`, `dom`, `get`, `ok`, and the lemmas §6.1–§6.2 use |
-| 3 | `LocallyNameless/Models/Lambda/Lambda_Definitions.lean` | 127 | 1 | §2.4, §3.1–§3.4, §3.6, §4.5, §5.1, §5.2 | `trm`, `open_rec`, `t ^ u`, `close_rec`, `close_var`, `lc`, `lc_at`, `body`, `size`, `beta`, `value`, `cbv`, `beta_star` |
-| 4 | `LocallyNameless/Models/Lambda/Lambda_Infrastructure.lean` | 504 | 64 | §3.2–§3.8, §4.5, §5.1, §5.2 | `fv`, `closed`, `subst`; the 19 lemmas of §3; `para`; the regularity lemmas of `beta`, `value`, `cbv`, `para`, `beta_star` |
+| 3 | `LocallyNameless/Models/Lambda/Lambda_Definitions.lean` | 102 | 1 | §2.4, §3.3–§3.4, §3.6, §4.5, §5.1, §5.2 | the trusted part: `trm`, `open_rec`, `t ^ u`, `lc`, `body`, `beta`, `value`, `cbv`, `beta_star` |
+| 4 | `LocallyNameless/Models/Lambda/Lambda_Infrastructure.lean` | 505 | 44 | §3.2–§3.8, §4.5, §5.1, §5.2 | proof-only definitions `close_rec`, `close_var`, `lc_at`, `size`, `fv`, `closed`, `subst`, `para`; the 19 lemmas of §3; the regularity lemmas |
 | 5 | `LocallyNameless/Models/BigStep/BigStep_Definitions.lean` | 27 | 1 | §5.2 | `bigstep`, `bigstep_regular` |
 | 6 | `LocallyNameless/Models/STLC_Core/STLC_Core_Definitions.lean` | 37 | 0 | §5.3 | λ→: `typ`, `typing` |
 | 7 | `LocallyNameless/Models/STLC_Core/STLC_Core_Infrastructure.lean` | 87 | 5 | §5.3, §6.1–§6.2 | `typing_regular`, weakening, substitution |
 | 8 | `LocallyNameless/Models/STLC_Core/STLC_Core_Soundness.lean` | 54 | 2 | §6.3–§6.4 | `preservation`, `progress` |
-| | Total | 1,052 | 96 | | |
+| | Total | 1,028 | 76 | | |
 
 `STLC_Core` uses the terms, `value` and `cbv` of `Lambda`; unlike Arthur's
 `STLC_Core_Definitions.v`, it does not redefine them.

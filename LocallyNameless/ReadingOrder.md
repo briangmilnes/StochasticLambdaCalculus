@@ -26,8 +26,8 @@ Charguéraud, "The Locally Nameless Representation", Journal of Automated Reason
 | 1 | §1 Introduction | 1 | yes | none |
 | 2 | §2.1–2.3 Named, locally named, de Bruijn representations | 2 | yes | none; motivation |
 | 3 | §2.4 The locally nameless representation | 4 | yes | `LibVar.lean`: `Atom`, `fresh`; `Lambda_Definitions.lean`: `trm` |
-| 4 | §3.1–3.2 Variable opening and closing | 5 | yes | `Lambda_Definitions.lean`: `open_rec`, `close_rec`, `close_var` |
-| 5 | §3.3–3.4 Locally closed terms, restriction to them | 7 | yes | `Lambda_Definitions.lean`: `lc`, `lc_at`, `body`; `Lambda_Infrastructure.lean`: `lc_iff_lc_at`, `lc_abs_iff_body` |
+| 4 | §3.1–3.2 Variable opening and closing | 5 | yes | `Lambda_Definitions.lean`: `open_rec`; `Lambda_Infrastructure.lean`: `close_rec`, `close_var` |
+| 5 | §3.3–3.4 Locally closed terms, restriction to them | 7 | yes | `Lambda_Definitions.lean`: `lc`, `body`; `Lambda_Infrastructure.lean`: `lc_at`, `lc_iff_lc_at`, `lc_abs_iff_body` |
 | 6 | §3.5 Free variables and substitution | 9 | yes | `Lambda_Infrastructure.lean`: `fv`, `subst`, and the §3.5 lemmas |
 | 7 | §3.6 β-reduction and opening | 10 | yes | `Lambda_Definitions.lean`: `t ^ u`; `Lambda_Infrastructure.lean`: `open_lc` |
 | 8 | §3.7 Connections between substitution and opening | 11 | yes | `Lambda_Infrastructure.lean`: `subst_intro`, `subst_open`, `close_var_rename`, `subst_as_close_open` |
@@ -53,20 +53,20 @@ Atoms, TLC's `LibVar.v` counterpart: `Atom := ℕ` (line 21), `fresh` (line 24),
 /home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/LibEnv.lean
 The language-independent part: environments as association lists, generic in the bound type `A` (`env`, line 34), TLC's `LibEnv.v` counterpart. Read the TLC notation next: `x ~ v` is `single` (line 39) and `E & F` is `concat` (line 42), defined as `F ++ E`, so `E & F & G` reads in the paper's order while the list head stays the newest binding. Then `dom` (line 48), `get` (line 53), `ok` (line 58), the rewriting lemmas `concat_single`, `concat_assoc`, `dom_concat` (lines 62–74), and the lemmas §6.1–§6.2 need: `get_weaken` (line 140), `ok_remove` (line 153), `get_mid` (line 166), `get_remove` (line 173). 21 theorems.
 
-3. `Models/Lambda/Lambda_Definitions.lean`, 127 lines
+3. `Models/Lambda/Lambda_Definitions.lean`, 102 lines
 /home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/Models/Lambda/Lambda_Definitions.lean
-Read the header table first: it maps each paper notation to its Lean name. Then the term type `trm` (line 37), `open_rec` (line 49) and opening `t ^ u` (lines 56–61), `close_rec` and `close_var` (lines 66–73), the cofinite `lc` (line 78), `lc_at` (line 85), `body` (line 92), `size` (line 96). Then the relations with cofinite rules and local-closure premises: full β `beta` (line 104), `value` (line 113), call-by-value `cbv` (line 116), `beta_star` (line 123). Compare the premises with the paper's rule of thumb in §4.5: one `lc` premise per term not already covered by another premise. 1 theorem.
+The trusted part, as in Arthur's `Lambda_Definitions.v`: only what the main results' statements mention. Read the header table first. Then the term type `trm` (line 40), `open_rec` (line 52, tagged `@[simp]`) and opening `t ^ u` (lines 59–64), the cofinite `lc` (line 69), `body` (line 75). Then the relations with cofinite rules and local-closure premises: full β `beta` (line 79), `value` (line 88), call-by-value `cbv` (line 91), `beta_star` (line 98). Compare the premises with the paper's rule of thumb in §4.5: one `lc` premise per term not already covered by another premise. 1 theorem.
 
-4. `Models/Lambda/Lambda_Infrastructure.lean`, 504 lines
+4. `Models/Lambda/Lambda_Infrastructure.lean`, 505 lines
 /home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/Models/Lambda/Lambda_Infrastructure.lean
-`fv` (line 75), `closed` (line 82), `subst` (line 85), then the 19 lemmas of §3. Read the header tables, then:
-   - the structural lemmas (§3.8, first category): `close_open_var` (line 141), `open_var_fv` (line 157), `close_var_fv` (line 176), `subst_fresh` (line 180), `subst_intro` (line 205), `subst_close_var` (line 235), `close_var_rename` (line 255);
-   - local closure through `lc_at`: `lc_iff_lc_at` (line 313), `lc_abs_iff_body` (line 326), `open_rec_lc` (line 349), `open_close_var` (line 364), `close_var_lc` (line 376). The paper proves these by induction on `lc` with two technical lemmas; this file takes the `lc_at` route that §3.8 names as the alternative;
-   - substitution and opening: `subst_open` (line 395), `subst_open_var` (line 400), `subst_lc` (line 405), `open_lc` (line 421);
-   - the paper error: `subst_as_close_open_false` (line 448) and the corrected `subst_as_close_open` (line 443);
-   - regularity of the reductions: `beta_regular` (line 457), `value_regular` (line 466), `cbv_regular` (line 470), parallel reduction `para` (line 479) with `para_regular` (line 488), `beta_star_regular` (line 499).
+The definitions used only in proofs: `close_rec` (line 81) and `close_var` (line 88), `lc_at` (line 94), `size` (line 101), `fv` (line 110), `closed` (line 117), `subst` (line 120); `close_rec`, `lc_at`, `fv` and `subst` are tagged `@[simp]`. Then the 19 lemmas of §3. Read the two header tables, then:
+   - the structural lemmas (§3.8, first category): `close_open_var` (line 142), `open_var_fv` (line 158), `close_var_fv` (line 177), `subst_fresh` (line 181), `subst_intro` (line 206), `subst_close_var` (line 236), `close_var_rename` (line 256);
+   - local closure through `lc_at`: `lc_iff_lc_at` (line 314), `lc_abs_iff_body` (line 327), `open_rec_lc` (line 350), `open_close_var` (line 365), `close_var_lc` (line 377). The paper proves these by induction on `lc` with two technical lemmas; this file takes the `lc_at` route that §3.8 names as the alternative;
+   - substitution and opening: `subst_open` (line 396), `subst_open_var` (line 401), `subst_lc` (line 406), `open_lc` (line 422);
+   - the paper error: `subst_as_close_open_false` (line 449) and the corrected `subst_as_close_open` (line 444);
+   - regularity of the reductions: `beta_regular` (line 458), `value_regular` (line 467), `cbv_regular` (line 471), parallel reduction `para` (line 480) with `para_regular` (line 489), `beta_star_regular` (line 500).
 
-   64 theorems, counting the per-constructor simp lemmas at the top.
+   44 theorems.
 
 5. `Models/BigStep/BigStep_Definitions.lean`, 27 lines
 /home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/Models/BigStep/BigStep_Definitions.lean
@@ -118,18 +118,18 @@ Re-exports the two files above and adds the cofinite tactics `apply_fresh` and `
 
 | # | Theorem | File | Line | Paper |
 | - | ------- | ---- | ---- | ----- |
-| 1 | `close_open_var` | `Lambda_Infrastructure.lean` | 141 | §3.2 |
-| 2 | `open_close_var` | `Lambda_Infrastructure.lean` | 364 | §3.2 |
-| 3 | `lc_iff_lc_at` | `Lambda_Infrastructure.lean` | 313 | §3.3 |
-| 4 | `lc_abs_iff_body` | `Lambda_Infrastructure.lean` | 326 | §3.4 |
-| 5 | `subst_open_var` | `Lambda_Infrastructure.lean` | 400 | §3.5 |
-| 6 | `subst_lc` | `Lambda_Infrastructure.lean` | 405 | §3.5 |
-| 7 | `open_lc` | `Lambda_Infrastructure.lean` | 421 | §3.6 |
-| 8 | `subst_intro` | `Lambda_Infrastructure.lean` | 205 | §3.7 |
-| 9 | `subst_open` | `Lambda_Infrastructure.lean` | 395 | §3.7 |
-| 10 | `close_var_rename` | `Lambda_Infrastructure.lean` | 255 | §3.7 |
-| 11 | `subst_as_close_open_false` | `Lambda_Infrastructure.lean` | 448 | §3.7, paper error |
-| 12 | `beta_regular` | `Lambda_Infrastructure.lean` | 457 | §4.5 |
+| 1 | `close_open_var` | `Lambda_Infrastructure.lean` | 142 | §3.2 |
+| 2 | `open_close_var` | `Lambda_Infrastructure.lean` | 365 | §3.2 |
+| 3 | `lc_iff_lc_at` | `Lambda_Infrastructure.lean` | 314 | §3.3 |
+| 4 | `lc_abs_iff_body` | `Lambda_Infrastructure.lean` | 327 | §3.4 |
+| 5 | `subst_open_var` | `Lambda_Infrastructure.lean` | 401 | §3.5 |
+| 6 | `subst_lc` | `Lambda_Infrastructure.lean` | 406 | §3.5 |
+| 7 | `open_lc` | `Lambda_Infrastructure.lean` | 422 | §3.6 |
+| 8 | `subst_intro` | `Lambda_Infrastructure.lean` | 206 | §3.7 |
+| 9 | `subst_open` | `Lambda_Infrastructure.lean` | 396 | §3.7 |
+| 10 | `close_var_rename` | `Lambda_Infrastructure.lean` | 256 | §3.7 |
+| 11 | `subst_as_close_open_false` | `Lambda_Infrastructure.lean` | 449 | §3.7, paper error |
+| 12 | `beta_regular` | `Lambda_Infrastructure.lean` | 458 | §4.5 |
 | 13 | `typing_regular` | `STLC_Core_Infrastructure.lean` | 25 | §5.3 |
 | 14 | `typing_weaken` | `STLC_Core_Infrastructure.lean` | 51 | §6.1 |
 | 15 | `typing_subst` | `STLC_Core_Infrastructure.lean` | 83 | §6.2 |

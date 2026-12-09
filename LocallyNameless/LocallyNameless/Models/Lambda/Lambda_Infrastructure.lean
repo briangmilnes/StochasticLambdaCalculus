@@ -3,19 +3,30 @@ Charguéraud 2012, §3.2–§3.8, §4.5, §5.1, §5.2: free variables and substi
 the operations on locally nameless terms, parallel reduction, and the regularity lemmas of the
 reductions. Arthur's counterpart is `ln/Lambda_Infrastructure.v`.
 
+Following Arthur's split ("Additional Definitions Used in the Proofs",
+`Lambda_Infrastructure.v` line 11), the definitions here are used only inside proofs; the
+statements of the main results need only `Lambda_Definitions.lean`.
+
 Definitions:
 
-| #  | Paper (section)                 | Paper notation          | Lean                          |
-| -- | ------------------------------- | ----------------------- | ----------------------------- |
-| 1  | free variables (§3.5)           | fv(t)                   | `fv t : Finset Atom`          |
-| 2  | freshness (§3.5)                | x # t                   | `x ∉ fv t`                    |
-| 3  | closed term (§3.5)              | closed t                | `closed t`                    |
-| 4  | substitution (§3.5)             | [x → u] t               | `subst x u t`                 |
-| 5  | parallel reduction (§5.1)       | t ⇉ t'                  | `para`                        |
+| #  | Paper (section)                    | Paper notation | Lean                          |
+| -- | ---------------------------------- | -------------- | ----------------------------- |
+| 1  | variable closing, recursive (§3.2) | {k ← x} t      | `close_rec k x t`             |
+| 2  | variable closing (§3.2)            | \x t           | `close_var x t`               |
+| 3  | closed at level k (§3.3)           | lc at k t      | `lc_at k t`                   |
+| 4  | free variables (§3.5)              | fv(t)          | `fv t : Finset Atom`          |
+| 5  | freshness (§3.5)                   | x # t          | `x ∉ fv t`                    |
+| 6  | closed term (§3.5)                 | closed t       | `closed t`                    |
+| 7  | substitution (§3.5)                | [x → u] t      | `subst x u t`                 |
+| 8  | parallel reduction (§5.1)          | t ⇉ t'         | `para`                        |
+| 9  | (not in the paper)                 |                | `size`, for the termination of `lc_of_lc_at_zero` |
 
-Multi-substitution (end of §3.5) is described but not defined in the paper; it is not here.
+`close_rec`, `lc_at`, `fv`, and `subst` are tagged `@[simp]`, as `open_rec` is in
+`Lambda_Definitions.lean`: `simp` unfolds them on a constructor with their generated equation
+lemmas. Multi-substitution (end of §3.5) is described but not defined in the paper; it is not
+here.
 
-Lemmas:
+Lemmas (rows 20–24 are the regularity lemmas of the reductions):
 
 | #  | Paper lemma (section)         | Paper statement                                   | Lean                    |
 | -- | ------------------------------- | ------------------------------------------------- | ----------------------- |
@@ -38,18 +49,13 @@ Lemmas:
 | 17 | close var rename (§3.7)         | \x t = \y([x → y] t) when y # t                   | `close_var_rename`      |
 | 18 | subst as close open (§3.7)      | [x → u] t = (\x t)^u                              | `subst_as_close_open`, needs `lc t` |
 | 19 | open rec lc (§3.8)              | lc u ⇒ ∀ k, {k → v} u = u                         | `open_rec_lc`           |
+| 20 | beta regular (§4.5)             | t −→ t' ⇒ lc t ∧ lc t'                            | `beta_regular`          |
+| 21 | (analogue, §5.1)                | value t ⇒ lc t                                    | `value_regular`         |
+| 22 | (analogue, §5.1)                | t −→cbv t' ⇒ lc t ∧ lc t'                         | `cbv_regular`           |
+| 23 | (analogue, §5.1)                | t ⇉ t' ⇒ lc t ∧ lc t'                             | `para_regular`          |
+| 24 | (analogue, §5.2)                | t −→∗ t' ⇒ lc t ∧ lc t'                           | `beta_star_regular`     |
 
-Regularity lemmas of the reductions:
-
-| #  | Paper (section)                  | Paper notation | Lean           | Regularity lemma      |
-| -- | -------------------------------- | -------------- | -------------- | --------------------- |
-| 1  | full β-reduction (§4.5)          | t −→ t'        | `beta`         | `beta_regular`        |
-| 2  | values (§5.1)                    | value t        | `value`        | `value_regular`       |
-| 3  | call-by-value reduction (§5.1)   | t −→cbv t'     | `cbv`          | `cbv_regular`         |
-| 4  | parallel reduction (§5.1)        | t ⇉ t'         | `para`         | `para_regular`        |
-| 5  | reflexive-transitive β (§5.2)    | t −→∗ t'       | `beta_star`    | `beta_star_regular`   |
-
-The paper states only `beta regular` (§4.5); rows 2–5 are the analogous statements, and §5.1
+The paper states only `beta regular` (§4.5); rows 21–24 are the analogous statements, and §5.1
 says parallel reduction needs no local-closure premise. `bigstep_regular` is in
 `Models/BigStep/BigStep_Definitions.lean`.
 
@@ -69,10 +75,39 @@ namespace LN
 
 open trm
 
+/-! ## Variable closing (§3.2) -/
+
+/-- `{k ← x} t`: replace the free variable `x` with the bound variable of index `k`. -/
+@[simp] def close_rec (k : ℕ) (x : Atom) : trm → trm
+  | bvar i    => bvar i
+  | fvar y    => if x = y then bvar k else fvar y
+  | .abs t    => abs (close_rec (k + 1) x t)
+  | app t1 t2 => app (close_rec k x t1) (close_rec k x t2)
+
+/-- `\x t ≡ {0 ← x} t`. -/
+def close_var (x : Atom) (t : trm) : trm := close_rec 0 x t
+
+/-! ## Closed at level k (§3.3) -/
+
+/-- `lc at k t`: every bound variable has an index smaller than its number of enclosing
+abstractions plus `k`. -/
+@[simp] def lc_at (k : ℕ) : trm → Prop
+  | bvar i    => i < k
+  | fvar _    => True
+  | .abs t    => lc_at (k + 1) t
+  | app t1 t2 => lc_at k t1 ∧ lc_at k t2
+
+/-- Number of constructors; opening with a variable preserves it. -/
+def size : trm → ℕ
+  | bvar _    => 1
+  | fvar _    => 1
+  | .abs t    => size t + 1
+  | app t1 t2 => size t1 + size t2 + 1
+
 /-! ## Free variables and substitution (§3.5) -/
 
 /-- `fv(t)`. -/
-def fv : trm → Finset Atom
+@[simp] def fv : trm → Finset Atom
   | bvar _    => ∅
   | fvar x    => {x}
   | .abs t    => fv t
@@ -82,45 +117,11 @@ def fv : trm → Finset Atom
 def closed (t : trm) : Prop := fv t = ∅
 
 /-- `[z → u] t`. -/
-def subst (z : Atom) (u : trm) : trm → trm
+@[simp] def subst (z : Atom) (u : trm) : trm → trm
   | bvar i    => bvar i
   | fvar y    => if y = z then u else fvar y
   | .abs t    => abs (subst z u t)
   | app t1 t2 => app (subst z u t1) (subst z u t2)
-
-/-! ## Simp lemmas for the definitions -/
-
-section simp_lemmas
-variable {k : ℕ} {u t t1 t2 : trm} {x y z : Atom} {i : ℕ}
-
-@[simp] theorem open_rec_bvar : open_rec k u (bvar i) = if i = k then u else bvar i := rfl
-@[simp] theorem open_rec_fvar : open_rec k u (fvar y) = fvar y := rfl
-@[simp] theorem open_rec_abs : open_rec k u (abs t) = abs (open_rec (k + 1) u t) := rfl
-@[simp] theorem open_rec_app :
-    open_rec k u (app t1 t2) = app (open_rec k u t1) (open_rec k u t2) := rfl
-
-@[simp] theorem close_rec_bvar : close_rec k x (bvar i) = bvar i := rfl
-@[simp] theorem close_rec_fvar : close_rec k x (fvar y) = if x = y then bvar k else fvar y := rfl
-@[simp] theorem close_rec_abs : close_rec k x (abs t) = abs (close_rec (k + 1) x t) := rfl
-@[simp] theorem close_rec_app :
-    close_rec k x (app t1 t2) = app (close_rec k x t1) (close_rec k x t2) := rfl
-
-@[simp] theorem subst_bvar : subst z u (bvar i) = bvar i := rfl
-@[simp] theorem subst_fvar : subst z u (fvar y) = if y = z then u else fvar y := rfl
-@[simp] theorem subst_abs : subst z u (abs t) = abs (subst z u t) := rfl
-@[simp] theorem subst_app : subst z u (app t1 t2) = app (subst z u t1) (subst z u t2) := rfl
-
-@[simp] theorem fv_bvar : fv (bvar i) = ∅ := rfl
-@[simp] theorem fv_fvar : fv (fvar x) = {x} := rfl
-@[simp] theorem fv_abs : fv (abs t) = fv t := rfl
-@[simp] theorem fv_app : fv (app t1 t2) = fv t1 ∪ fv t2 := rfl
-
-@[simp] theorem lc_at_bvar : lc_at k (bvar i) ↔ i < k := Iff.rfl
-@[simp] theorem lc_at_fvar : lc_at k (fvar x) ↔ True := Iff.rfl
-@[simp] theorem lc_at_abs : lc_at k (abs t) ↔ lc_at (k + 1) t := Iff.rfl
-@[simp] theorem lc_at_app : lc_at k (app t1 t2) ↔ lc_at k t1 ∧ lc_at k t2 := Iff.rfl
-
-end simp_lemmas
 
 /-! ## Structural lemmas (first category of §3.8) -/
 
@@ -134,7 +135,7 @@ theorem close_open_var_rec (k : ℕ) (x : Atom) (t : trm) (h : x ∉ fv t) :
     simp [this]
   | abs t ih => simp [ih (k + 1) (by simpa using h)]
   | app t1 t2 ih1 ih2 =>
-    simp only [fv_app, Finset.mem_union, not_or] at h
+    simp only [fv, Finset.mem_union, not_or] at h
     simp [ih1 k h.1, ih2 k h.2]
 
 /-- Close open var (§3.2): `\x (t^x) = t` when `x # t`. -/
@@ -148,7 +149,7 @@ theorem fv_open_rec (k : ℕ) (u t : trm) : fv (open_rec k u t) ⊆ fv t ∪ fv 
   | abs t ih => simpa using ih (k + 1)
   | app t1 t2 ih1 ih2 =>
     intro a ha
-    simp only [open_rec_app, fv_app, Finset.mem_union] at ha ⊢
+    simp only [open_rec, fv, Finset.mem_union] at ha ⊢
     rcases ha with ha | ha
     · rcases Finset.mem_union.1 (ih1 k ha) with h | h <;> simp [h]
     · rcases Finset.mem_union.1 (ih2 k ha) with h | h <;> simp [h]
@@ -163,7 +164,7 @@ theorem fv_close_rec (k : ℕ) (x : Atom) (t : trm) : fv (close_rec k x t) = fv 
   | fvar y =>
     by_cases h : x = y
     · subst h; simp
-    · simp only [close_rec_fvar, h, ↓reduceIte, fv_fvar]
+    · simp only [close_rec, h, ↓reduceIte, fv]
       ext a
       simp only [Finset.mem_singleton, Finset.mem_sdiff]
       constructor
@@ -185,7 +186,7 @@ theorem subst_fresh {x : Atom} {u t : trm} (h : x ∉ fv t) : subst x u t = t :=
     simp [this]
   | abs t ih => simp [ih (by simpa using h)]
   | app t1 t2 ih1 ih2 =>
-    simp only [fv_app, Finset.mem_union, not_or] at h
+    simp only [fv, Finset.mem_union, not_or] at h
     simp [ih1 h.1, ih2 h.2]
 
 /-- Subst intro (§3.7), at every level, without `lc u` (footnote 1). -/
@@ -198,7 +199,7 @@ theorem subst_intro_rec (k : ℕ) {x : Atom} {t : trm} (u : trm) (h : x ∉ fv t
     simp [this]
   | abs t ih => simp [ih (k + 1) (by simpa using h)]
   | app t1 t2 ih1 ih2 =>
-    simp only [fv_app, Finset.mem_union, not_or] at h
+    simp only [fv, Finset.mem_union, not_or] at h
     simp [ih1 k h.1, ih2 k h.2]
 
 /-- Subst intro (§3.7): `t^u = [x → u](t^x)` when `x # t`. -/
@@ -214,7 +215,7 @@ theorem close_rec_fresh (k : ℕ) {x : Atom} {t : trm} (h : x ∉ fv t) : close_
     simp [this]
   | abs t ih => simp [ih (k + 1) (by simpa using h)]
   | app t1 t2 ih1 ih2 =>
-    simp only [fv_app, Finset.mem_union, not_or] at h
+    simp only [fv, Finset.mem_union, not_or] at h
     simp [ih1 k h.1, ih2 k h.2]
 
 /-- Subst close var (§3.5), at every level. -/
@@ -248,7 +249,7 @@ theorem close_rec_rename (k : ℕ) {x y : Atom} {t : trm} (hy : y ∉ fv t) :
     · simp [hz, Ne.symm hz, hyz]
   | abs t ih => simp [ih (k + 1) (by simpa using hy)]
   | app t1 t2 ih1 ih2 =>
-    simp only [fv_app, Finset.mem_union, not_or] at hy
+    simp only [fv, Finset.mem_union, not_or] at hy
     simp [ih1 k hy.1, ih2 k hy.2]
 
 /-- Close var rename (§3.7): `\x t = \y([x → y] t)` when `y # t`. -/
@@ -324,7 +325,7 @@ theorem body_iff_lc_at (t : trm) : body t ↔ lc_at 1 t := by
 
 /-- Lc abs iff body (§3.4): `lc (abs t) ⇔ body t`. -/
 theorem lc_abs_iff_body (t : trm) : lc (abs t) ↔ body t := by
-  rw [lc_iff_lc_at, body_iff_lc_at, lc_at_abs]
+  rw [lc_iff_lc_at, body_iff_lc_at, lc_at]
 
 theorem lc_at_mono {j k : ℕ} {t : trm} (h : lc_at j t) (hjk : j ≤ k) : lc_at k t := by
   induction t generalizing j k with

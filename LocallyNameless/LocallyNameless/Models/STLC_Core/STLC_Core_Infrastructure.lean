@@ -64,13 +64,13 @@ theorem typing_subst_mid {E F : env typ} {z : Atom} {U T : typ} {t u : trm}
     · subst hx
       rw [get_mid hok] at hb
       cases hb
-      simp only [subst_fvar, ↓reduceIte]
+      simp only [subst, ↓reduceIte]
       exact typing_weaken hu (ok_remove hok)
-    · simp only [subst_fvar, hx, ↓reduceIte]
+    · simp only [subst, hx, ↓reduceIte]
       exact typing.var (ok_remove hok) (by rw [← get_remove hx]; exact hb)
   | @abs E' t T1 T2 L _ ih =>
     subst hE'
-    simp only [subst_abs]
+    simp only [subst]
     refine typing.abs (L ∪ {z}) fun x hx => ?_
     simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hx
     rw [← subst_open_var t (Ne.symm hx.2) (typing_regular hu).2]
