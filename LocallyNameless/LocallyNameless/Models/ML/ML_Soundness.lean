@@ -28,10 +28,10 @@ Lemmas (17):
 | 16 | `red_value_false`       | `red_value_false`       | proved; `progress_result` does not use it (see below) |
 | 17 | `progress_result`       | `progress_result`       | `progress typ_exn`, for every `typ_exn` |
 
-Three extra lemmas: `extends_push` (binding a fresh location extends a store typing; Arthur's
-`exists (P & l ~ T)` step leaves it to automation), and the canonical-forms lemmas
-`value_nat_inv` and `value_ref_inv`, which replace Arthur's nested `inversions` in the `app`,
-`get`, and `set` cases of progress.
+Two extra lemmas: the canonical-forms lemmas `value_nat_inv` and `value_ref_inv`, which
+replace Arthur's nested `inversions` in the `app`, `get`, and `set` cases of progress. The
+step "binding a fresh location extends a store typing", which Arthur's `exists (P & l ~ T)`
+leaves to automation, is TLC's `extends_push` of `LibEnv.lean`.
 
 Gap 1. `typing_stability` (`E ! P |= t ~: T`, `extends P P'`, `phi_ok P'` imply
 `E ! P' |= t ~: T`) is true. Arthur's script ends in `Admitted` after the comment
@@ -431,11 +431,6 @@ theorem pattern_match_values : ∀ {p : pat} {t : trm} {ts : List trm},
     cases hv with
     | inj2 hv1 => exact pattern_match_values (p := p1) hm hv1
 
-/-- `P` is extended by binding a location outside its domain. -/
-theorem extends_push {P : phi} {l : loc} {T : typ} (hl : l ∉ dom P) :
-    «extends» P (P & l ~ T) :=
-  fun _ _ hb => binds_push_neq hb fun e => hl (e ▸ binds_dom hb)
-
 /-- Store typing is preserved by allocating a well-typed term. -/
 theorem sto_typing_push {P : phi} {mu : sto} {l : loc} {t : trm} {T : typ}
     (hsto : sto_typing typ_exn P mu) (ht : typing typ_exn [] P t T) (hlmu : l ∉ dom mu)
@@ -446,9 +441,9 @@ theorem sto_typing_push {P : phi} {mu : sto} {l : loc} {t : trm} {T : typ}
   · simp only [dom_concat, dom_single, Finset.mem_union, Finset.mem_singleton, not_or] at hl0 ⊢
     exact ⟨hdom l0 hl0.1, hl0.2⟩
   · rcases binds_push_inv hb with ⟨rfl, rfl⟩ | ⟨hne, hb⟩
-    · exact ⟨t, binds_push_eq _ _ _, typing_stability ht (extends_push hlP) hP'⟩
+    · exact ⟨t, binds_push_eq _ _ _, typing_stability ht (extends_push _ hlP) hP'⟩
     · obtain ⟨t', hb', ht'⟩ := hbinds l' T' hb
-      exact ⟨t', binds_push_neq hb' hne, typing_stability ht' (extends_push hlP) hP'⟩
+      exact ⟨t', binds_push_neq hb' hne, typing_stability ht' (extends_push T hlP) hP'⟩
 
 /-- `fails` returns a term of the exception type. -/
 theorem fails_to_exception {E : env sch} {P : phi} {t : trm} {T : typ} {e : trm}
@@ -544,7 +539,7 @@ theorem preservation_result (typ_exn_fresh : typ_fv typ_exn = ∅) : preservatio
       refine ⟨P, fun _ _ hb => hb, ?_, hsto⟩
       obtain ⟨x, hx⟩ := exists_fresh (L2 ∪ (trm_fv t2 ∪ trm_fv t1))
       simp only [Finset.mem_union, not_or] at hx
-      rw [substs_intro (xs := [x]) (fresh_one (by simpa using hx.2))
+      rw [substs_intro (xs := [x]) (fresh_names_one.2 (by simpa using hx.2))
         ⟨rfl, by simpa using value_regular hv⟩]
       exact typing_trm_subst (F := []) (h2 x hx.1) (has_scheme_from_vars typ_exn_fresh h1) hv
   | @«match» T' Us E P R t1 b t2 p L h1 hp hb h2 ih1 _ _ =>
@@ -573,7 +568,7 @@ theorem preservation_result (typ_exn_fresh : typ_fv typ_exn = ∅) : preservatio
       | abs L _ hb =>
         obtain ⟨x, hx⟩ := exists_fresh (L ∪ (trm_fv t0 ∪ trm_fv t2))
         simp only [Finset.mem_union, not_or] at hx
-        rw [substs_intro (xs := [x]) (fresh_one (by simpa using hx.2))
+        rw [substs_intro (xs := [x]) (fresh_names_one.2 (by simpa using hx.2))
           ⟨rfl, by simpa using value_regular hv⟩]
         exact typing_trm_subst (F := []) (hb x hx.1) (has_scheme_from_typ h2) hv
     | @fix _ t0 _ _ hl hv =>
@@ -581,7 +576,7 @@ theorem preservation_result (typ_exn_fresh : typ_fv typ_exn = ∅) : preservatio
       have h1' := h1
       cases h1 with
       | fix L _ hb =>
-        obtain ⟨x, f, hxf⟩ := exists_fresh_two (L ∪ (trm_fv t0 ∪ trm_fv_list [t2, .fix t0]))
+        obtain ⟨x, f, hxf⟩ := exists_fresh_names_two (L ∪ (trm_fv t0 ∪ trm_fv_list [t2, .fix t0]))
         rw [substs_intro (xs := [x, f]) (fresh_union_r2 hxf)
           ⟨rfl, by simp [value_regular hv, hl]⟩]
         exact typing_trm_substs (Us := [S, .arrow S T]) rfl
@@ -630,7 +625,7 @@ theorem preservation_result (typ_exn_fresh : typ_fv typ_exn = ∅) : preservatio
     | @ref _ _ l _ _ hl =>
       have hlP : l ∉ dom P := hsto.2.2.1 l hl
       have hP' : phi_ok (P & l ~ T) := phi_ok.push hsto.1 (typing_regular h1).2.2.2
-      exact ⟨P & l ~ T, extends_push hlP, typing.loc ok.nil hP' (binds_push_eq _ _ _),
+      exact ⟨P & l ~ T, extends_push T hlP, typing.loc ok.nil hP' (binds_push_eq _ _ _),
         sto_typing_push hsto h1 hl hlP⟩
     | ref_1 hr =>
       obtain ⟨P', hext, ht1', hsto'⟩ := ih _ _ _ hr hsto rfl

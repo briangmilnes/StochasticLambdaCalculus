@@ -58,8 +58,8 @@ Lemmas (35):
 
 Added helpers: `subst_intro_rec`, `subst_open_rec`, `close_open_var_rec`, `close_open_var`,
 `fv_open_rec_sub`, `wf_cons_inv` (the inversion of `wf (E & x ~ U)` that Arthur repeats
-inline as `inversions W; false (empty_push_inv _); destruct (eq_push_inv _)`), and the
-`HOIST` lemma `binds_not_middle_inv` (TLC `LibEnv`).
+inline as `inversions W; false (empty_push_inv _); destruct (eq_push_inv _)`). TLC's
+`binds_not_middle_inv` lives in `LibEnv.lean`.
 
 `red_rename` takes its freshness hypotheses before the reduction, as in
 `Models/Lambda/Lambda_Infrastructure.lean`; Arthur's `CoC_Infrastructure.v` takes them after.
@@ -69,18 +69,6 @@ import LocallyNameless.Models.CoC.CoC_Definitions
 namespace LN.CoC
 
 open trm
-
-/-! ## HOIST: to LibEnv -/
-
-/-- TLC `binds_not_middle_inv`: a binding of `x ≠ z` in `E & z ~ w & F` is in `F` or in `E`. -/
-theorem binds_not_middle_inv {A : Type} {x z : Atom} {v w : A} {E F : env A}
-    (h : binds x v (E & z ~ w & F)) (hxz : x ≠ z) :
-    binds x v F ∨ (x ∉ dom F ∧ binds x v E) := by
-  rcases binds_concat_inv h with h | ⟨hF, h⟩
-  · exact Or.inl h
-  · rcases binds_push_inv h with ⟨e, _⟩ | ⟨_, h⟩
-    · exact absurd e hxz
-    · exact Or.inr ⟨hF, h⟩
 
 /-! ## Additional definitions used in the proofs -/
 

@@ -16,7 +16,7 @@ natural numbers with addition, pairs, sums, references with a store, and excepti
 | 8  | `sch_open M Vs` (`M ^^ Vs`)                | `sch_open M Vs`                               |
 | 9  | `sch_open_vars M Xs` (`M ^ Xs`)            | `sch_open_vars M Xs`, written `M ^ Xs`        |
 | 10 | `type`                                     | `type`                                        |
-| 11 | `types` (`list_for_n type`)                | `types`; TLC `list_for_n` is `list_for_n`     |
+| 11 | `types` (`list_for_n type`)                | `types`; TLC `list_for_n` of `LibList.lean`   |
 | 12 | `typ_body`, `scheme`                       | `typ_body`, `scheme`                          |
 | 13 | `loc := var`                               | `loc := Atom`                                 |
 | 14 | `pat` (`pat_bvar` … `pat_inj2`)            | `pat` (`.bvar`, `.wild`, `.unit`, `.pair`, `.inj1`, `.inj2`) |
@@ -39,8 +39,8 @@ natural numbers with addition, pairs, sums, references with a store, and excepti
 | 31 | `sto_typing`, `P |== mu`                   | `sto_typing typ_exn P mu`                     |
 | 32 | `preservation`, `progress`                 | `preservation typ_exn`, `progress typ_exn`    |
 | 33 | TLC `fresh L n xs`                         | `fresh_names L n xs` of `LibVar.lean`         |
-| 34 | TLC `xs ~* vs` (`singles`)                 | `singles xs vs` (HOIST: to `LibEnv`)          |
-| 35 | TLC `extends E F`                          | `extends E F` (HOIST: to `LibEnv`)            |
+| 34 | TLC `xs ~* vs` (`singles`)                 | `singles xs vs` of `LibEnv.lean`              |
+| 35 | TLC `extends E F`                          | `«extends» E F` of `LibEnv.lean`              |
 | 36 | TLC `x # E`                                | `x ∉ dom E`                                   |
 
 Gap 3 (plan `plans/LocallyNameless-Arthur-Proofs.md`): Arthur declares the exception type
@@ -71,6 +71,7 @@ constructor names (`red_beta` is `red.beta`, `fails_raise_val` is `fails.raise_v
 (the name `fails_mat_1` is Arthur's own).
 -/
 import LocallyNameless.LibEnv
+import LocallyNameless.LibList
 
 namespace LN.ML
 
@@ -145,11 +146,6 @@ inductive type : typ → Prop
   | prod {T1 T2 : typ} : type T1 → type T2 → type (.prod T1 T2)
   | sum {T1 T2 : typ} : type T1 → type T2 → type (.sum T1 T2)
   | ref {T1 : typ} : type T1 → type (.ref T1)
-
--- HOIST: to a LibList file (TLC `LibList.list_for_n`)
-/-- TLC `list_for_n P n L`: `L` has length `n` and every element satisfies `P`. -/
-def list_for_n {A : Type} (P : A → Prop) (n : ℕ) (L : List A) : Prop :=
-  n = L.length ∧ ∀ x ∈ L, P x
 
 /-- A list of `n` locally closed types. -/
 def types : ℕ → List typ → Prop := list_for_n type
@@ -397,16 +393,6 @@ abbrev phi := env typ
 inductive phi_ok : phi → Prop
   | empty : phi_ok []
   | push {P : phi} {l : loc} {T : typ} : phi_ok P → type T → phi_ok (P & l ~ T)
-
--- HOIST: to LibEnv (TLC `LibEnv.singles`, notation `xs ~* vs`)
-/-- TLC `xs ~* vs`: bind each name of `xs` to the value at the same position of `vs`.
-The head of `xs` is the most recent binding: `singles (x :: xs) (v :: vs)` is
-`singles xs vs & x ~ v` (TLC `singles_cons`). -/
-def singles {A : Type} (xs : List Atom) (vs : List A) : env A := xs.zip vs
-
--- HOIST: to LibEnv (TLC `LibEnv.extends`)
-/-- TLC `extends E F`: every binding of `E` is a binding of `F`. -/
-def «extends» {A : Type} (E F : env A) : Prop := ∀ x v, binds x v E → binds x v F
 
 /-- `Us \= p ~: T`: the pattern `p` matches values of type `T` and binds names of types `Us`. -/
 inductive pat_typing : List typ → pat → typ → Prop

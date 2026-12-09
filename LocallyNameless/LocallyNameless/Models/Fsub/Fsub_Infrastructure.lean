@@ -79,8 +79,8 @@ All 53 are proved under Arthur's names, with his hypotheses; none is "not needed
 extra theorems are the level-`k` forms (`*_rec`) that Arthur's proofs obtain inline with
 `generalize 0`. TLC's `binds_middle_inv`, `binds_middle_eq`, `binds_fresh_inv`,
 `eq_push_inv`, and the `binds_cases` tactic are replaced by `LibEnv.lean`'s `get_remove`,
-`binds_mid`, `binds_dom`, `binds_push_inv`, and `binds_concat_inv`, so this file has no
-`HOIST` section.
+`binds_mid`, `binds_dom`, `binds_push_inv`, and `binds_concat_inv`, so this file adds no
+library lemmas.
 -/
 import LocallyNameless.Models.Fsub.Fsub_Definitions
 

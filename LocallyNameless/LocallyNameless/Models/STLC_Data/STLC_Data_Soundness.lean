@@ -12,27 +12,13 @@ is `ln/STLC_Data_Soundness.v` (Charguéraud, July 2007).
 | 5 | `preservation_result`  | `preservation_result`  | `preservation` |
 | 6 | `progress_result`      | `progress_result`      | `progress` |
 
-Extra theorem: `ok_iter_push` (HOIST section), used by the `match` case of `typing_weaken`.
+The `match` case of `typing_weaken` uses `ok_iter_push` of `LibEnv.lean`.
 -/
 import LocallyNameless.Models.STLC_Data.STLC_Data_Infrastructure
 
 namespace LN.STLC_Data
 
 open trm
-
-/-! ## HOIST: to LibEnv.lean -/
-
-/-- Pushing distinct names absent from `dom E` keeps `E` well formed. -/
-theorem ok_iter_push {A : Type} : ∀ {E : env A} {xs : List Atom} {vs : List A},
-    ok E → xs.Nodup → (∀ x ∈ xs, x ∉ dom E) → ok (E & iter_push xs vs)
-  | _, [], _, hE, _, _ => by simpa [iter_push] using hE
-  | _, _ :: _, [], hE, _, _ => by simpa [iter_push] using hE
-  | _, x :: _, _ :: _, hE, hnd, hout => by
-    rw [iter_push_cons]
-    rw [List.nodup_cons] at hnd
-    refine ok_iter_push (ok_push hE (hout x (List.mem_cons_self ..))) hnd.2 fun y hy => ?_
-    simp only [concat_single, dom_cons, Finset.mem_insert, not_or]
-    exact ⟨fun e => hnd.1 (e ▸ hy), hout y (List.mem_cons_of_mem _ hy)⟩
 
 /-! ## Proofs -/
 
@@ -47,12 +33,12 @@ theorem typing_weaken {E F G : env typ} {t : trm} {T : typ}
   | @abs E' U T t L _ ih =>
     subst hE'
     refine typing.abs (L ∪ dom (E & F & G)) fun x hx => ?_
-    obtain ⟨h1, h2⟩ := fresh_names_union hx
+    obtain ⟨h1, h2⟩ := And.intro (fresh_union_r1 hx) (fresh_union_r2 hx)
     exact ih x h1 (G := G & x ~ U) (ok_push hok (fresh_names_one.1 h2)) rfl
   | @fix E' U T t L _ ih =>
     subst hE'
     refine typing.fix (L ∪ dom (E & F & G)) fun x f hx => ?_
-    obtain ⟨h1, h2⟩ := fresh_names_union hx
+    obtain ⟨h1, h2⟩ := And.intro (fresh_union_r1 hx) (fresh_union_r2 hx)
     obtain ⟨hxE, hfE, hxf⟩ := fresh_names_two.1 h2
     have hok' : ok (E & F & G & f ~ typ.arrow U T & x ~ U) := by
       refine ok_push (ok_push hok hfE) ?_
@@ -62,7 +48,7 @@ theorem typing_weaken {E F G : env typ} {t : trm} {T : typ}
   | @«match» T Us L R E' t1 p e t2 _ hp _ _ ih1 ihe ih2 =>
     subst hE'
     refine typing.match (L ∪ dom (E & F & G)) (ih1 hok rfl) hp (fun xs hxs => ?_) (ih2 hok rfl)
-    obtain ⟨h1, h2⟩ := fresh_names_union hxs
+    obtain ⟨h1, h2⟩ := And.intro (fresh_union_r1 hxs) (fresh_union_r2 hxs)
     have hok' : ok (E & F & (G & iter_push xs Us)) := by
       rw [concat_assoc]
       exact ok_iter_push hok h2.2.1 h2.2.2
@@ -102,19 +88,19 @@ theorem typing_subst {E F : env typ} {t : trm} {T : typ} {z : Atom} {u : trm} {U
   | @abs E' U' T t L _ ih =>
     subst hE'
     refine typing.abs (L ∪ {z}) fun x hx => ?_
-    obtain ⟨h1, h2⟩ := fresh_names_union hx
+    obtain ⟨h1, h2⟩ := And.intro (fresh_union_r1 hx) (fresh_union_r2 hx)
     rw [subst_open_vars t h2 hlc]
     exact ih x h1 (F := F & x ~ U') rfl
   | @fix E' U' T t L _ ih =>
     subst hE'
     refine typing.fix (L ∪ {z}) fun x f hx => ?_
-    obtain ⟨h1, h2⟩ := fresh_names_union hx
+    obtain ⟨h1, h2⟩ := And.intro (fresh_union_r1 hx) (fresh_union_r2 hx)
     rw [subst_open_vars t h2 hlc]
     exact ih x f h1 (F := F & f ~ typ.arrow U' T & x ~ U') rfl
   | @«match» T Us L R E' t1 p e t2 _ hp _ _ ih1 ihe ih2 =>
     subst hE'
     refine typing.match (L ∪ {z}) (ih1 rfl) hp (fun xs hxs => ?_) (ih2 rfl)
-    obtain ⟨h1, h2⟩ := fresh_names_union hxs
+    obtain ⟨h1, h2⟩ := And.intro (fresh_union_r1 hxs) (fresh_union_r2 hxs)
     rw [subst_open_vars e h2 hlc]
     have K := ihe xs h1 (F := F & iter_push xs Us) (concat_assoc _ _ _)
     rwa [concat_assoc] at K
@@ -195,7 +181,7 @@ theorem preservation_result : preservation := by
     | @match_some ts _ _ _ _ hv _ _ hm =>
       have K := pat_match_terms p hm (value_regular hv)
       obtain ⟨xs, hxs⟩ := exists_fresh_names (L ∪ (fv e ∪ fv_list ts)) (pat_arity p)
-      obtain ⟨hx1, hx2⟩ := fresh_names_union hxs
+      obtain ⟨hx1, hx2⟩ := And.intro (fresh_union_r1 hxs) (fresh_union_r2 hxs)
       rw [substs_intro xs e ts hx2 K]
       exact typing_substs xs (hxs.1.trans K.1.symm) (typing_pattern_match hm h1 hp) (he xs hx1)
     | match_none _ _ _ _ => exact h2
@@ -208,7 +194,7 @@ theorem preservation_result : preservation := by
         obtain ⟨x, hx⟩ := exists_fresh (L ∪ (fv t0 ∪ fv t2))
         have hx' : fresh_names (L ∪ (fv t0 ∪ fv_list [t2])) 1 [x] :=
           fresh_names_one.2 (by simpa using hx)
-        obtain ⟨hx1, hx2⟩ := fresh_names_union hx'
+        obtain ⟨hx1, hx2⟩ := And.intro (fresh_union_r1 hx') (fresh_union_r2 hx')
         rw [substs_intro [x] t0 [t2] hx2 ⟨rfl, by simp [value_regular hv]⟩]
         exact typing_subst (F := []) (hL x hx1) h2
     | @fix t0 _ hl hv =>
@@ -217,8 +203,8 @@ theorem preservation_result : preservation := by
       | fix L hL =>
         obtain ⟨x, f, hxf⟩ :=
           exists_fresh_names_two (L ∪ (fv t0 ∪ fv_list [t2, fix t0]) ∪ dom E)
-        obtain ⟨hxf12, hxf3⟩ := fresh_names_union hxf
-        obtain ⟨hxf1, hxf2⟩ := fresh_names_union hxf12
+        obtain ⟨hxf12, hxf3⟩ := And.intro (fresh_union_r1 hxf) (fresh_union_r2 hxf)
+        obtain ⟨hxf1, hxf2⟩ := And.intro (fresh_union_r1 hxf12) (fresh_union_r2 hxf12)
         obtain ⟨_, hfE, _⟩ := fresh_names_two.1 hxf3
         rw [substs_intro [x, f] t0 [t2, fix t0] hxf2 ⟨rfl, by simp [value_regular hv, hl]⟩]
         have h2' : typing (E & f ~ typ.arrow S T) t2 S :=

@@ -27,7 +27,10 @@ the paper's membership.
 The first group of lemmas below is the one §6.1 and §6.2 use; they are stated here, not in
 the paper. The second group adds TLC's `binds`, `map`, `env_ind` and the `binds`/`ok`
 inversion lemmas the larger models use (`binds_push_inv`, `binds_concat_inv`,
-`binds_functional`, `ok_concat_inv`, `binds_map`, `ok_map`, …), under TLC's names.
+`binds_functional`, `ok_concat_inv`, `binds_map`, `ok_map`, …), under TLC's names. The
+remaining groups, moved from the family ports at the wave-2 merge, are TLC's `extends`,
+`binds_not_middle_inv`, `ok_concat_map`, `fv_in_values`, and the two ways of binding a list
+of names: TLC's `singles` (head newest) and the older Metatheory `iter_push` (last newest).
 -/
 import LocallyNameless.LibVar
 
@@ -339,5 +342,110 @@ theorem extends_refl (E : env A) : «extends» E E := fun _ _ h => h
 theorem extends_push {E : env A} {x : Atom} (v : A) (hx : x ∉ dom E) :
     «extends» E (E & x ~ v) :=
   fun _ _ h => binds_push_neq h fun e => hx (e ▸ binds_dom h)
+
+/-! ## More TLC `binds`/`ok` lemmas (moved from CoC and ML at the wave-2 merge) -/
+
+/-- TLC `binds_not_middle_inv`: a binding of `x ≠ z` in `E & z ~ w & F` is in `F` or in `E`. -/
+theorem binds_not_middle_inv {x z : Atom} {v w : A} {E F : env A}
+    (h : binds x v (E & z ~ w & F)) (hxz : x ≠ z) :
+    binds x v F ∨ (x ∉ dom F ∧ binds x v E) := by
+  rcases binds_concat_inv h with h | ⟨hF, h⟩
+  · exact Or.inl h
+  · rcases binds_push_inv h with ⟨e, _⟩ | ⟨_, h⟩
+    · exact absurd e hxz
+    · exact Or.inr ⟨hF, h⟩
+
+/-- TLC `ok_concat_map`. -/
+theorem ok_concat_map (f : A → A) {E : env A} :
+    ∀ {F : env A}, ok (E & F) → ok (E & map f F)
+  | [], h => h
+  | (y, T) :: F, h => by
+    obtain ⟨hFE, hy⟩ : ok (E & F) ∧ y ∉ dom (E & F) := ok_cons_inv h
+    refine ok.cons (ok_concat_map f hFE) ?_
+    show y ∉ dom (E & map f F)
+    simpa only [dom_concat, dom_map] using hy
+
+/-! ## Free variables of bound values (TLC `fv_in_values`; moved from ML) -/
+
+/-- TLC `fv_in_values f E`: the union of `f v` over the values `v` bound in `E`. -/
+def fv_in_values (f : A → Finset Atom) (E : env A) : Finset Atom :=
+  E.foldr (fun p acc => f p.2 ∪ acc) ∅
+
+/-- TLC `fv_in_values_binds`. -/
+theorem fv_in_values_binds (f : A → Finset Atom) {x y : Atom} {v : A} :
+    ∀ {E : env A}, binds x v E → y ∉ fv_in_values f E → y ∉ f v
+  | [], h, _ => absurd h binds_empty_inv
+  | (z, w) :: E, h, hy => by
+    simp only [fv_in_values, List.foldr_cons, Finset.mem_union, not_or] at hy
+    rcases binds_push_inv (E := E) h with ⟨_, rfl⟩ | ⟨_, h⟩
+    · exact hy.1
+    · exact fv_in_values_binds f h hy.2
+
+/-! ## Binding lists of names (TLC `singles`, old Metatheory `iter_push`)
+
+Two orders, both from Arthur's developments, so both are kept. `singles xs vs` (TLC
+`LibEnv.singles`, notation `xs ~* vs`; moved from ML) makes the head of `xs` the most recent
+binding: `singles (x :: xs) (v :: vs) = singles xs vs & x ~ v`. `iter_push xs vs` (the older
+Metatheory library's `iter_push`, also written `xs ~* vs`; moved from STLC_Data) makes the
+last element of `xs` the most recent binding: `E & iter_push (x :: xs) (v :: vs) =
+E & x ~ v & iter_push xs vs`. As lists, `iter_push xs vs` is the reverse of `singles xs vs`;
+the two agree on `binds` when `xs` has no duplicates, but they are different terms, so
+neither replaces the other without changing the statements of the STLC_Data or ML typing
+rules. -/
+
+/-- TLC `singles xs vs` (`xs ~* vs`): bind each name of `xs` to the value at the same
+position of `vs`; the head of `xs` is the most recent binding. -/
+def singles (xs : List Atom) (vs : List A) : env A := xs.zip vs
+
+/-- TLC `singles_nil`. -/
+@[simp] theorem singles_nil (vs : List A) : singles ([] : List Atom) vs = [] := rfl
+
+/-- TLC `singles_cons`. -/
+@[simp] theorem singles_cons (x : Atom) (xs : List Atom) (v : A) (vs : List A) :
+    singles (x :: xs) (v :: vs) = singles xs vs & x ~ v := rfl
+
+theorem mem_dom_singles {y : Atom} :
+    ∀ {xs : List Atom} {vs : List A}, y ∈ dom (singles xs vs) → y ∈ xs
+  | [], _, h => by simp at h
+  | _ :: _, [], h => absurd h (by simp [singles])
+  | x :: xs, v :: vs, h => by
+    simp only [singles_cons, concat_single, dom_cons, Finset.mem_insert] at h
+    rcases h with rfl | h
+    · exact List.mem_cons_self
+    · exact List.mem_cons_of_mem _ (mem_dom_singles h)
+
+/-- TLC `ok_singles`. -/
+theorem ok_singles {E : env A} {n : ℕ} :
+    ∀ {xs : List Atom} {vs : List A}, ok E → fresh_names (dom E) n xs →
+      xs.length = vs.length → ok (E & singles xs vs)
+  | [], _, hE, _, _ => hE
+  | _ :: _, [], _, _, hl => by simp at hl
+  | x :: xs, v :: vs, hE, hf, hl => by
+    obtain ⟨hxE, hxs, hf'⟩ := fresh_cons_inv hf
+    refine ok.cons (ok_singles hE hf' (by simpa using hl)) ?_
+    show x ∉ dom (E & singles xs vs)
+    simp only [dom_concat, Finset.mem_union, not_or]
+    exact ⟨hxE, fun h => hxs (mem_dom_singles h)⟩
+
+/-- Metatheory `iter_push xs vs`: push `x₁ ~ v₁`, then `x₂ ~ v₂`, …, so the last pair is the
+most recent binding. With the newest-first list representation this is the reversed `zip`. -/
+def iter_push (xs : List Atom) (vs : List A) : env A := (List.zip xs vs).reverse
+
+/-- Metatheory `iter_push_cons`, applied under `E`. -/
+theorem iter_push_cons (E : env A) (x : Atom) (v : A) (xs : List Atom) (vs : List A) :
+    E & iter_push (x :: xs) (v :: vs) = E & x ~ v & iter_push xs vs := by
+  simp [iter_push, concat, single]
+
+/-- Pushing distinct names absent from `dom E` keeps `E` well formed. -/
+theorem ok_iter_push : ∀ {E : env A} {xs : List Atom} {vs : List A},
+    ok E → xs.Nodup → (∀ x ∈ xs, x ∉ dom E) → ok (E & iter_push xs vs)
+  | _, [], _, hE, _, _ => by simpa [iter_push] using hE
+  | _, _ :: _, [], hE, _, _ => by simpa [iter_push] using hE
+  | _, x :: _, _ :: _, hE, hnd, hout => by
+    rw [iter_push_cons]
+    rw [List.nodup_cons] at hnd
+    refine ok_iter_push (ok_push hE (hout x (List.mem_cons_self ..))) hnd.2 fun y hy => ?_
+    simp only [concat_single, dom_cons, Finset.mem_insert, not_or]
+    exact ⟨fun e => hnd.1 (e ▸ hy), hout y (List.mem_cons_of_mem _ hy)⟩
 
 end LN

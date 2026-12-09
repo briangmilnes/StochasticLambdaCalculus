@@ -20,30 +20,31 @@ All three files are modeled, in `namespace LN.STLC_Data`. They build with 0 erro
 
 | # | Lean file | Lines | Theorems | Arthur's file (lines / lemmas) |
 | - | --------- | ----- | -------- | ------------------------------ |
-| 1 | `STLC_Data_Definitions.lean` | 259 | 2 (`iter_push_cons`, `hpow_eq_opens`) | `STLC_Data_Definitions.v` (307 / 0) |
-| 2 | `STLC_Data_Infrastructure.lean` | 565 | 36 | `STLC_Data_Infrastructure.v` (434 / 26) |
-| 3 | `STLC_Data_Soundness.lean` | 297 | 7 | `STLC_Data_Soundness.v` (161 / 6) |
-| | Total | 1121 | 45 | 902 / 32 |
+| 1 | `STLC_Data_Definitions.lean` | 245 | 1 (`hpow_eq_opens`) | `STLC_Data_Definitions.v` (307 / 0) |
+| 2 | `STLC_Data_Infrastructure.lean` | 528 | 30 | `STLC_Data_Infrastructure.v` (434 / 26) |
+| 3 | `STLC_Data_Soundness.lean` | 283 | 6 | `STLC_Data_Soundness.v` (161 / 6) |
+| | Total | 1056 | 37 | 902 / 32 |
 
 All 32 of Arthur's lemmas are proved under his names; none is "not needed". Arthur's tactic
 definitions (`gather_vars`, `pick_fresh`, `pick_freshes`, `apply_fresh`, `simpl_env`) and
-`Hint` commands are not needed: the Lean proofs name the cofinite set explicitly. The 13 extra
-theorems are `hpow_eq_opens` (the `t ^ us` notation), `iter_push_cons`, `ok_iter_push`, six
-lemmas on `fresh_names`, `fv_list_trm_fvars`, `not_mem_fv_getD`, and the level-`k` helpers
-`subst_opens_rec` and `subst_opens_rec_mid`.
+`Hint` commands are not needed: the Lean proofs name the cofinite set explicitly. The 5 extra
+theorems are `hpow_eq_opens` (the `t ^ us` notation), `fv_list_trm_fvars`, `not_mem_fv_getD`,
+and the level-`k` helpers `subst_opens_rec` and `subst_opens_rec_mid`.
 
-## HOIST sections
+## Library lemmas
 
-Generic library lemmas a later merge should move; each sits in a section headed `HOIST`.
+The generic lemmas written here during the parallel wave were moved to the shared libraries
+at the wave-2 merge (2026-12-09), in namespace `LN`:
 
-| # | Target file | Declarations | Where now |
-| - | ----------- | ------------ | --------- |
-| 1 | `LibEnv.lean` | `iter_push` (TLC `xs ~* vs`), `iter_push_cons` | `STLC_Data_Definitions.lean` |
-| 2 | `LibVar.lean` | `fresh_names_one`, `fresh_names_two`, `fresh_names_cons`, `fresh_names_mono`, `fresh_names_union`, `exists_fresh_names_two` | `STLC_Data_Infrastructure.lean` |
-| 3 | `LibEnv.lean` | `ok_iter_push` | `STLC_Data_Soundness.lean` |
+| # | Library | Declarations |
+| - | ------- | ------------ |
+| 1 | `LibEnv.lean` | `iter_push` (Metatheory `xs ~* vs`, last name newest), `iter_push_cons`, `ok_iter_push` |
+| 2 | `LibVar.lean` | `fresh_names_one`, `fresh_names_two`, `fresh_names_cons`, `fresh_names_mono`, `exists_fresh_names_two` |
 
-They are declared in `LN.STLC_Data`, not `LN`, so that a parallel family defining the same
-name cannot clash when the root file imports both.
+`fresh_names_union` was dropped: it is the pair of TLC's `fresh_union_r1` and
+`fresh_union_r2` (moved from ML), and its 14 call sites now use those two. `iter_push` is
+kept beside ML's `singles` (TLC `xs ~* vs`, head newest): as lists one is the reverse of the
+other, so they are different terms.
 
 ## Findings
 
@@ -65,7 +66,8 @@ No lemma is false as stated.
 
 ## Repetition measurement (plan, "Repetition")
 
-Counted over the 42 declarations of `STLC_Data_Infrastructure.lean` (445 of its 565 lines; the
+Counted, before the wave-2 merge moved row 5 to `LibVar.lean`, over the 42 declarations of
+`STLC_Data_Infrastructure.lean` (445 of its then 565 lines; the
 other 120 are the header tables, section headers, blank lines, and the namespace). "Copy"
 means the statement and proof text are those of a declaration in `Models/Lambda/`,
 `Models/STLC_Core/`, or `Models/STLC_Exn/` infrastructure, modulo names, argument order, one
@@ -78,11 +80,11 @@ extra case per new constructor, and opening by a list of terms instead of one te
 | 2 | copy, lemma | `open_rec_term_core`, `open_rec_term`, `subst_fresh`, `subst_opens_rec` (= `subst_open_rec`), `subst_open`, `subst_open_vars` (= `subst_open_var`), `subst_term`, `term_abs_to_body`, `body_to_term_abs`, `term_fix_to_body`, `body_to_term_fix`, `term_match_to_body`, `body_to_term_match`, `typing_regular`, `value_regular`, `red_regular` | 16 | 214 |
 | 3 | new, multiple binders (paper §7.1); no counterpart in the single-binder families | definitions `fv_list`, `substs`, `terms`, `typings`; lemmas `trm_def_fresh`, `fv_list_map`, `typings_concat`, `fv_list_trm_fvars`, `not_mem_fv_getD`, `subst_fresh_list`, `subst_fresh_trm_fvars`, `substs_fresh`, `subst_opens_rec_mid`, `substs_intro_ind`, `substs_intro`, `substs_terms`, `open_terms` | 17 | 142 |
 | 4 | new, language-specific | `pat_match_terms` (patterns) | 1 | 38 |
-| 5 | new, generic library (HOIST to `LibVar.lean`) | the six `fresh_names` lemmas | 6 | 27 |
+| 5 | new, generic library (since moved to `LibVar.lean`) | the six `fresh_names` lemmas | 6 | 27 |
 | | Total | | 42 | 445 |
 
-Copies: 18 of 42 declarations (43%), 238 of 445 declaration lines (53%); without the HOIST
-row, 18 of 36 (50%) and 238 of 418 lines (57%). Of the 238 copied lines, 105 are the cases for
+Copies: 18 of 42 declarations (43%), 238 of 445 declaration lines (53%); without row 5
+(the lemmas now in `LibVar.lean`), 18 of 36 (50%) and 238 of 418 lines (57%). Of the 238 copied lines, 105 are the cases for
 the constructors Lambda lacks (`fix`, `match`, `unit`, `pair`, `inj1`, `inj2`, and their 8
 reduction rules in `red_regular`), counted by case arm. Row 3, 142 lines, is the cost of
 multiple binders; it is language independent and would be shared by any later family with

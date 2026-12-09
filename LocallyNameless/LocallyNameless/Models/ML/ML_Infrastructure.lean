@@ -10,7 +10,7 @@ Definitions:
 | 1  | `typ_fv_list`                     | `typ_fv_list`               |
 | 2  | `sch_fv`                          | `sch_fv`                    |
 | 3  | `trm_fv`                          | `trm_fv`                    |
-| 4  | `env_fv`, `phi_fv` (TLC `fv_in_values`) | `env_fv`, `phi_fv`; `fv_in_values` (HOIST: to `LibEnv`) |
+| 4  | `env_fv`, `phi_fv` (TLC `fv_in_values`) | `env_fv`, `phi_fv`; `fv_in_values` of `LibEnv.lean` |
 | 5  | `typ_subst`, `typ_substs`         | `typ_subst`, `typ_substs`   |
 | 6  | `sch_subst`, `sch_substs`         | `sch_subst`, `sch_substs`   |
 | 7  | `trm_fv_list`                     | `trm_fv_list`               |
@@ -90,141 +90,14 @@ Lemmas (65):
 | 64 | `pat_typing_arity`            | `pat_typing_arity`            | |
 | 65 | `pat_typing_arity_elim`       | `pat_typing_arity_elim`       | |
 
-All 65 are proved; none is "not needed". The `HOIST` section proves the TLC `LibVar`,
-`LibList`, and `LibEnv` facts Arthur's proofs use that `LibVar.lean` and `LibEnv.lean` lack,
-under TLC's names where TLC has one.
+All 65 are proved; none is "not needed". The TLC `LibVar`, `LibList`, and `LibEnv` facts
+Arthur's proofs use (`fresh_length`, `fresh_union_r1`, `fresh_cons_inv`, `list_for_n_concat`,
+`singles_cons`, `ok_singles`, `ok_concat_map`, `fv_in_values_binds`, …) live in `LibVar.lean`,
+`LibList.lean`, and `LibEnv.lean`; TLC's `list_map_nth` is Mathlib's `List.getD_map`.
 -/
 import LocallyNameless.Models.ML.ML_Definitions
 
 namespace LN.ML
-
-/-! ## HOIST: TLC library facts -/
-
--- HOIST: to LibVar (TLC `fresh_length`)
-theorem fresh_length {L : Finset Atom} {n : ℕ} {xs : List Atom} (h : fresh_names L n xs) :
-    n = xs.length :=
-  h.1.symm
-
--- HOIST: to LibVar (TLC `fresh_union_r1`)
-theorem fresh_union_r1 {L1 L2 : Finset Atom} {n : ℕ} {xs : List Atom}
-    (h : fresh_names (L1 ∪ L2) n xs) : fresh_names L1 n xs :=
-  ⟨h.1, h.2.1, fun x hx hL => h.2.2 x hx (Finset.mem_union_left _ hL)⟩
-
--- HOIST: to LibVar (TLC `fresh_union_r2`)
-theorem fresh_union_r2 {L1 L2 : Finset Atom} {n : ℕ} {xs : List Atom}
-    (h : fresh_names (L1 ∪ L2) n xs) : fresh_names L2 n xs :=
-  ⟨h.1, h.2.1, fun x hx hL => h.2.2 x hx (Finset.mem_union_right _ hL)⟩
-
--- HOIST: to LibVar (TLC `fresh_single_notin`)
-theorem fresh_single_notin {x : Atom} {n : ℕ} {xs : List Atom}
-    (h : fresh_names {x} n xs) : x ∉ xs :=
-  fun hx => h.2.2 x hx (Finset.mem_singleton_self x)
-
--- HOIST: to LibVar (TLC unfolds `fresh L (S n) (x::xs)` to `x \notin L /\ fresh ...`)
-theorem fresh_cons_inv {L : Finset Atom} {n : ℕ} {x : Atom} {xs : List Atom}
-    (h : fresh_names L n (x :: xs)) : x ∉ L ∧ x ∉ xs ∧ fresh_names L xs.length xs := by
-  obtain ⟨_, hnd, hout⟩ := h
-  rw [List.nodup_cons] at hnd
-  exact ⟨hout x List.mem_cons_self, hnd.1, rfl, hnd.2,
-    fun y hy => hout y (List.mem_cons_of_mem _ hy)⟩
-
--- HOIST: to LibVar (TLC `fresh L 1 (x::nil)`)
-theorem fresh_one {L : Finset Atom} {x : Atom} (h : x ∉ L) : fresh_names L 1 [x] :=
-  ⟨rfl, List.nodup_singleton x, by simpa using h⟩
-
--- HOIST: to LibVar
-theorem fresh_one_inv {L : Finset Atom} {xs : List Atom} (h : fresh_names L 1 xs) :
-    ∃ x, xs = [x] ∧ x ∉ L := by
-  obtain ⟨hl, _, hout⟩ := h
-  match xs, hl with
-  | [x], _ => exact ⟨x, rfl, hout x List.mem_cons_self⟩
-
--- HOIST: to LibVar
-theorem fresh_two_inv {L : Finset Atom} {xs : List Atom} (h : fresh_names L 2 xs) :
-    ∃ x f, xs = [x, f] := by
-  obtain ⟨hl, _, _⟩ := h
-  match xs, hl with
-  | [x, f], _ => exact ⟨x, f, rfl⟩
-
--- HOIST: to LibVar (TLC `pick_freshes` with `n = 2`)
-theorem exists_fresh_two (L : Finset Atom) : ∃ x f, fresh_names L 2 [x, f] := by
-  obtain ⟨xs, hxs⟩ := exists_fresh_names L 2
-  obtain ⟨x, f, rfl⟩ := fresh_two_inv hxs
-  exact ⟨x, f, hxs⟩
-
--- HOIST: to a LibList file (TLC `list_for_n_concat`)
-theorem list_for_n_concat {A : Type} {P : A → Prop} {n1 n2 : ℕ} {L1 L2 : List A}
-    (h1 : list_for_n P n1 L1) (h2 : list_for_n P n2 L2) :
-    list_for_n P (n1 + n2) (L1 ++ L2) := by
-  obtain ⟨rfl, h1⟩ := h1
-  obtain ⟨rfl, h2⟩ := h2
-  refine ⟨by simp, fun x hx => ?_⟩
-  rcases List.mem_append.1 hx with hx | hx
-  · exact h1 x hx
-  · exact h2 x hx
-
--- HOIST: to a LibList file (TLC `list_map_nth`)
-theorem list_map_nth {A : Type} (f : A → A) {d : A} (hd : f d = d) :
-    ∀ (l : List A) (n : ℕ), (l.map f).getD n d = f (l.getD n d)
-  | [], _ => by simp [hd]
-  | _ :: _, 0 => rfl
-  | _ :: l, n + 1 => by simpa using list_map_nth f hd l n
-
--- HOIST: to LibEnv (TLC `singles_nil`)
-@[simp] theorem singles_nil {A : Type} (vs : List A) : singles ([] : List Atom) vs = [] := rfl
-
--- HOIST: to LibEnv (TLC `singles_cons`)
-@[simp] theorem singles_cons {A : Type} (x : Atom) (xs : List Atom) (v : A) (vs : List A) :
-    singles (x :: xs) (v :: vs) = singles xs vs & x ~ v := rfl
-
--- HOIST: to LibEnv
-theorem mem_dom_singles {A : Type} {y : Atom} :
-    ∀ {xs : List Atom} {vs : List A}, y ∈ dom (singles xs vs) → y ∈ xs
-  | [], _, h => by simp at h
-  | _ :: _, [], h => absurd h (by simp [singles])
-  | x :: xs, v :: vs, h => by
-    simp only [singles_cons, concat_single, dom_cons, Finset.mem_insert] at h
-    rcases h with rfl | h
-    · exact List.mem_cons_self
-    · exact List.mem_cons_of_mem _ (mem_dom_singles h)
-
--- HOIST: to LibEnv (TLC `ok_singles`)
-theorem ok_singles {A : Type} {E : env A} {n : ℕ} :
-    ∀ {xs : List Atom} {vs : List A}, ok E → fresh_names (dom E) n xs →
-      xs.length = vs.length → ok (E & singles xs vs)
-  | [], _, hE, _, _ => hE
-  | _ :: _, [], _, _, hl => by simp at hl
-  | x :: xs, v :: vs, hE, hf, hl => by
-    obtain ⟨hxE, hxs, hf'⟩ := fresh_cons_inv hf
-    refine ok.cons (ok_singles hE hf' (by simpa using hl)) ?_
-    show x ∉ dom (E & singles xs vs)
-    simp only [dom_concat, Finset.mem_union, not_or]
-    exact ⟨hxE, fun h => hxs (mem_dom_singles h)⟩
-
--- HOIST: to LibEnv (TLC `ok_concat_map`)
-theorem ok_concat_map {A : Type} (f : A → A) {E : env A} :
-    ∀ {F : env A}, ok (E & F) → ok (E & map f F)
-  | [], h => h
-  | (y, T) :: F, h => by
-    obtain ⟨hFE, hy⟩ : ok (E & F) ∧ y ∉ dom (E & F) := ok_cons_inv h
-    refine ok.cons (ok_concat_map f hFE) ?_
-    show y ∉ dom (E & map f F)
-    simpa only [dom_concat, dom_map] using hy
-
--- HOIST: to LibEnv (TLC `fv_in_values`)
-/-- TLC `fv_in_values f E`: the union of `f v` over the values `v` bound in `E`. -/
-def fv_in_values {A : Type} (f : A → Finset Atom) (E : env A) : Finset Atom :=
-  E.foldr (fun p acc => f p.2 ∪ acc) ∅
-
--- HOIST: to LibEnv (TLC `fv_in_values_binds`)
-theorem fv_in_values_binds {A : Type} (f : A → Finset Atom) {x y : Atom} {v : A} :
-    ∀ {E : env A}, binds x v E → y ∉ fv_in_values f E → y ∉ f v
-  | [], h, _ => absurd h binds_empty_inv
-  | (z, w) :: E, h, hy => by
-    simp only [fv_in_values, List.foldr_cons, Finset.mem_union, not_or] at hy
-    rcases binds_push_inv (E := E) h with ⟨_, rfl⟩ | ⟨_, h⟩
-    · exact hy.1
-    · exact fv_in_values_binds f h hy.2
 
 /-! ## Free type variables -/
 
@@ -454,7 +327,7 @@ theorem open_rec_term {t : trm} (u : List trm) (h : lc t) : ∀ k, t = opens_rec
     exact open_rec_term_core t1 (j := 0) (v := trm_fvars [x]) (by omega) (ih x hx (k + 1))
   | @fix t1 L _ ih =>
     intro k
-    obtain ⟨x, f, hxf⟩ := exists_fresh_two L
+    obtain ⟨x, f, hxf⟩ := exists_fresh_names_two L
     simp only [opens_rec, trm.fix.injEq]
     exact open_rec_term_core t1 (j := 0) (v := trm_fvars [x, f]) (by omega) (ih f x hxf (k + 1))
   | @«let» t1 t2 L _ _ ih1 ih2 =>
@@ -529,7 +402,7 @@ theorem subst_opens_rec (k : ℕ) {x : Atom} {u : trm} (hu : lc u) (vs : List tr
     by_cases hi : k = i
     · subst hi
       simp only [opens_rec, trm_subst, ↓reduceIte, trm_nth]
-      rw [list_map_nth (trm_subst x u) (d := trm_def) rfl]
+      exact (List.getD_map _ trm_def (trm_subst x u)).symm
     · simp [hi]
   | fvar y => by_cases hy : y = x <;> simp [hy, ← open_rec_term _ hu]
   | _ => simp_all
@@ -650,7 +523,7 @@ theorem term_abs_to_body {t1 : trm} (h : lc (.abs t1)) : bodys 1 t1 := by
 
 theorem body_to_term_abs {t1 : trm} (h : bodys 1 t1) : lc (.abs t1) := by
   obtain ⟨L, h⟩ := h
-  exact lc.abs L fun x hx => h [x] (fresh_one hx)
+  exact lc.abs L fun x hx => h [x] (fresh_names_one.2 hx)
 
 theorem term_fix_to_body {t1 : trm} (h : lc (.fix t1)) : bodys 2 t1 := by
   cases h with
@@ -672,7 +545,7 @@ theorem term_let_to_body {t1 t2 : trm} (h : lc (.«let» t1 t2)) : bodys 1 t2 :=
 
 theorem body_to_term_let {t1 t2 : trm} (h1 : lc t1) (h2 : bodys 1 t2) : lc (.«let» t1 t2) := by
   obtain ⟨L, h⟩ := h2
-  exact lc.let L h1 fun x hx => h [x] (fresh_one hx)
+  exact lc.let L h1 fun x hx => h [x] (fresh_names_one.2 hx)
 
 theorem term_match_to_body {t1 t2 b : trm} {p : pat} (h : lc (.«match» t1 p b t2)) :
     bodys (pat_arity p) b := by
@@ -783,7 +656,7 @@ theorem typ_subst_open {X : Atom} {U : typ} (hU : type U) (T1 : typ) (T2 : List 
   induction T1 with
   | bvar i =>
     simp only [typ_open, typ_subst]
-    rw [list_map_nth (typ_subst X U) (d := typ_def) rfl]
+    exact (List.getD_map _ typ_def (typ_subst X U)).symm
   | fvar Y => by_cases hY : Y = X <;> simp [hY, ← typ_open_type _ hU]
   | _ => simp_all
 
@@ -973,7 +846,7 @@ theorem typing_regular {typ_exn : typ} {E : env sch} {P : phi} {t : trm} {T : ty
     obtain ⟨hok, hP, _, hT⟩ := ih x hx
     exact ⟨(ok_push_inv hok).1, hP, lc.abs L fun y hy => (ih y hy).2.2.1, type.arrow hU hT⟩
   | fix L hU _ ih =>
-    obtain ⟨x, f, hxf⟩ := exists_fresh_two L
+    obtain ⟨x, f, hxf⟩ := exists_fresh_names_two L
     obtain ⟨hok, hP, _, hT⟩ := ih f x hxf
     exact ⟨(ok_push_inv (ok_push_inv hok).1).1, hP,
       lc.fix L fun g y hgy => (ih g y hgy).2.2.1, type.arrow hU hT⟩

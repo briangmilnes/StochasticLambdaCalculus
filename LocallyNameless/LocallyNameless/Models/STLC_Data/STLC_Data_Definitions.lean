@@ -18,7 +18,7 @@ matching: the definitions the statements of the main results mention. Arthur's c
 | 11 | `term`                                 | `lc`                                         |
 | 12 | `bodys n t`                            | `bodys n t`                                  |
 | 13 | `env`                                  | `env typ` of `LibEnv.lean`                   |
-| 14 | TLC `iter_push`, `xs ~* Us`            | `iter_push xs Us` (HOIST section below)      |
+| 14 | TLC `iter_push`, `xs ~* Us`            | `iter_push xs Us` of `LibEnv.lean`           |
 | 15 | `pat_typing`, `Us \= p ~: T`           | `pat_typing Us p T`                          |
 | 16 | `typing`, `E |= t ~: T`                | `typing E t T`                               |
 | 17 | `value`                                | `value`                                      |
@@ -41,20 +41,6 @@ auxiliary declarations generated from `match` expressions (linter `auxLemma`).
 import LocallyNameless.LibEnv
 
 namespace LN.STLC_Data
-
-/-! ## HOIST: to LibEnv.lean
-
-TLC `iter_push xs vs`, notation `xs ~* vs`: push `x₁ ~ v₁`, then `x₂ ~ v₂`, …, so the last
-pair is the most recent binding. With the newest-first list representation of `LibEnv.lean`
-this is the reversed `zip`. -/
-
-/-- TLC `iter_push xs vs` (`xs ~* vs`). -/
-def iter_push {A : Type} (xs : List Atom) (vs : List A) : env A := (List.zip xs vs).reverse
-
-/-- TLC `iter_push_cons`: `(x :: xs) ~* (v :: vs) = (x ~ v) & (xs ~* vs)`, applied under `E`. -/
-theorem iter_push_cons {A : Type} (E : env A) (x : Atom) (v : A) (xs : List Atom) (vs : List A) :
-    E & iter_push (x :: xs) (v :: vs) = E & x ~ v & iter_push xs vs := by
-  simp [iter_push, concat, single]
 
 /-! ## Types, patterns, pre-terms -/
 

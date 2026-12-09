@@ -18,20 +18,25 @@ All three files are modeled, in `namespace LN.ML`. They build with 0 errors, 0 w
 
 | # | Lean file | Lines | Theorems | Arthur's file (lines / lemmas) |
 | - | --------- | ----- | -------- | ------------------------------ |
-| 1 | `ML_Definitions.lean` | 500 | 2 (`hpow_sch_eq`, `hpow_trm_eq`) | `ML_Definitions.v` (705 / 0) |
-| 2 | `ML_Infrastructure.lean` | 1,085 | 83 | `ML_Infrastructure.v` (968 / 65) |
-| 3 | `ML_Soundness.lean` | 821 | 20 | `ML_Soundness.v` (500 / 17) |
-| | Total | 2,406 | 105 | 2,173 / 82 |
+| 1 | `ML_Definitions.lean` | 486 | 2 (`hpow_sch_eq`, `hpow_trm_eq`) | `ML_Definitions.v` (705 / 0) |
+| 2 | `ML_Infrastructure.lean` | 958 | 66 | `ML_Infrastructure.v` (968 / 65) |
+| 3 | `ML_Soundness.lean` | 816 | 19 | `ML_Soundness.v` (500 / 17) |
+| | Total | 2,260 | 87 | 2,173 / 82 |
 
-All 82 of Arthur's lemmas are proved under his names; none is "not needed". The 23 extra
-theorems are: the 2 notation lemmas above; 17 TLC library facts in the `HOIST` section of
-`ML_Infrastructure.lean` (`fresh_length`, `fresh_union_r1`, `fresh_union_r2`,
-`fresh_single_notin`, `fresh_cons_inv`, `fresh_one`, `fresh_one_inv`, `fresh_two_inv`,
-`exists_fresh_two`, `list_for_n_concat`, `list_map_nth`, `singles_nil`, `singles_cons`,
-`mem_dom_singles`, `ok_singles`, `ok_concat_map`, `fv_in_values_binds`); the level-`k` helper
-`subst_opens_rec`; and in `ML_Soundness.lean`, `extends_push`, `value_nat_inv`, and
-`value_ref_inv`. The HOIST definitions are `list_for_n`, `singles`, and `extends` (in
-`ML_Definitions.lean`) and `fv_in_values` (in `ML_Infrastructure.lean`).
+All 82 of Arthur's lemmas are proved under his names; none is "not needed". The 5 extra
+theorems are: the 2 notation lemmas above; the level-`k` helper `subst_opens_rec`; and in
+`ML_Soundness.lean`, `value_nat_inv` and `value_ref_inv`.
+
+The TLC library facts Arthur's proofs use live in the shared libraries (moved there from this
+family at the wave-2 merge, 2026-12-09). `LibVar.lean`: `fresh_length`, `fresh_union_r1`,
+`fresh_union_r2`, `fresh_single_notin`, `fresh_cons_inv`, `fresh_names_one` (an iff; it
+replaces this family's one-direction `fresh_one`), `fresh_one_inv`, `fresh_two_inv`, and
+`exists_fresh_names_two` (formerly `exists_fresh_two`, the same statement as STLC_Data's).
+`LibList.lean`: `list_for_n`, `list_for_n_concat`; TLC's `list_map_nth` is Mathlib's
+`List.getD_map`. `LibEnv.lean`: `singles`, `singles_nil`, `singles_cons`, `mem_dom_singles`,
+`ok_singles`, `ok_concat_map`, `fv_in_values`, `fv_in_values_binds`, and TLC's `extends` and
+`extends_push`, which replace this family's duplicate `extends` and its store-typing-specific
+`extends_push`.
 
 Gap 1 (Arthur's `typing_stability` ends in `Admitted`): proved, by induction on the typing
 derivation (19 cases). The statement is true; Arthur's script stopped at an automation

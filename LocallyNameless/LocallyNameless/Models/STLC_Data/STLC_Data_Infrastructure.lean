@@ -46,10 +46,10 @@ Lemmas (26):
 | 25 | `value_regular`          | `value_regular`          | |
 | 26 | `red_regular`            | `red_regular`            | |
 
-Extra theorems, not in Arthur's file: the `HOIST` lemmas on `fresh_names` (`fresh_names_one`,
-`fresh_names_two`, `fresh_names_cons`, `fresh_names_mono`, `fresh_names_union`,
-`exists_fresh_names_two`), `fv_list_trm_fvars`, `not_mem_fv_getD`, the level-`k` helpers
-`subst_opens_rec` and `subst_opens_rec_mid`.
+Extra theorems, not in Arthur's file: `fv_list_trm_fvars`, `not_mem_fv_getD`, the level-`k`
+helpers `subst_opens_rec` and `subst_opens_rec_mid`. The lemmas on `fresh_names`
+(`fresh_names_one`, `fresh_names_two`, `fresh_names_cons`, `fresh_names_mono`,
+`fresh_union_r1`, `fresh_union_r2`, `exists_fresh_names_two`) live in `LibVar.lean`.
 
 Arthur's `open_rec_term_core` route (paper §3.8) is followed for `open_rec_term`.
 -/
@@ -58,43 +58,6 @@ import LocallyNameless.Models.STLC_Data.STLC_Data_Definitions
 namespace LN.STLC_Data
 
 open trm
-
-/-! ## HOIST: to LibVar.lean
-
-Lemmas on TLC's `fresh L n xs` (`fresh_names`). -/
-
-theorem fresh_names_one {L : Finset Atom} {x : Atom} : fresh_names L 1 [x] ↔ x ∉ L := by
-  simp [fresh_names]
-
-theorem fresh_names_two {L : Finset Atom} {x f : Atom} :
-    fresh_names L 2 [x, f] ↔ x ∉ L ∧ f ∉ L ∧ x ≠ f := by
-  simp [fresh_names]
-  tauto
-
-/-- TLC's `fresh L (S n) (x :: xs)` unfolds to `x ∉ L` and `fresh (L ∪ {x}) n xs`. -/
-theorem fresh_names_cons {L : Finset Atom} {n : ℕ} {x : Atom} {xs : List Atom}
-    (h : fresh_names L (n + 1) (x :: xs)) : x ∉ L ∧ x ∉ xs ∧ fresh_names L n xs := by
-  obtain ⟨hl, hnd, hout⟩ := h
-  rw [List.nodup_cons] at hnd
-  exact ⟨hout x (List.mem_cons_self ..), hnd.1,
-    ⟨by simpa using hl, hnd.2, fun y hy => hout y (List.mem_cons_of_mem _ hy)⟩⟩
-
-theorem fresh_names_mono {L M : Finset Atom} {n : ℕ} {xs : List Atom}
-    (h : fresh_names L n xs) (hML : M ⊆ L) : fresh_names M n xs :=
-  ⟨h.1, h.2.1, fun x hx hM => h.2.2 x hx (hML hM)⟩
-
-theorem fresh_names_union {L M : Finset Atom} {n : ℕ} {xs : List Atom}
-    (h : fresh_names (L ∪ M) n xs) : fresh_names L n xs ∧ fresh_names M n xs :=
-  ⟨fresh_names_mono h Finset.subset_union_left, fresh_names_mono h Finset.subset_union_right⟩
-
-theorem exists_fresh_names_two (L : Finset Atom) : ∃ x f, fresh_names L 2 [x, f] := by
-  obtain ⟨xs, h⟩ := exists_fresh_names L 2
-  have hl := h.1
-  rcases xs with _ | ⟨x, _ | ⟨f, _ | ⟨y, ys⟩⟩⟩
-  · simp at hl
-  · simp at hl
-  · exact ⟨x, f, h⟩
-  · simp at hl
 
 /-! ## Additional definitions used in the proofs -/
 
@@ -392,18 +355,18 @@ theorem subst_term {t : trm} {z : Atom} {u : trm} (hu : lc u) (ht : lc t) :
   | var y => by_cases hy : y = z <;> simp [hy, hu, lc.var]
   | @abs t L _ ih =>
     refine lc.abs (L ∪ {z}) fun x hx => ?_
-    obtain ⟨h1, h2⟩ := fresh_names_union hx
+    obtain ⟨h1, h2⟩ := And.intro (fresh_union_r1 hx) (fresh_union_r2 hx)
     rw [subst_open_vars t h2 hu]
     exact ih x h1
   | @fix t L _ ih =>
     refine lc.fix (L ∪ {z}) fun x f hx => ?_
-    obtain ⟨h1, h2⟩ := fresh_names_union hx
+    obtain ⟨h1, h2⟩ := And.intro (fresh_union_r1 hx) (fresh_union_r2 hx)
     rw [subst_open_vars t h2 hu]
     exact ih x f h1
   | app _ _ ih1 ih2 => exact lc.app ih1 ih2
   | @«match» t1 p e t2 L _ _ _ ih1 ihe ih2 =>
     refine lc.match (L ∪ {z}) ih1 (fun xs hx => ?_) ih2
-    obtain ⟨h1, h2⟩ := fresh_names_union hx
+    obtain ⟨h1, h2⟩ := And.intro (fresh_union_r1 hx) (fresh_union_r2 hx)
     rw [subst_open_vars e h2 hu]
     exact ihe xs h1
   | unit => exact lc.unit
@@ -466,7 +429,7 @@ theorem open_terms (t : trm) (us : List trm) (hb : bodys us.length t) (hus : ter
     lc (t ^ us) := by
   obtain ⟨L, h⟩ := hb
   obtain ⟨xs, hxs⟩ := exists_fresh_names (L ∪ (fv t ∪ fv_list us)) us.length
-  obtain ⟨h1, h2⟩ := fresh_names_union hxs
+  obtain ⟨h1, h2⟩ := And.intro (fresh_union_r1 hxs) (fresh_union_r2 hxs)
   have hl : xs.length = us.length := hxs.1
   rw [substs_intro xs t us h2 hus]
   exact substs_terms xs us _ (hl ▸ hus) (h xs h1)
