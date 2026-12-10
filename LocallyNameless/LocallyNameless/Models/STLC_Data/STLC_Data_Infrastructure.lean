@@ -13,7 +13,8 @@ Definitions:
 | 4 | `substs zs us t`               | `substs zs us t`                      |
 | 5 | `terms` (TLC `list_for_n term`) | `terms n ts`                         |
 | 6 | `typings`                      | `typings E ts Us`                     |
-| 7 | `gather_vars`, `pick_fresh`, `pick_freshes`, `apply_fresh`, `Hint`, `simpl_env` | not needed: Lean proofs name the cofinite set explicitly (no custom tactics, a design decision of this port) |
+| 7 | `gather_vars`, `pick_fresh`, `pick_freshes`, `apply_fresh` | the LibLN tactics of the same names, through `instance : HasFv trm` and `HasFv (List trm)` |
+| 8 | `Hint`, `simpl_env` | not needed: Lean proofs name lemmas explicitly |
 
 Lemmas (26):
 
@@ -54,6 +55,7 @@ helpers `subst_opens_rec` and `subst_opens_rec_mid`. The lemmas on `fresh_names`
 The `open_rec_term_core` route of the Rocq development (paper §3.8) is followed for `open_rec_term`.
 -/
 import LocallyNameless.Models.STLC_Data.STLC_Data_Definitions
+import LocallyNameless.LibLN
 
 namespace LN.STLC_Data
 
@@ -78,6 +80,11 @@ open trm
 @[simp] def fv_list : List trm → Finset Atom
   | []      => ∅
   | t :: ts => fv t ∪ fv_list ts
+
+/-- Makes terms and lists of terms visible to `pick_fresh`, `pick_freshes` and `apply_fresh`
+(TLC `gather_vars`, which gathers `fv x` and `fv_list x`). -/
+instance : HasFv trm := ⟨fv⟩
+instance : HasFv (List trm) := ⟨fv_list⟩
 
 theorem trm_def_fresh : fv trm_def = ∅ := rfl
 
@@ -192,8 +199,8 @@ theorem open_rec_term {t : trm} (u : List trm) (h : lc t) : ∀ k, t = opens_rec
   | app _ _ ih1 ih2 => intro k; simp only [opens_rec]; rw [← ih1 k, ← ih2 k]
   | @«match» t1 p e t2 L _ _ _ ih1 ihe ih2 =>
     intro k
-    obtain ⟨xs, hxs⟩ := exists_fresh_names L (pat_arity p)
-    have K := ihe xs hxs (k + 1)
+    pick_freshes (pat_arity p) xs
+    have K := ihe xs (by fresh_solve) (k + 1)
     simp only [hpow_eq_opens, opens] at K
     simp only [opens_rec]
     rw [← ih1 k, ← ih2 (k + 1), ← open_rec_term_core e (by omega) K]
@@ -354,21 +361,18 @@ theorem subst_term {t : trm} {z : Atom} {u : trm} (hu : lc u) (ht : lc t) :
   induction ht with
   | var y => by_cases hy : y = z <;> simp [hy, hu, lc.var]
   | @abs t L _ ih =>
-    refine lc.abs (L ∪ {z}) fun x hx => ?_
-    obtain ⟨h1, h2⟩ := And.intro (fresh_union_r1 hx) (fresh_union_r2 hx)
-    rw [subst_open_vars t h2 hu]
-    exact ih x h1
+    apply_fresh lc.abs as x
+    rw [subst_open_vars t (by fresh_solve) hu]
+    exact ih x (by fresh_solve)
   | @fix t L _ ih =>
-    refine lc.fix (L ∪ {z}) fun x f hx => ?_
-    obtain ⟨h1, h2⟩ := And.intro (fresh_union_r1 hx) (fresh_union_r2 hx)
-    rw [subst_open_vars t h2 hu]
-    exact ih x f h1
+    apply_fresh lc.fix as x f
+    rw [subst_open_vars t (by fresh_solve) hu]
+    exact ih x f (by fresh_solve)
   | app _ _ ih1 ih2 => exact lc.app ih1 ih2
   | @«match» t1 p e t2 L _ _ _ ih1 ihe ih2 =>
-    refine lc.match (L ∪ {z}) ih1 (fun xs hx => ?_) ih2
-    obtain ⟨h1, h2⟩ := And.intro (fresh_union_r1 hx) (fresh_union_r2 hx)
-    rw [subst_open_vars e h2 hu]
-    exact ihe xs h1
+    apply_fresh (lc.match · ih1 · ih2) as xs
+    rw [subst_open_vars e (by fresh_solve) hu]
+    exact ihe xs (by fresh_solve)
   | unit => exact lc.unit
   | pair _ _ ih1 ih2 => exact lc.pair ih1 ih2
   | inj1 _ ih => exact lc.inj1 ih
@@ -428,11 +432,10 @@ theorem body_to_term_match {t1 t2 e : trm} {p : pat} (h1 : lc t1) (h2 : lc t2)
 theorem open_terms (t : trm) (us : List trm) (hb : bodys us.length t) (hus : terms us.length us) :
     lc (t ^ us) := by
   obtain ⟨L, h⟩ := hb
-  obtain ⟨xs, hxs⟩ := exists_fresh_names (L ∪ (fv t ∪ fv_list us)) us.length
-  obtain ⟨h1, h2⟩ := And.intro (fresh_union_r1 hxs) (fresh_union_r2 hxs)
-  have hl : xs.length = us.length := hxs.1
-  rw [substs_intro xs t us h2 hus]
-  exact substs_terms xs us _ (hl ▸ hus) (h xs h1)
+  pick_freshes (us.length) xs
+  have hl : xs.length = us.length := Fr.1
+  rw [substs_intro xs t us (by fresh_solve) hus]
+  exact substs_terms xs us _ (hl ▸ hus) (h xs (by fresh_solve))
 
 /-- The matching function returns a list of `pat_arity p` locally closed terms. -/
 theorem pat_match_terms (p : pat) {t : trm} {ts : List trm} (h : pat_match p t = some ts)

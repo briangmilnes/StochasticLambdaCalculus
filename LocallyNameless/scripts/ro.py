@@ -4,7 +4,7 @@
 import re, os
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 B=R+'LocallyNameless/'
-F={'V':'LibVar','E':'LibEnv','R':'LibRelation','LD':'Models/Lambda/Lambda_Definitions','LI':'Models/Lambda/Lambda_Infrastructure',
+F={'V':'LibVar','E':'LibEnv','R':'LibRelation','LN':'LibLN','LD':'Models/Lambda/Lambda_Definitions','LI':'Models/Lambda/Lambda_Infrastructure',
  'LC':'Models/Lambda/Lambda_ChurchRosser','BD':'Models/BigStep/BigStep_Definitions','BI':'Models/BigStep/BigStep_Infrastructure',
  'BE':'Models/BigStep/BigStep_Equivalence','SD':'Models/STLC_Core/STLC_Core_Definitions','SI':'Models/STLC_Core/STLC_Core_Infrastructure',
  'SS':'Models/STLC_Core/STLC_Core_Soundness','SF':'Models/STLC_Core/STLC_Core_FullBeta','SA':'Models/STLC_Core/STLC_Core_Adequacy',

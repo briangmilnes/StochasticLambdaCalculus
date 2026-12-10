@@ -52,9 +52,6 @@ namespace LN
 
 open trm
 
-/-- Makes Lambda terms visible to `pick_fresh` and `apply_fresh` (TLC `gather_vars`). -/
-instance : HasFv trm := ⟨fv⟩
-
 /-! ## Relations between the properties of relations -/
 
 theorem red_all_to_out {R : Relation trm} (hall : red_all R) (hrefl : red_refl R) :

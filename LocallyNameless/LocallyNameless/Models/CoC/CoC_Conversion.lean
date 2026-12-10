@@ -52,11 +52,11 @@ theorem conv_from_beta_star_trans {T U1 U2 : trm} (R1 : star_ lc beta U1 T)
 theorem conv_from_open_beta {u u' t : trm} (hb : body t) (h : beta u u') :
     conv (t ^ u') (t ^ u) := by
   obtain ⟨L, hL⟩ := hb
-  obtain ⟨x, hx⟩ := exists_fresh (L ∪ fv t)
-  simp only [Finset.mem_union, not_or] at hx
-  rw [subst_intro u hx.2, subst_intro u' hx.2]
+  pick_fresh x
+  have hx : x ∉ fv t := by notin_solve
+  rw [subst_intro u hx, subst_intro u' hx]
   exact equiv_.sym (conv_from_beta_star _ _
-    (beta_star_red_in _ x u u' (hL x hx.1) (star_.step h)))
+    (beta_star_red_in _ x u u' (hL x (by notin_solve)) (star_.step h)))
 
 /-! ## Inversion lemmas for conversion -/
 
@@ -75,9 +75,8 @@ theorem beta_star_prod_any_inv_core {Q P : trm} (h : star_ lc beta Q P) :
     intro U1 T1 e
     obtain ⟨U3, T3, rfl, H3, L3, R3⟩ := ih1 U1 T1 e
     obtain ⟨U2, T2, rfl, H2, L2, R2⟩ := ih2 U3 T3 rfl
-    refine ⟨U2, T2, rfl, star_.trans H3 H2, L3 ∪ L2, fun x hx => ?_⟩
-    simp only [Finset.mem_union, not_or] at hx
-    exact star_.trans (R3 x hx.1) (R2 x hx.2)
+    exact ⟨U2, T2, rfl, star_.trans H3 H2, L3 ∪ L2,
+      fun x hx => star_.trans (R3 x (by notin_solve)) (R2 x (by notin_solve))⟩
   | step h =>
     intro U1 T1 e
     subst e
@@ -108,9 +107,8 @@ theorem conv_prod_prod_inv {U1 T1 U2 T2 : trm} (C : conv (.prod U1 T1) (.prod U2
   obtain ⟨P21, P22, EQ2, R2, L2, S2⟩ := beta_star_prod_any_inv Red2
   simp only [prod.injEq] at EQ2
   obtain ⟨rfl, rfl⟩ := EQ2
-  refine ⟨conv_from_beta_star_trans R1 R2, L1 ∪ L2, fun x hx => ?_⟩
-  simp only [Finset.mem_union, not_or] at hx
-  exact conv_from_beta_star_trans (S1 x hx.1) (S2 x hx.2)
+  exact ⟨conv_from_beta_star_trans R1 R2, L1 ∪ L2,
+    fun x hx => conv_from_beta_star_trans (S1 x (by notin_solve)) (S2 x (by notin_solve))⟩
 
 theorem conv_type_type_inv {i j : ℕ} (C : conv (.type i) (.type j)) : i = j := by
   obtain ⟨T, Red1, Red2⟩ := church_rosser_beta _ _ C

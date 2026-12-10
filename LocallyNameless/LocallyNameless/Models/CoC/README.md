@@ -17,13 +17,13 @@ All six files are modeled, in `namespace LN.CoC`. They build with 0 errors, 0 wa
 
 | # | Lean file | Lines | Theorems | Rocq file (lines / lemmas) | Main results |
 | - | --------- | ----- | -------- | -------------------------- | ------------ |
-| 1 | `CoC_Definitions.lean` | 151 | 1 (`hpow_eq_open_trm`) | `CoC_Definitions.v` (234 / 0) | `trm`, `lc`, `beta`, `conv`, `less`, mutual `typing`/`wf`, `subject_reduction` |
-| 2 | `CoC_Infrastructure.lean` | 605 | 41 | `CoC_Infrastructure.v` (583 / 35) | `close_var_spec`, `regular_typing`, `typing_fresh` |
+| 1 | `CoC_Definitions.lean` | 160 | 1 (`hpow_eq_open_trm`) | `CoC_Definitions.v` (234 / 0) | `trm`, `lc`, `beta`, `conv`, `less`, mutual `typing`/`wf`, `subject_reduction` |
+| 2 | `CoC_Infrastructure.lean` | 599 | 41 | `CoC_Infrastructure.v` (583 / 35) | `close_var_spec`, `regular_typing`, `typing_fresh` |
 | 3 | `CoC_BetaStar.lean` | 202 | 16 | `CoC_BetaStar.v` (172 / 14) | `beta_star_red_through` |
-| 4 | `CoC_ChurchRosser.lean` | 321 | 17 | `CoC_ChurchRosser.v` (285 / 17) | `confluence_beta_star`, `church_rosser_beta` |
-| 5 | `CoC_Conversion.lean` | 128 | 10 | `CoC_Conversion.v` (124 / 9) | `conv_prod_prod_inv`, `conv_type_type_inv`, `conv_type_prod_inv` |
-| 6 | `CoC_Preservation.lean` | 468 | 21 | `CoC_Preservation.v` (374 / 17) | `subject_reduction_result`, `subject_reduction_star_result` |
-| | Total | 1,875 | 106 | 1,772 / 92 | |
+| 4 | `CoC_ChurchRosser.lean` | 319 | 17 | `CoC_ChurchRosser.v` (285 / 17) | `confluence_beta_star`, `church_rosser_beta` |
+| 5 | `CoC_Conversion.lean` | 127 | 10 | `CoC_Conversion.v` (124 / 9) | `conv_prod_prod_inv`, `conv_type_type_inv`, `conv_type_prod_inv` |
+| 6 | `CoC_Preservation.lean` | 458 | 21 | `CoC_Preservation.v` (374 / 17) | `subject_reduction_result`, `subject_reduction_star_result` |
+| | Total | 1,865 | 106 | 1,772 / 92 | |
 
 All 92 lemmas of the Rocq development are proved under the Rocq names; none is "not needed",
 and none is false as stated. The 14 extra theorems are `hpow_eq_open_trm`; the level-`k` helpers

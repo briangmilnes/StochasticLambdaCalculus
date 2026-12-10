@@ -4,8 +4,8 @@ pattern matching, store typing, and the type-soundness results. The counterpart 
 Charguéraud's Rocq development is `ln/ML_Soundness.v` (July 2007).
 
 Definitions: the Rocq `has_scheme_vars` and `has_scheme` are `has_scheme_vars typ_exn` and
-`has_scheme typ_exn`; the Rocq tactic `pres` is not needed (no custom tactics, a design
-decision of this port).
+`has_scheme typ_exn`; the Rocq tactic `pres` is not needed (this port defines no
+family-specific tactics; it uses the shared `LibLN.lean` tactics).
 
 Lemmas (17):
 
@@ -159,16 +159,12 @@ theorem has_scheme_from_vars (typ_exn_fresh : typ_fv typ_exn = ∅) {L : Finset 
     {E : env sch} {P : phi} {t : trm} {M : sch} (h : has_scheme_vars typ_exn L E P t M) :
     has_scheme typ_exn E P t M := by
   intro Vs hVs
-  obtain ⟨Xs, hXs⟩ :=
-    exists_fresh_names (L ∪ (typ_fv M.type ∪ typ_fv_list Vs) ∪ (env_fv E ∪ phi_fv P)) M.arity
-  have hlen : M.arity = Xs.length := fresh_length hXs
+  pick_freshes (M.arity) Xs
+  have hlen : M.arity = Xs.length := fresh_length Fr
   have hVs' : types Xs.length Vs := hlen ▸ hVs
-  have hXs' : fresh_names (L ∪ (typ_fv M.type ∪ typ_fv_list Vs) ∪ (env_fv E ∪ phi_fv P))
-      Xs.length Xs := hlen ▸ hXs
   simp only [sch_open]
-  rw [typ_substs_intro (fresh_union_r2 (fresh_union_r1 hXs')) hVs']
-  exact typing_typ_substs typ_exn_fresh (fresh_union_r2 hXs') hVs'
-    (h Xs (fresh_union_r1 (fresh_union_r1 hXs)))
+  rw [typ_substs_intro (by rw [← hlen]; fresh_solve) hVs']
+  exact typing_typ_substs typ_exn_fresh (by rw [← hlen]; fresh_solve) hVs' (h Xs (by fresh_solve))
 
 /-- A term of type `T` has the scheme `∀ (no variable). T`. -/
 theorem has_scheme_from_typ {E : env sch} {P : phi} {t : trm} {T : typ}
@@ -187,36 +183,35 @@ theorem typing_weaken {G E F : env sch} {P : phi} {t : trm} {T : typ}
   | var _ hP hb hUs hM => subst hH; exact typing.var hok hP (binds_weaken hb hok) hUs hM
   | @abs H P U T t1 L hU _ ih =>
     subst hH
-    refine typing.abs (L ∪ dom (E & F & G)) hU fun x hx => ?_
-    simp only [Finset.mem_union, not_or] at hx
-    exact ih x hx.1 (G := G & x ~ ⟨0, U⟩) (ok_push hok hx.2) rfl
+    apply_fresh (typing.abs · hU) as x
+    exact ih x (by notin_solve) (G := G & x ~ ⟨0, U⟩)
+      (ok_push hok (show x ∉ dom (E & F & G) by notin_solve)) rfl
   | @fix H P U T t1 L hU _ ih =>
     subst hH
-    refine typing.fix (L ∪ dom (E & F & G)) hU fun f x hfx => ?_
-    obtain ⟨_, hnd, hout⟩ := fresh_union_r2 hfx
+    apply_fresh (typing.fix · hU) as f x
+    obtain ⟨_, hnd, hout⟩ := (show fresh_names (dom (E & F & G)) 2 [x, f] by fresh_solve)
     have hx : x ∉ dom (E & F & G) := hout x (by simp)
     have hf : f ∉ dom (E & F & G) := hout f (by simp)
     have hxf : x ≠ f := by simpa using hnd
-    refine ih f x (fresh_union_r1 hfx) (G := G & f ~ ⟨0, .arrow U T⟩ & x ~ ⟨0, U⟩)
+    refine ih f x (by fresh_solve) (G := G & f ~ ⟨0, .arrow U T⟩ & x ~ ⟨0, U⟩)
       (ok_push (ok_push hok hf) ?_) rfl
     show x ∉ dom (E & F & G & f ~ (⟨0, .arrow U T⟩ : sch))
     rw [dom_concat, dom_single, Finset.mem_union, Finset.mem_singleton, not_or]
     exact ⟨hx, hxf⟩
   | @«let» M H P T2 t1 t2 L1 L2 hv hM _ _ ih1 ih2 =>
     subst hH
-    refine typing.let L1 (L2 ∪ dom (E & F & G)) hv hM (fun Xs hXs => ih1 Xs hXs hok rfl)
-      fun x hx => ?_
-    simp only [Finset.mem_union, not_or] at hx
-    exact ih2 x hx.1 (G := G & x ~ M) (ok_push hok hx.2) rfl
+    apply_fresh (typing.let L1 · hv hM (fun Xs hXs => ih1 Xs hXs hok rfl)) as x
+    exact ih2 x (by notin_solve) (G := G & x ~ M)
+      (ok_push hok (show x ∉ dom (E & F & G) by notin_solve)) rfl
   | @«match» T' Us H P R t1 b t2 p L _ hp _ _ ih1 ihb ih2 =>
     subst hH
-    refine typing.match (L ∪ dom (E & F & G)) (ih1 hok rfl) hp (fun xs hxs => ?_) (ih2 hok rfl)
+    apply_fresh (typing.match · (ih1 hok rfl) hp · (ih2 hok rfl)) as xs
     have hok' : ok (E & F & (G & singles xs (Us.map (sch.mk 0)))) := by
       rw [concat_assoc]
-      exact ok_singles hok (fresh_union_r2 hxs)
-        (by rw [List.length_map]; exact pat_typing_arity_elim hp hxs)
+      exact ok_singles hok (show fresh_names (dom (E & F & G)) _ xs by fresh_solve)
+        (by rw [List.length_map]; exact pat_typing_arity_elim hp Fr)
     rw [← concat_assoc]
-    exact ihb xs (fresh_union_r1 hxs) hok' (concat_assoc _ _ _)
+    exact ihb xs (by fresh_solve) hok' (concat_assoc _ _ _)
   | app _ _ ih1 ih2 => subst hH; exact typing.app (ih1 hok rfl) (ih2 hok rfl)
   | unit _ hP => subst hH; exact typing.unit hok hP
   | nat _ hP => subst hH; exact typing.nat hok hP
@@ -292,27 +287,24 @@ theorem typing_trm_subst {F : env sch} {M : sch} {E : env sch} {P : phi} {t : tr
       exact typing.var (ok_remove hok) hP (by unfold binds; rw [← get_remove hx]; exact hb) hUs hM'
   | @abs G P U T t1 L hU _ ih =>
     subst hG
-    refine typing.abs (L ∪ {z}) hU fun x hx => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hx
-    rw [subst_open_vars t1 (by simpa [eq_comm] using hx.2) hlu]
-    exact ih x hx.1 (F := F & x ~ ⟨0, U⟩) hu rfl
+    apply_fresh (typing.abs · hU) as x
+    rw [subst_open_vars t1 (by simp only [List.mem_singleton]; notin_solve) hlu]
+    exact ih x (by notin_solve) (F := F & x ~ ⟨0, U⟩) hu rfl
   | @fix G P U T t1 L hU _ ih =>
     subst hG
-    refine typing.fix (L ∪ {z}) hU fun f x hfx => ?_
-    rw [subst_open_vars t1 (fresh_single_notin (fresh_union_r2 hfx)) hlu]
-    exact ih f x (fresh_union_r1 hfx) (F := F & f ~ ⟨0, .arrow U T⟩ & x ~ ⟨0, U⟩) hu rfl
+    apply_fresh (typing.fix · hU) as f x
+    rw [subst_open_vars t1 (fresh_single_notin (by fresh_solve)) hlu]
+    exact ih f x (by fresh_solve) (F := F & f ~ ⟨0, .arrow U T⟩ & x ~ ⟨0, U⟩) hu rfl
   | @«let» M' G P T2 t1 t2 L1 L2 hv hM' _ _ ih1 ih2 =>
     subst hG
-    refine typing.let L1 (L2 ∪ {z}) (value_fv hvu hv) hM' (fun Xs hXs => ih1 Xs hXs hu rfl)
-      fun x hx => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hx
-    rw [subst_open_vars t2 (by simpa [eq_comm] using hx.2) hlu]
-    exact ih2 x hx.1 (F := F & x ~ M') hu rfl
+    apply_fresh (typing.let L1 · (value_fv hvu hv) hM' (fun Xs hXs => ih1 Xs hXs hu rfl)) as x
+    rw [subst_open_vars t2 (by simp only [List.mem_singleton]; notin_solve) hlu]
+    exact ih2 x (by notin_solve) (F := F & x ~ M') hu rfl
   | @«match» T' Us G P R t1 b t2 p L _ hp _ _ ih1 ihb ih2 =>
     subst hG
-    refine typing.match (L ∪ {z}) (ih1 hu rfl) hp (fun xs hxs => ?_) (ih2 hu rfl)
-    rw [subst_open_vars b (fresh_single_notin (fresh_union_r2 hxs)) hlu, ← concat_assoc]
-    exact ihb xs (fresh_union_r1 hxs) (F := F & singles xs (Us.map (sch.mk 0))) hu
+    apply_fresh (typing.match · (ih1 hu rfl) hp · (ih2 hu rfl)) as xs
+    rw [subst_open_vars b (fresh_single_notin (by fresh_solve)) hlu, ← concat_assoc]
+    exact ihb xs (by fresh_solve) (F := F & singles xs (Us.map (sch.mk 0))) hu
       (concat_assoc _ _ _)
   | app _ _ ih1 ih2 => subst hG; exact typing.app (ih1 hu rfl) (ih2 hu rfl)
   | unit hok hP => subst hG; exact typing.unit (ok_remove hok) hP
@@ -549,11 +541,11 @@ theorem preservation_result (typ_exn_fresh : typ_fv typ_exn = ∅) : preservatio
     | @match_some ts _ _ _ _ _ _ hv _ _ hm =>
       refine ⟨P, fun _ _ hb => hb, ?_, hsto⟩
       obtain ⟨hlen, hts⟩ := pat_match_terms hm (value_regular hv)
-      obtain ⟨xs, hxs⟩ := exists_fresh_names (L ∪ (trm_fv b ∪ trm_fv_list ts)) (pat_arity p)
-      have hxl : pat_arity p = xs.length := fresh_length hxs
-      rw [substs_intro (xs := xs) (hxl ▸ fresh_union_r2 hxs) ⟨hxl ▸ hlen, hts⟩]
+      pick_freshes (pat_arity p) xs
+      have hxl : pat_arity p = xs.length := fresh_length Fr
+      rw [substs_intro (xs := xs) (by rw [← hxl]; fresh_solve) ⟨hxl ▸ hlen, hts⟩]
       exact typing_trm_substs (Us := Us) (by rw [← hxl, hlen]) (typing_pattern_match hm h1 hp)
-        (hb xs (fresh_union_r1 hxs)) (pattern_match_values hm hv)
+        (hb xs (by fresh_solve)) (pattern_match_values hm hv)
     | match_none => exact ⟨P, fun _ _ hb => hb, h2, hsto⟩
     | mat_1 _ _ hr =>
       obtain ⟨P', hext, ht1', hsto'⟩ := ih1 _ _ _ hr hsto rfl
@@ -567,11 +559,10 @@ theorem preservation_result (typ_exn_fresh : typ_fv typ_exn = ∅) : preservatio
       refine ⟨P, fun _ _ hb => hb, ?_, hsto⟩
       cases h1 with
       | abs L _ hb =>
-        obtain ⟨x, hx⟩ := exists_fresh (L ∪ (trm_fv t0 ∪ trm_fv t2))
-        simp only [Finset.mem_union, not_or] at hx
-        rw [substs_intro (xs := [x]) (fresh_names_one.2 (by simpa using hx.2))
+        pick_fresh x from [t2]
+        rw [substs_intro (xs := [x]) (fresh_names_one.2 (by notin_solve))
           ⟨rfl, by simpa using value_regular hv⟩]
-        exact typing_trm_subst (F := []) (hb x hx.1) (has_scheme_from_typ h2) hv
+        exact typing_trm_subst (F := []) (hb x (by notin_solve)) (has_scheme_from_typ h2) hv
     | @fix _ t0 _ _ hl hv =>
       refine ⟨P, fun _ _ hb => hb, ?_, hsto⟩
       have h1' := h1

@@ -15,7 +15,8 @@ Definitions:
 | 5 | `contains_terms E`                | `contains_terms E`                     |
 | 6 | `simulated R1 R2`, `simulated_by`  | `simulated R1 R2` (`LibRelation.lean`) |
 | 7 | `red_regular` … `red_through`      | `red_regular` … `red_through`, for CoC's `trm` |
-| 8 | `gather_vars`, `pick_fresh`, `apply_fresh`, `cross`, `Hint`, `Scheme typing_induct` | not needed: proofs name the cofinite set explicitly, and `induction … using typing.rec` is the mutual scheme (no custom tactics, a design decision of this port) |
+| 8 | `gather_vars`, `pick_fresh`, `apply_fresh`, `exists_fresh` | `instance : HasFv trm` and the `LibLN.lean` tactics `pick_fresh`, `apply_fresh`, `exists_fresh`, `notin_solve` |
+| 9 | `cross`, `Hint`, `Scheme typing_induct` | not needed: `induction … using typing.rec` is the mutual scheme |
 
 Lemmas (35):
 
@@ -66,6 +67,7 @@ inline as `inversions W; false (empty_push_inv _); destruct (eq_push_inv _)`). T
 `Models/Lambda/Lambda_Infrastructure.lean`; `CoC_Infrastructure.v` takes them after.
 -/
 import LocallyNameless.Models.CoC.CoC_Definitions
+import LocallyNameless.LibLN
 
 namespace LN.CoC
 
@@ -81,6 +83,9 @@ open trm
   | app t1 t2    => fv t1 ∪ fv t2
   | .abs t1 t2   => fv t1 ∪ fv t2
   | .prod t1 t2  => fv t1 ∪ fv t2
+
+/-- Makes CoC terms visible to `pick_fresh` and `apply_fresh` (TLC `gather_vars`). -/
+instance : HasFv trm := ⟨fv⟩
 
 /-- `[z ~> u] t`. -/
 @[simp] def subst (z : Atom) (u : trm) : trm → trm
@@ -248,23 +253,20 @@ theorem subst_term {t : trm} {z : Atom} {u : trm} (hu : lc u) (ht : lc t) :
   | app _ _ ih1 ih2 => exact lc.app ih1 ih2
   | type n => exact lc.type n
   | @abs t1 t2 L _ _ ih1 ih2 =>
-    refine lc.abs (L ∪ {z}) ih1 fun y hy => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
-    rw [subst_open_var t2 hy.2 hu]
-    exact ih2 y hy.1
+    apply_fresh (lc.abs · ih1) as y
+    rw [subst_open_var t2 (by notin_solve) hu]
+    exact ih2 y (by notin_solve)
   | @prod t1 t2 L _ _ ih1 ih2 =>
-    refine lc.prod (L ∪ {z}) ih1 fun y hy => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
-    rw [subst_open_var t2 hy.2 hu]
-    exact ih2 y hy.1
+    apply_fresh (lc.prod · ih1) as y
+    rw [subst_open_var t2 (by notin_solve) hu]
+    exact ih2 y (by notin_solve)
 
 /-- Opening a body with a term gives a term. -/
 theorem open_term {t u : trm} (ht : body t) (hu : lc u) : lc (t ^ u) := by
   obtain ⟨L, h⟩ := ht
-  obtain ⟨y, hy⟩ := exists_fresh (L ∪ fv t)
-  simp only [Finset.mem_union, not_or] at hy
-  rw [subst_intro u hy.2]
-  exact subst_term hu (h y hy.1)
+  pick_fresh y
+  rw [subst_intro u (show y ∉ fv t by notin_solve)]
+  exact subst_term hu (h y (by notin_solve))
 
 /-! ## Properties of body -/
 
@@ -293,10 +295,9 @@ theorem body_prove {t : trm} (L : Finset Atom) (h : ∀ x ∉ L, lc (t ^ fvar x)
 
 theorem body_subst {x : Atom} {t u : trm} (hu : lc u) (ht : body t) : body (subst x u t) := by
   obtain ⟨L, h⟩ := ht
-  refine ⟨{x} ∪ L, fun y hy => ?_⟩
-  simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
-  rw [subst_open_var t hy.1 hu]
-  exact subst_term hu (h y hy.2)
+  exists_fresh as y
+  rw [subst_open_var t (show y ≠ x by notin_solve) hu]
+  exact subst_term hu (h y (by notin_solve))
 
 /-! ## Additional results on primitive operations -/
 
@@ -380,18 +381,16 @@ theorem close_var_body {x : Atom} {t : trm} (h : lc t) : body (close_var x t) :=
     | type n => intro y _ k; exact lc.type n
     | @abs t1 t2 L _ _ ih1 ih2 =>
       intro y hy k
-      refine lc.abs (L ∪ {x} ∪ fv t2) (ih1 y hy k) fun z hz => ?_
-      simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hz
+      apply_fresh (lc.abs · (ih1 y hy k)) as z
       simp only [hpow_eq_open_trm, open_trm]
-      rw [close_var_rec_open (by omega) hz.1.2 hz.2]
-      exact ih2 z hz.1.1 y hy (k + 1)
+      rw [close_var_rec_open (by omega) (show z ≠ x by notin_solve) (show z ∉ fv t2 by notin_solve)]
+      exact ih2 z (by notin_solve) y hy (k + 1)
     | @prod t1 t2 L _ _ ih1 ih2 =>
       intro y hy k
-      refine lc.prod (L ∪ {x} ∪ fv t2) (ih1 y hy k) fun z hz => ?_
-      simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hz
+      apply_fresh (lc.prod · (ih1 y hy k)) as z
       simp only [hpow_eq_open_trm, open_trm]
-      rw [close_var_rec_open (by omega) hz.1.2 hz.2]
-      exact ih2 z hz.1.1 y hy (k + 1)
+      rw [close_var_rec_open (by omega) (show z ≠ x by notin_solve) (show z ∉ fv t2 by notin_solve)]
+      exact ih2 z (by notin_solve) y hy (k + 1)
   refine ⟨{x}, fun y hy => ?_⟩
   simp only [Finset.mem_singleton] at hy
   exact key y hy 0
@@ -407,24 +406,20 @@ theorem close_var_open {x : Atom} {t : trm} (h : lc t) : t = close_var x t ^ fva
       intro k
       simp only [open_rec, close_var_rec, abs.injEq]
       refine ⟨ih1 k, ?_⟩
-      obtain ⟨y, hy⟩ := exists_fresh
-        (L ∪ {x} ∪ fv t2 ∪ fv (open_rec (k + 1) (fvar x) (close_var_rec (k + 1) x t2)))
-      simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
-      refine open_var_inj hy.1.2 hy.2 ?_
+      pick_fresh y from open_rec (k + 1) (fvar x) (close_var_rec (k + 1) x t2)
+      refine open_var_inj (x := y) (by notin_solve) (by notin_solve) ?_
       simp only [hpow_eq_open_trm, open_trm]
-      rw [close_var_rec_open (by omega) hy.1.1.2 hy.1.2]
-      exact ih2 y hy.1.1.1 (k + 1)
+      rw [close_var_rec_open (by omega) (by notin_solve) (by notin_solve)]
+      exact ih2 y (by notin_solve) (k + 1)
     | @prod t1 t2 L _ _ ih1 ih2 =>
       intro k
       simp only [open_rec, close_var_rec, prod.injEq]
       refine ⟨ih1 k, ?_⟩
-      obtain ⟨y, hy⟩ := exists_fresh
-        (L ∪ {x} ∪ fv t2 ∪ fv (open_rec (k + 1) (fvar x) (close_var_rec (k + 1) x t2)))
-      simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
-      refine open_var_inj hy.1.2 hy.2 ?_
+      pick_fresh y from open_rec (k + 1) (fvar x) (close_var_rec (k + 1) x t2)
+      refine open_var_inj (x := y) (by notin_solve) (by notin_solve) ?_
       simp only [hpow_eq_open_trm, open_trm]
-      rw [close_var_rec_open (by omega) hy.1.1.2 hy.1.2]
-      exact ih2 y hy.1.1.1 (k + 1)
+      rw [close_var_rec_open (by omega) (by notin_solve) (by notin_solve)]
+      exact ih2 y (by notin_solve) (k + 1)
   exact key 0
 
 /-- A term is `u ^ x` for a body `u` with `x` fresh. -/
@@ -556,22 +551,20 @@ theorem typing_fresh {E : env trm} {t T : trm} {x : Atom} (h : typing E t T)
     rintro rfl
     exact hx (binds_dom hb)
   | @prod k L i E U T _ _ _ ih1 ih2 =>
-    obtain ⟨y, hy⟩ := exists_fresh (L ∪ {x})
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
+    pick_fresh y
     have hxy : x ∉ dom (E & y ~ U) := by
       simp only [dom_concat, dom_single, Finset.mem_union, Finset.mem_singleton, not_or]
-      exact ⟨hx, fun e => hy.2 e.symm⟩
+      exact ⟨hx, by notin_solve⟩
     simp only [fv, Finset.mem_union, not_or]
-    exact ⟨ih1 hx, fv_open_var (ih2 y hy.1 hxy)⟩
+    exact ⟨ih1 hx, fv_open_var (ih2 y (by notin_solve) hxy)⟩
   | @abs i L E U t T _ _ ih1 ih2 =>
-    obtain ⟨y, hy⟩ := exists_fresh (L ∪ {x})
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
+    pick_fresh y
     have hxy : x ∉ dom (E & y ~ U) := by
       simp only [dom_concat, dom_single, Finset.mem_union, Finset.mem_singleton, not_or]
-      exact ⟨hx, fun e => hy.2 e.symm⟩
+      exact ⟨hx, by notin_solve⟩
     have h1 := ih1 hx
     simp only [fv, Finset.mem_union, not_or] at h1 ⊢
-    exact ⟨h1.1, fv_open_var (ih2 y hy.1 hxy)⟩
+    exact ⟨h1.1, fv_open_var (ih2 y (by notin_solve) hxy)⟩
   | app _ _ ih1 ih2 =>
     simp only [fv, Finset.mem_union, not_or]
     exact ⟨ih1 hx, ih2 hx⟩

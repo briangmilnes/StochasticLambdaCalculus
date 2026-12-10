@@ -18,10 +18,10 @@ All three files are modeled, in `namespace LN.ML`. They build with 0 errors, 0 w
 
 | # | Lean file | Lines | Theorems | Rocq file (lines / lemmas) |
 | - | --------- | ----- | -------- | -------------------------- |
-| 1 | `ML_Definitions.lean` | 486 | 2 (`hpow_sch_eq`, `hpow_trm_eq`) | `ML_Definitions.v` (705 / 0) |
-| 2 | `ML_Infrastructure.lean` | 958 | 66 | `ML_Infrastructure.v` (968 / 65) |
-| 3 | `ML_Soundness.lean` | 816 | 19 | `ML_Soundness.v` (500 / 17) |
-| | Total | 2,260 | 87 | 2,173 / 82 |
+| 1 | `ML_Definitions.lean` | 512 | 2 (`hpow_sch_eq`, `hpow_trm_eq`) | `ML_Definitions.v` (705 / 0) |
+| 2 | `ML_Infrastructure.lean` | 975 | 66 | `ML_Infrastructure.v` (968 / 65) |
+| 3 | `ML_Soundness.lean` | 808 | 19 | `ML_Soundness.v` (500 / 17) |
+| | Total | 2,295 | 87 | 2,173 / 82 |
 
 All 82 lemmas of the Rocq development are proved under the Rocq names; none is "not needed". The 5 extra
 theorems are: the 2 notation lemmas above; the level-`k` helper `subst_opens_rec`; and in

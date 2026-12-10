@@ -32,23 +32,24 @@ theorem typing_weaken {E F G : env typ} {t : trm} {T : typ}
     exact typing.var hok (binds_weaken hb hok)
   | @abs E' U T t L _ ih =>
     subst hE'
-    refine typing.abs (L ∪ dom (E & F & G)) fun x hx => ?_
-    obtain ⟨h1, h2⟩ := And.intro (fresh_union_r1 hx) (fresh_union_r2 hx)
-    exact ih x h1 (G := G & x ~ U) (ok_push hok (fresh_names_one.1 h2)) rfl
+    apply_fresh typing.abs as x
+    have hx : fresh_names (dom (E & F & G)) 1 [x] := by fresh_solve
+    exact ih x (by fresh_solve) (G := G & x ~ U) (ok_push hok (fresh_names_one.1 hx)) rfl
   | @fix E' U T t L _ ih =>
     subst hE'
-    refine typing.fix (L ∪ dom (E & F & G)) fun x f hx => ?_
-    obtain ⟨h1, h2⟩ := And.intro (fresh_union_r1 hx) (fresh_union_r2 hx)
+    apply_fresh typing.fix as x f
+    have h2 : fresh_names (dom (E & F & G)) 2 [x, f] := by fresh_solve
     obtain ⟨hxE, hfE, hxf⟩ := fresh_names_two.1 h2
     have hok' : ok (E & F & G & f ~ typ.arrow U T & x ~ U) := by
       refine ok_push (ok_push hok hfE) ?_
       simp only [concat_single, dom_cons, Finset.mem_insert, not_or]
       exact ⟨hxf, hxE⟩
-    exact ih x f h1 (G := G & f ~ typ.arrow U T & x ~ U) hok' rfl
+    exact ih x f (by fresh_solve) (G := G & f ~ typ.arrow U T & x ~ U) hok' rfl
   | @«match» T Us L R E' t1 p e t2 _ hp _ _ ih1 ihe ih2 =>
     subst hE'
-    refine typing.match (L ∪ dom (E & F & G)) (ih1 hok rfl) hp (fun xs hxs => ?_) (ih2 hok rfl)
-    obtain ⟨h1, h2⟩ := And.intro (fresh_union_r1 hxs) (fresh_union_r2 hxs)
+    apply_fresh (typing.match · (ih1 hok rfl) hp · (ih2 hok rfl)) as xs
+    have h1 : fresh_names L (pat_arity p) xs := by fresh_solve
+    have h2 : fresh_names (dom (E & F & G)) (pat_arity p) xs := by fresh_solve
     have hok' : ok (E & F & (G & iter_push xs Us)) := by
       rw [concat_assoc]
       exact ok_iter_push hok h2.2.1 h2.2.2
@@ -87,22 +88,19 @@ theorem typing_subst {E F : env typ} {t : trm} {T : typ} {z : Atom} {u : trm} {U
       exact typing.var (ok_remove hok) (by unfold binds; rw [← get_remove hx]; exact hb)
   | @abs E' U' T t L _ ih =>
     subst hE'
-    refine typing.abs (L ∪ {z}) fun x hx => ?_
-    obtain ⟨h1, h2⟩ := And.intro (fresh_union_r1 hx) (fresh_union_r2 hx)
-    rw [subst_open_vars t h2 hlc]
-    exact ih x h1 (F := F & x ~ U') rfl
+    apply_fresh typing.abs as x
+    rw [subst_open_vars t (by fresh_solve) hlc]
+    exact ih x (by fresh_solve) (F := F & x ~ U') rfl
   | @fix E' U' T t L _ ih =>
     subst hE'
-    refine typing.fix (L ∪ {z}) fun x f hx => ?_
-    obtain ⟨h1, h2⟩ := And.intro (fresh_union_r1 hx) (fresh_union_r2 hx)
-    rw [subst_open_vars t h2 hlc]
-    exact ih x f h1 (F := F & f ~ typ.arrow U' T & x ~ U') rfl
+    apply_fresh typing.fix as x f
+    rw [subst_open_vars t (by fresh_solve) hlc]
+    exact ih x f (by fresh_solve) (F := F & f ~ typ.arrow U' T & x ~ U') rfl
   | @«match» T Us L R E' t1 p e t2 _ hp _ _ ih1 ihe ih2 =>
     subst hE'
-    refine typing.match (L ∪ {z}) (ih1 rfl) hp (fun xs hxs => ?_) (ih2 rfl)
-    obtain ⟨h1, h2⟩ := And.intro (fresh_union_r1 hxs) (fresh_union_r2 hxs)
-    rw [subst_open_vars e h2 hlc]
-    have K := ihe xs h1 (F := F & iter_push xs Us) (concat_assoc _ _ _)
+    apply_fresh (typing.match · (ih1 rfl) hp · (ih2 rfl)) as xs
+    rw [subst_open_vars e (by fresh_solve) hlc]
+    have K := ihe xs (by fresh_solve) (F := F & iter_push xs Us) (concat_assoc _ _ _)
     rwa [concat_assoc] at K
   | app _ _ ih1 ih2 =>
     subst hE'
@@ -180,10 +178,10 @@ theorem preservation_result : preservation := by
     cases hs with
     | @match_some ts _ _ _ _ hv _ _ hm =>
       have K := pat_match_terms p hm (value_regular hv)
-      obtain ⟨xs, hxs⟩ := exists_fresh_names (L ∪ (fv e ∪ fv_list ts)) (pat_arity p)
-      obtain ⟨hx1, hx2⟩ := And.intro (fresh_union_r1 hxs) (fresh_union_r2 hxs)
-      rw [substs_intro xs e ts hx2 K]
-      exact typing_substs xs (hxs.1.trans K.1.symm) (typing_pattern_match hm h1 hp) (he xs hx1)
+      pick_freshes (pat_arity p) xs
+      rw [substs_intro xs e ts (by fresh_solve) K]
+      exact typing_substs xs (Fr.1.trans K.1.symm) (typing_pattern_match hm h1 hp)
+        (he xs (by fresh_solve))
     | match_none _ _ _ _ => exact h2
     | match_t1 hs1 _ _ => exact typing.match L (ih1 _ hs1) hp he h2
   | @app S T E t1 t2 h1 h2 ih1 ih2 =>
@@ -191,12 +189,10 @@ theorem preservation_result : preservation := by
     | @beta t0 _ _ hv =>
       cases h1 with
       | abs L hL =>
-        obtain ⟨x, hx⟩ := exists_fresh (L ∪ (fv t0 ∪ fv t2))
-        have hx' : fresh_names (L ∪ (fv t0 ∪ fv_list [t2])) 1 [x] :=
-          fresh_names_one.2 (by simpa using hx)
-        obtain ⟨hx1, hx2⟩ := And.intro (fresh_union_r1 hx') (fresh_union_r2 hx')
-        rw [substs_intro [x] t0 [t2] hx2 ⟨rfl, by simp [value_regular hv]⟩]
-        exact typing_subst (F := []) (hL x hx1) h2
+        pick_fresh x from [t2]
+        rw [substs_intro [x] t0 [t2] (fresh_names_one.2 (by notin_solve))
+          ⟨rfl, by simp [value_regular hv]⟩]
+        exact typing_subst (F := []) (hL x (fresh_names_one.2 (by notin_solve))) h2
     | @fix t0 _ hl hv =>
       have h1' := h1
       cases h1 with

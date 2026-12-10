@@ -19,20 +19,20 @@ All four files in scope are modeled, in `namespace LN.STLC_Ref`. They build with
 
 | # | Lean file | Lines | Theorems | Rocq file (lines / lemmas) |
 | - | --------- | ----- | -------- | -------------------------- |
-| 1 | `STLC_Ref_Definitions.lean` | 230 | 1 (`hpow_eq_open_trm`) | `STLC_Ref_Definitions.v` (274 / 0) |
-| 2 | `STLC_Ref_Infrastructure.lean` | 302 | 16 | `STLC_Ref_Infrastructure.v` (251 / 14) |
+| 1 | `STLC_Ref_Definitions.lean` | 243 | 1 (`hpow_eq_open_trm`) | `STLC_Ref_Definitions.v` (274 / 0) |
+| 2 | `STLC_Ref_Infrastructure.lean` | 306 | 16 | `STLC_Ref_Infrastructure.v` (251 / 14) |
 | 3 | `STLC_Ref_Soundness_Common.lean` | 136 | 4 | `STLC_Ref_Soundness_Common.v` (85 / 4) |
-| 4 | `STLC_Ref_Soundness_Small.lean` | 200 | 3 | `STLC_Ref_Soundness_Small.v` (138 / 3) |
-| | Total | 868 | 24 | 748 / 21 |
+| 4 | `STLC_Ref_Soundness_Small.lean` | 199 | 3 | `STLC_Ref_Soundness_Small.v` (138 / 3) |
+| | Total | 884 | 24 | 748 / 21 |
 
 Not modeled here: `STLC_Ref_Soundness_OmniBig.v` (311) and `STLC_Ref_Soundness_OmniSmall.v`
 (196), ported in
 `/home/milnes/projects/StochasticLambdaCalculus/omnisemantics/Omnisemantics/Models/STLC/`
 together with that project's own copies of the definitions, infrastructure, and common lemmas.
 
-All 21 lemmas of the Rocq files are proved under the Rocq names; none is "not needed". Not needed: the
-`Ltac`s `gather_vars`, `pick_fresh`, `apply_fresh`, and `pres`, and the `Hint`/`Hint Extern`
-declarations (no custom tactics, a design decision of this port). The 3 extra theorems are `hpow_eq_open_trm`
+All 21 lemmas of the Rocq files are proved under the Rocq names; none is "not needed". The `Ltac`s
+`gather_vars`, `pick_fresh`, and `apply_fresh` are the `LibLN.lean` tactics, through
+`instance : HasFv trm`. Not needed: the `Ltac` `pres` and the `Hint`/`Hint Extern` declarations. The 3 extra theorems are `hpow_eq_open_trm`
 (the `t ^ u` notation), and the level-`k` helpers `subst_open_rec` and `subst_intro_rec`. The Rocq `subst_intro` takes `term u`; the
 Lean `subst_intro` drops it.
 
@@ -54,7 +54,7 @@ TLC's `extends E F` (`∀ x v, binds x v E → binds x v F`; the name is a Lean 
 
 ## Repetition measurement (plan, "Repetition")
 
-Counted over the 19 declarations of `STLC_Ref_Infrastructure.lean` (228 of its 302 lines,
+Counted over the 19 declarations of `STLC_Ref_Infrastructure.lean` (228 of its then 302 lines, before the LibLN conversion,
 doc comments included; the other 74 are the header table, section headers, blank lines, and
 the namespace). "Copy" means the statement and proof text are those of a declaration in
 `Models/Lambda/`, `Models/STLC_Core/`, or `Models/STLC_Exn/STLC_Exn_Infrastructure.lean`, modulo

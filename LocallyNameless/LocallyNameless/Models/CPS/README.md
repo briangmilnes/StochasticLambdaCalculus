@@ -20,10 +20,10 @@ All three files are modeled, in `namespace LN.CPS`. The Rocq `trm` has a constru
 
 | # | Lean file | Lines | Theorems | Rocq file (lines / lemmas) |
 | - | --------- | ----- | -------- | -------------------------- |
-| 1 | `CPS_Definitions.lean` | 218 | 2 (`hpow_eq_open_trm`, `trm_size_open_rec`) | `CPS_Definitions.v` (193 / 0) |
-| 2 | `CPS_Infrastructure.lean` | 460 | 38 (32 Rocq + 6 helpers) | `CPS_Infrastructure.v` (489 / 32) |
-| 3 | `CPS_Correctness.lean` | 253 | 19 (13 Rocq + 6 helpers) | `CPS_Correctness.v` (231 / 13) |
-| | Total | 931 | 59 | 913 / 45 |
+| 1 | `CPS_Definitions.lean` | 225 | 2 (`hpow_eq_open_trm`, `trm_size_open_rec`) | `CPS_Definitions.v` (193 / 0) |
+| 2 | `CPS_Infrastructure.lean` | 458 | 38 (32 Rocq + 6 helpers) | `CPS_Infrastructure.v` (489 / 32) |
+| 3 | `CPS_Correctness.lean` | 252 | 19 (13 Rocq + 6 helpers) | `CPS_Correctness.v` (231 / 13) |
+| | Total | 935 | 59 | 913 / 45 |
 
 All 45 `Lemma` lines of the Rocq files are proved under the Rocq names; none is "not needed". One of
 them, `close_var_fresh_ind`, is inside a Rocq comment ("todo: prove and use") in the Rocq

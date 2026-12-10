@@ -9,7 +9,9 @@ Definitions and tactics:
 | - | ----------------------------------------------- | ---------------------------------- |
 | 1 | `[[x ~> y]] t` (renaming notation)              | `subst x (fvar y) t`               |
 | 2 | `trm_size`                                      | `trm_size`, in `CPS_Definitions.lean` (needed for the termination of `cps`) |
-| 3 | `gather_vars`, `pick_fresh`, `apply_fresh`, `exists_fresh`, `calc_open`, `name_var_gen`, `Hint`s | not needed: Lean proofs name the cofinite set explicitly and unfold `open_rec` with `simp` (no custom tactics, a design decision of this port) |
+| 3 | `gather_vars`, `pick_fresh`, `apply_fresh` | the LibLN tactics of the same names, through `instance : HasFv trm` |
+| 4 | `pick_fresh x from E`, `exists_fresh` | the LibLN tactics `pick_fresh x from e`, `exists_fresh as y`; `close_var_body` names its witness `{x}` explicitly |
+| 5 | `calc_open`, `name_var_gen`, `Hint`s | not needed: Lean proofs unfold `open_rec` with `simp` and name lemmas explicitly |
 
 Lemmas (32 `Lemma` lines; row 15 is inside a Rocq comment):
 
@@ -55,10 +57,14 @@ replaces the `calc_open`/`Hint Extern (term (trm_abs _))` automation that the Ro
 `cps_term` relies on.
 -/
 import LocallyNameless.Models.CPS.CPS_Definitions
+import LocallyNameless.LibLN
 
 namespace LN.CPS
 
 open trm
+
+/-- Makes terms visible to `pick_fresh` and `apply_fresh` (TLC `gather_vars` gathers `fv x`). -/
+instance : HasFv trm := ⟨fv⟩
 
 /-! ## Properties of local closure -/
 
@@ -110,9 +116,9 @@ theorem open_rec_term {t : trm} (u : trm) (h : lc t) : ∀ k, open_rec k u t = t
   | app _ _ ih1 ih2 => intro k; simp only [open_rec]; rw [ih1 k, ih2 k]
   | @abs t L _ ih =>
     intro k
-    obtain ⟨x, hx⟩ := exists_fresh L
+    pick_fresh x
     simp only [open_rec, abs.injEq]
-    exact open_rec_term_ind t (j := 0) (v := fvar x) (by omega) (ih x hx (k + 1))
+    exact open_rec_term_ind t (j := 0) (v := fvar x) (by omega) (ih x (by notin_solve) (k + 1))
 
 theorem open_rec_fresh {x y : Atom} {t : trm} (k : ℕ) (h : x ∉ fv t) (hxy : x ≠ y) :
     x ∉ fv (open_rec k (fvar y) t) := by
@@ -197,18 +203,16 @@ theorem subst_term {t : trm} {z : Atom} {u : trm} (hu : lc u) (ht : lc t) :
   | cst n => exact lc.cst n
   | app _ _ ih1 ih2 => exact lc.app ih1 ih2
   | @abs t L _ ih =>
-    refine lc.abs (L ∪ {z}) fun y hy => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
-    rw [subst_open_var t hy.2 hu]
-    exact ih y hy.1
+    apply_fresh lc.abs as y
+    rw [subst_open_var t (by notin_solve) hu]
+    exact ih y (by notin_solve)
 
 /-- Opening a body with a term gives a term. -/
 theorem open_term {t u : trm} (ht : body t) (hu : lc u) : lc (t ^ u) := by
   obtain ⟨L, h⟩ := ht
-  obtain ⟨y, hy⟩ := exists_fresh (L ∪ fv t)
-  simp only [Finset.mem_union, not_or] at hy
-  rw [subst_intro u hy.2]
-  exact subst_term hu (h y hy.1)
+  pick_fresh y
+  rw [subst_intro (x := y) u (by notin_solve)]
+  exact subst_term hu (h y (by notin_solve))
 
 /-- Every name, not only a fresh one, opens a body to a term. -/
 theorem open_var_term {t : trm} (ht : body t) (x : Atom) : lc (t ^ fvar x) :=
@@ -217,10 +221,9 @@ theorem open_var_term {t : trm} (ht : body t) (x : Atom) : lc (t ^ fvar x) :=
 /-- Substitution preserves bodies. -/
 theorem body_subst {t u : trm} {x : Atom} (ht : body t) (hu : lc u) : body (subst x u t) := by
   obtain ⟨L, h⟩ := ht
-  refine ⟨L ∪ {x}, fun y hy => ?_⟩
-  simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
-  rw [subst_open_var t hy.2 hu]
-  exact subst_term hu (h y hy.1)
+  exists_fresh as y
+  rw [subst_open_var t (by notin_solve) hu]
+  exact subst_term hu (h y (by notin_solve))
 
 /-! ## Properties of close_var -/
 
@@ -294,14 +297,11 @@ theorem close_var_open (x : Atom) {t : trm} (h : lc t) : t = close_var x t ^ fva
   | @abs t1 L _ ih =>
     intro j
     simp only [close_var_rec, open_rec, abs.injEq]
-    obtain ⟨y, hy⟩ :=
-      exists_fresh (L ∪ fv t1 ∪ fv (open_rec (j + 1) (fvar x) (close_var_rec (j + 1) x t1)) ∪ {x})
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
-    obtain ⟨⟨⟨hyL, hyt⟩, hyr⟩, hyx⟩ := hy
-    refine open_var_inj hyt hyr ?_
+    pick_fresh y from open_rec (j + 1) (fvar x) (close_var_rec (j + 1) x t1)
+    refine open_var_inj (x := y) (by notin_solve) (by notin_solve) ?_
     simp only [hpow_eq_open_trm, open_trm]
-    rw [close_var_open_ind t1 (by omega : 0 ≠ j + 1) hyx hyt]
-    exact ih y hyL (j + 1)
+    rw [close_var_open_ind t1 (by omega : 0 ≠ j + 1) (by notin_solve) (by notin_solve)]
+    exact ih y (by notin_solve) (j + 1)
 
 /-- Closing a term gives a body. -/
 theorem close_var_body (x : Atom) {t : trm} (h : lc t) : body (close_var x t) := by
@@ -315,12 +315,10 @@ theorem close_var_body (x : Atom) {t : trm} (h : lc t) : body (close_var x t) :=
   | app _ _ ih1 ih2 => intro j; exact lc.app (ih1 j) (ih2 j)
   | @abs t1 L _ ih =>
     intro j
-    refine lc.abs (L ∪ fv t1 ∪ {x}) fun z hz => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hz
-    obtain ⟨⟨hzL, hzt⟩, hzx⟩ := hz
+    apply_fresh lc.abs as z
     simp only [hpow_eq_open_trm, open_trm]
-    rw [close_var_open_ind t1 (by omega : 0 ≠ j + 1) hzx hzt]
-    exact ih z hzL (j + 1)
+    rw [close_var_open_ind t1 (by omega : 0 ≠ j + 1) (by notin_solve) (by notin_solve)]
+    exact ih z (by notin_solve) (j + 1)
 
 /-- Abstract specification of `close_var`. -/
 theorem close_var_spec {t : trm} (x : Atom) (h : lc t) :

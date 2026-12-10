@@ -99,9 +99,8 @@ theorem term_to_eterm {t : trm} (h : lc t) : eterm t := by
   | var x => exact eterm.var x
   | app _ _ ih1 ih2 => exact eterm.app ih1 ih2
   | @abs t L _ ih =>
-    obtain ⟨x, hx⟩ := exists_fresh (L ∪ fv t)
-    simp only [Finset.mem_union, not_or] at hx
-    exact eterm.abs x hx.2 (ih x hx.1)
+    pick_fresh x
+    exact eterm.abs x (by notin_solve) (ih x (by notin_solve))
 
 theorem eterm_to_term {t : trm} (h : eterm t) : lc t := by
   induction h with
@@ -141,9 +140,8 @@ theorem typing_to_etyping {E : env typ} {t : trm} {T : typ} (h : typing E t T) :
   | var hok hb => exact etyping.var hok hb
   | app _ _ ih1 ih2 => exact etyping.app ih1 ih2
   | @abs E t T1 T2 L _ ih =>
-    obtain ⟨x, hx⟩ := exists_fresh (L ∪ (dom E ∪ fv t))
-    simp only [Finset.mem_union, not_or] at hx
-    exact etyping.abs x (by simp only [Finset.mem_union, not_or]; exact hx.2) (ih x hx.1)
+    pick_fresh x
+    exact etyping.abs x (by notin_solve) (ih x (by notin_solve))
 
 theorem etyping_to_typing {E : env typ} {t : trm} {T : typ} (h : etyping E t T) :
     typing E t T := by

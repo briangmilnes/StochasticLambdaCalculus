@@ -146,10 +146,9 @@ theorem combined_deterministic_soundness_result : combined_deterministic_soundne
           refine ⟨t3 ^ t2, cbv.reduce hb hv2, ?_⟩
           cases h1 with
           | abs L hL =>
-            obtain ⟨x, hx⟩ := exists_fresh (L ∪ fv t3)
-            simp only [Finset.mem_union, not_or] at hx
-            rw [subst_intro t2 hx.2]
-            exact typing_subst (hL x hx.1) h2
+            pick_fresh x
+            rw [subst_intro (x := x) t2 (by notin_solve)]
+            exact typing_subst (hL x (by notin_solve)) h2
       · exact ⟨app t1 t2', cbv.app_2 hv1 hs2, typing.app h1 h2'⟩
     · exact ⟨app t1' t2, cbv.app_1 hs1 (typing_regular h2).2, typing.app h1' h2⟩
 

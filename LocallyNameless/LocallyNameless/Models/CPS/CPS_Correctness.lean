@@ -148,15 +148,15 @@ theorem cps_rename {t : trm} (T : lc t) : ∀ x y, y ∉ fv t →
       · have hwo : w ∉ fv (s ^ fvar a) := open_fresh hw hwa
         rw [subst_intro (fvar w) ha, ih s a ha hs (open_var_term hbs a) a w hwo,
           close_var_rename a (cps_fv w (open_var_term hbs a) hwo)]
-    obtain ⟨a, ha⟩ := exists_fresh (fv (subst x (fvar y) t1) ∪ fv t1 ∪ {x, y})
-    simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, not_or] at ha
-    obtain ⟨⟨ha1, ha2⟩, hax, hay⟩ := ha
+    pick_fresh a from subst x (fvar y) t1
+    have hay : a ≠ y := by notin_solve
     simp only [subst, cps]
-    rw [key (subst x (fvar y) t1) _ a (fresh_not_mem _) ha1 (trm_size_rename x y t1)
+    rw [key (subst x (fvar y) t1) _ a (fresh_not_mem _) (by notin_solve) (trm_size_rename x y t1)
         (body_subst hb (lc.var y)),
-      key t1 _ a (fresh_not_mem _) ha2 rfl hb, subst_open_var t1 hax (lc.var y),
-      ih t1 a ha2 rfl (open_var_term hb a) x y (open_fresh hy' fun e => hay e.symm),
-      close_var_subst _ (by simpa using hay) hax]
+      key t1 _ a (fresh_not_mem _) (by notin_solve) rfl hb,
+      subst_open_var t1 (by notin_solve) (lc.var y),
+      ih t1 a (by notin_solve) rfl (open_var_term hb a) x y (open_fresh hy' fun e => hay e.symm),
+      close_var_subst _ (by simpa using hay) (by notin_solve)]
 
 /-- `cps` does not depend on the name used to open a body. -/
 theorem cps_rename_body {y x : Atom} {t : trm} (hy : y ∉ fv t) (hx : x ∉ fv t) (hb : body t) :
@@ -183,14 +183,13 @@ theorem cps_subst (z : Atom) {v t : trm} (T : lc t) (V : value v) :
     simp only [subst, cps]
     rw [ih1, ih2]
   | @abs t1 L h ih =>
-    obtain ⟨a, ha⟩ := exists_fresh (L ∪ fv (subst z v t1) ∪ fv (cpsval v) ∪ fv t1 ∪ {z})
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at ha
-    obtain ⟨⟨⟨⟨haL, ha1⟩, ha2⟩, ha3⟩, haz⟩ := ha
+    pick_fresh a from subst z v t1, cpsval v
     have hb : body t1 := ⟨L, h⟩
     simp only [subst, cps]
-    rw [cps_rename_body ha1 (fresh_not_mem _) (body_subst hb hlv),
-      cps_rename_body ha3 (fresh_not_mem _) hb, subst_open_var t1 haz hlv, ih a haL,
-      close_var_subst _ ha2 haz]
+    rw [cps_rename_body (y := a) (by notin_solve) (fresh_not_mem _) (body_subst hb hlv),
+      cps_rename_body (y := a) (by notin_solve) (fresh_not_mem _) hb,
+      subst_open_var t1 (by notin_solve) hlv, ih a (by notin_solve),
+      close_var_subst _ (by notin_solve) (by notin_solve)]
 
 /-- `cps` commutes with opening by a value. -/
 theorem cps_open {t1 v : trm} (V : value v) (B : body t1) :

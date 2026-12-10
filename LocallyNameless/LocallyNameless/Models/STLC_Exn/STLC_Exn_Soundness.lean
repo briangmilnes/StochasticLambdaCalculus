@@ -31,9 +31,9 @@ theorem typing_weaken {E F G : env (typ atm)} {t : trm} {T : typ atm}
     exact typing.var hok (binds_weaken hb hok)
   | @abs E' U T t L _ ih =>
     subst hE'
-    refine typing.abs (L ∪ dom (E & F & G)) fun x hx => ?_
-    simp only [Finset.mem_union, not_or] at hx
-    exact ih x hx.1 (G := G & x ~ U) (ok_push hok hx.2) rfl
+    apply_fresh typing.abs as x
+    exact ih x (by notin_solve) (G := G & x ~ U)
+      (ok_push hok (show x ∉ dom (E & F & G) by notin_solve)) rfl
   | app _ _ ih1 ih2 =>
     subst hE'
     exact typing.app (ih1 hok rfl) (ih2 hok rfl)
@@ -62,10 +62,10 @@ theorem typing_subst {E F : env (typ atm)} {t : trm} {T : typ atm} {z : Atom} {u
   | @abs E' U' T t L _ ih =>
     subst hE'
     simp only [subst]
-    refine typing.abs (L ∪ {z}) fun x hx => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hx
-    rw [subst_open_var t hx.2 (typing_regular hu).2]
-    exact ih x hx.1 (F := F & x ~ U') rfl
+    apply_fresh typing.abs as x
+    have hxz : x ≠ z := by notin_solve
+    rw [subst_open_var t hxz (typing_regular hu).2]
+    exact ih x (by notin_solve) (F := F & x ~ U') rfl
   | app _ _ ih1 ih2 =>
     subst hE'
     exact typing.app (ih1 rfl) (ih2 rfl)
@@ -103,10 +103,9 @@ theorem preservation_result : preservation atm := by
     | @beta t3 _ _ _ =>
       cases h1 with
       | abs L hL =>
-        obtain ⟨x, hx⟩ := exists_fresh (L ∪ fv t3)
-        simp only [Finset.mem_union, not_or] at hx
-        rw [subst_intro t2 hx.2]
-        exact typing_subst (F := []) (hL x hx.1) h2
+        pick_fresh x
+        rw [subst_intro (x := x) t2 (by notin_solve)]
+        exact typing_subst (F := []) (hL x (by notin_solve)) h2
     | app_1 _ hs1 => exact typing.app (ih1 _ hs1) h2
     | app_2 _ hs2 => exact typing.app h1 (ih2 _ hs2)
   | raise h1 ih =>

@@ -18,7 +18,8 @@ Definitions:
 | 9  | `substs`                          | `substs`                    |
 | 10 | `terms` (`list_for_n term`)       | `terms`                     |
 | 11 | `typings`                         | `typings typ_exn`           |
-| 12 | `gather_vars`, `pick_fresh`, `pick_freshes`, `apply_fresh`, `Hint`s, `split4` | not needed: Lean proofs name the cofinite set explicitly (no custom tactics, a design decision of this port) |
+| 12 | `gather_vars`, `pick_fresh`, `pick_freshes`, `apply_fresh` | the LibLN tactics of the same names, through `HasFv` instances for `typ`, `List typ`, `sch`, `trm`, `List trm`, `env sch` (`dom E ∪ env_fv E`), and `phi` (`dom P ∪ phi_fv P`) |
+| 13 | `Hint`s, `split4` | not needed: Lean proofs name lemmas explicitly and destructure with `obtain` |
 
 Lemmas (65):
 
@@ -96,6 +97,7 @@ the Rocq proofs use (`fresh_length`, `fresh_union_r1`, `fresh_cons_inv`, `list_f
 `LibList.lean`, and `LibEnv.lean`; TLC's `list_map_nth` is Mathlib's `List.getD_map`.
 -/
 import LocallyNameless.Models.ML.ML_Definitions
+import LocallyNameless.LibLN
 
 namespace LN.ML
 
@@ -106,6 +108,12 @@ def typ_fv_list (Ts : List typ) : Finset Atom := Ts.foldr (fun T acc => typ_fv T
 
 /-- Free variables of a type scheme. -/
 def sch_fv (M : sch) : Finset Atom := typ_fv M.type
+
+/-- Makes types, lists of types, and schemes visible to `pick_fresh`, `pick_freshes` and
+`apply_fresh` (TLC `gather_vars` gathers `typ_fv x`, `typ_fv_list x`, and `sch_fv x`). -/
+instance : HasFv typ := ⟨typ_fv⟩
+instance : HasFv (List typ) := ⟨typ_fv_list⟩
+instance : HasFv sch := ⟨sch_fv⟩
 
 /-! ## Free term variables -/
 
@@ -139,6 +147,12 @@ def env_fv (E : env sch) : Finset Atom := fv_in_values sch_fv E
 /-- Free type variables of the types of a store typing. -/
 def phi_fv (P : phi) : Finset Atom := fv_in_values typ_fv P
 
+/-- Makes the domain and the free type variables of typing environments and store typings
+visible to `pick_fresh` and `pick_freshes` (TLC `gather_vars` gathers `dom x`, `env_fv x`, and
+`phi_fv x`); these take priority over the generic `HasFv (env A)` instance of `LibLN.lean`. -/
+instance : HasFv (env sch) := ⟨fun E => dom E ∪ env_fv E⟩
+instance : HasFv phi := ⟨fun P => dom P ∪ phi_fv P⟩
+
 /-! ## Type substitution for free names -/
 
 /-- Substitution of `U` for the type variable `Z`. -/
@@ -169,6 +183,11 @@ def sch_substs (Zs : List Atom) (Us : List typ) (M : sch) : sch :=
 
 /-- Free variables of a list of terms. -/
 def trm_fv_list (ts : List trm) : Finset Atom := ts.foldr (fun t acc => trm_fv t ∪ acc) ∅
+
+/-- Makes terms and lists of terms visible to `pick_fresh`, `pick_freshes` and `apply_fresh`
+(TLC `gather_vars` gathers `trm_fv x` and `trm_fv_list x`). -/
+instance : HasFv trm := ⟨trm_fv⟩
+instance : HasFv (List trm) := ⟨trm_fv_list⟩
 
 /-- `[z ~> u] t`. -/
 @[simp] def trm_subst (z : Atom) (u : trm) : trm → trm
@@ -466,23 +485,21 @@ theorem subst_term {t : trm} {z : Atom} {u : trm} (hu : lc u) (ht : lc t) :
   induction ht with
   | var y => by_cases hy : y = z <;> simp [hy, hu, lc.var]
   | @abs t1 L _ ih =>
-    refine lc.abs (L ∪ {z}) fun y hy => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
-    rw [subst_open_vars t1 (by simpa [eq_comm] using hy.2) hu]
-    exact ih y hy.1
+    apply_fresh lc.abs as y
+    rw [subst_open_vars t1 (by simp only [List.mem_singleton]; notin_solve) hu]
+    exact ih y (by notin_solve)
   | @fix t1 L _ ih =>
-    refine lc.fix (L ∪ {z}) fun f y hfy => ?_
-    rw [subst_open_vars t1 (fresh_single_notin (fresh_union_r2 hfy)) hu]
-    exact ih f y (fresh_union_r1 hfy)
+    apply_fresh lc.fix as f y
+    rw [subst_open_vars t1 (fresh_single_notin (by fresh_solve)) hu]
+    exact ih f y (by fresh_solve)
   | @«let» t1 t2 L _ _ ih1 ih2 =>
-    refine lc.let (L ∪ {z}) ih1 fun y hy => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
-    rw [subst_open_vars t2 (by simpa [eq_comm] using hy.2) hu]
-    exact ih2 y hy.1
+    apply_fresh (lc.let · ih1) as y
+    rw [subst_open_vars t2 (by simp only [List.mem_singleton]; notin_solve) hu]
+    exact ih2 y (by notin_solve)
   | @«match» t1 b t2 p L _ _ _ ih1 ihb ih2 =>
-    refine lc.match (L ∪ {z}) ih1 (fun ys hys => ?_) ih2
-    rw [subst_open_vars b (fresh_single_notin (fresh_union_r2 hys)) hu]
-    exact ihb ys (fresh_union_r1 hys)
+    apply_fresh (lc.match · ih1 · ih2) as ys
+    rw [subst_open_vars b (fresh_single_notin (by fresh_solve)) hu]
+    exact ihb ys (by fresh_solve)
   | app _ _ ih1 ih2 => exact lc.app ih1 ih2
   | unit => exact lc.unit
   | nat n => exact lc.nat n
@@ -508,9 +525,9 @@ theorem substs_terms : ∀ {xs : List Atom} {us : List trm} {t : trm},
 theorem subst_bodys {z : Atom} {u : trm} {n : ℕ} {t : trm} (hu : lc u) (ht : bodys n t) :
     bodys n (trm_subst z u t) := by
   obtain ⟨L, h⟩ := ht
-  refine ⟨L ∪ {z}, fun xs hxs => ?_⟩
-  rw [subst_open_vars t (fresh_single_notin (fresh_union_r2 hxs)) hu]
-  exact subst_term hu (h xs (fresh_union_r1 hxs))
+  exists_fresh as xs
+  rw [subst_open_vars t (fresh_single_notin (by fresh_solve)) hu]
+  exact subst_term hu (h xs (by fresh_solve))
 
 /-! ## Terms are stable through open -/
 
@@ -561,11 +578,11 @@ theorem body_to_term_match {t1 t2 b : trm} {p : pat} (h1 : lc t1) (h2 : lc t2)
 theorem open_terms {t : trm} {us : List trm} (ht : bodys us.length t)
     (hu : terms us.length us) : lc (opens t us) := by
   obtain ⟨L, h⟩ := ht
-  obtain ⟨xs, hxs⟩ := exists_fresh_names (L ∪ (trm_fv t ∪ trm_fv_list us)) us.length
-  have hlen : us.length = xs.length := fresh_length hxs
+  pick_freshes (us.length) xs
+  have hlen : us.length = xs.length := fresh_length Fr
   rw [hlen] at hu
-  rw [substs_intro (by rw [← hlen]; exact fresh_union_r2 hxs) hu]
-  exact substs_terms hu (h xs (fresh_union_r1 hxs))
+  rw [substs_intro (by rw [← hlen]; fresh_solve) hu]
+  exact substs_terms hu (h xs (by fresh_solve))
 
 /-- Pattern matching returns a list of terms of the pattern's arity. -/
 theorem pat_match_terms : ∀ {p : pat} {t : trm} {ts : List trm},
@@ -741,11 +758,11 @@ theorem typ_subst_type_list {Z : Atom} {U : typ} {Ts : List typ} {n : ℕ} (hU :
 theorem typ_open_types {T : typ} {Us : List typ} (hT : typ_body Us.length T)
     (hU : types Us.length Us) : type (typ_open T Us) := by
   obtain ⟨L, h⟩ := hT
-  obtain ⟨Xs, hXs⟩ := exists_fresh_names (L ∪ (typ_fv T ∪ typ_fv_list Us)) Us.length
-  have hlen : Us.length = Xs.length := fresh_length hXs
+  pick_freshes (Us.length) Xs
+  have hlen : Us.length = Xs.length := fresh_length Fr
   rw [hlen] at hU
-  rw [typ_substs_intro (by rw [← hlen]; exact fresh_union_r2 hXs) hU]
-  exact typ_substs_types hU (h Xs (fresh_union_r1 hXs))
+  rw [typ_substs_intro (by rw [← hlen]; fresh_solve) hU]
+  exact typ_substs_types hU (h Xs (by fresh_solve))
 
 /-! ## Properties of schemes -/
 
@@ -771,10 +788,10 @@ theorem sch_subst_open_vars {Z : Atom} {U : typ} (M : sch) {Xs : List Atom} (hZ 
 theorem sch_subst_type {Z : Atom} {U : typ} {M : sch} (hU : type U) (hM : scheme M) :
     scheme (sch_subst Z U M) := by
   obtain ⟨L, h⟩ := hM
-  refine ⟨L ∪ {Z}, fun Xs hXs => ?_⟩
+  exists_fresh as Xs
   simp only [sch_subst]
-  rw [typ_subst_open_vars _ (fresh_single_notin (fresh_union_r2 hXs)) hU]
-  exact typ_subst_type hU (h Xs (fresh_union_r1 hXs))
+  rw [typ_subst_open_vars _ (fresh_single_notin (by fresh_solve)) hU]
+  exact typ_subst_type hU (h Xs (by fresh_solve))
 
 theorem sch_subst_arity (X : Atom) (U : typ) (M : sch) : (sch_subst X U M).arity = M.arity :=
   rfl

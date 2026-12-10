@@ -12,8 +12,9 @@ judgment of λ→. The counterpart in Charguéraud's Rocq development is
 | 5 | typing subst (§6.2)          | E, z : U ⊢ t : T ∧ E ⊢ u : U ⇒ E ⊢ [z → u] t : T       | `typing_subst`         |
 
 The proofs follow the paper's: weakening and substitution are generalized with a middle
-environment and proved by induction on the typing derivation; the abstraction case picks
-the cofinite set `L ∪ dom (E, F, G)` (§6.1) or `L ∪ {z}` (§6.2).
+environment and proved by induction on the typing derivation; the abstraction case uses
+`apply_fresh typing.abs`, whose gathered set contains the paper's cofinite set
+`L ∪ dom (E, F, G)` (§6.1) or `L ∪ {z}` (§6.2).
 -/
 import LocallyNameless.Models.STLC_Core.STLC_Core_Definitions
 import LocallyNameless.Models.Lambda.Lambda_Infrastructure
@@ -27,8 +28,8 @@ theorem typing_regular {E : env typ} {t : trm} {T : typ} (h : typing E t T) : ok
   induction h with
   | var hok _ => exact ⟨hok, lc.var _⟩
   | abs L _ ih =>
-    obtain ⟨x, hx⟩ := exists_fresh L
-    exact ⟨(ok_cons_inv (ih x hx).1).1, lc.abs L fun y hy => (ih y hy).2⟩
+    pick_fresh x
+    exact ⟨(ok_cons_inv (ih x (by notin_solve)).1).1, lc.abs L fun y hy => (ih y hy).2⟩
   | app _ _ ih1 ih2 => exact ⟨ih1.1, lc.app ih1.2 ih2.2⟩
 
 /-- Typing weaken' (§6.1): `E, G ⊢ t : T ∧ ok (E, F, G) ⇒ E, F, G ⊢ t : T`. -/
@@ -41,9 +42,9 @@ theorem typing_weaken_mid {E F G : env typ} {t : trm} {T : typ} (h : typing (E &
     exact typing.var hok (get_weaken hb hok)
   | @abs E' t T1 T2 L _ ih =>
     subst hE'
-    refine typing.abs (L ∪ dom (E & F & G)) fun x hx => ?_
-    simp only [Finset.mem_union, not_or] at hx
-    exact ih x hx.1 (G := G & x ~ T1) (ok.cons hok hx.2) rfl
+    apply_fresh typing.abs as x
+    exact ih x (by notin_solve) (G := G & x ~ T1)
+      (ok.cons hok (show x ∉ dom (E & F & G) by notin_solve)) rfl
   | app _ _ ih1 ih2 =>
     subst hE'
     exact typing.app (ih1 hok rfl) (ih2 hok rfl)
@@ -72,10 +73,10 @@ theorem typing_subst_mid {E F : env typ} {z : Atom} {U T : typ} {t u : trm}
   | @abs E' t T1 T2 L _ ih =>
     subst hE'
     simp only [subst]
-    refine typing.abs (L ∪ {z}) fun x hx => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hx
-    rw [← subst_open_var t (Ne.symm hx.2) (typing_regular hu).2]
-    exact ih x hx.1 (F := F & x ~ T1) rfl
+    apply_fresh typing.abs as x
+    have hzx : z ≠ x := by notin_solve
+    rw [← subst_open_var t hzx (typing_regular hu).2]
+    exact ih x (by notin_solve) (F := F & x ~ T1) rfl
   | app _ _ ih1 ih2 =>
     subst hE'
     exact typing.app (ih1 rfl) (ih2 rfl)

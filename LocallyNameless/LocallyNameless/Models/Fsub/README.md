@@ -22,18 +22,21 @@ Fsub files and declares its own syntax, with a `bind` type that has only `bind_s
 | # | Lean file | Lines | Theorems | Rocq file (lines / lemmas) |
 | - | --------- | ----- | -------- | -------------------------- |
 | 1 | `Fsub_Definitions.lean` | 218 | 0 | `Fsub_Definitions.v` (264 / 0) |
-| 2 | `Fsub_Infrastructure.lean` | 859 | 57 | `Fsub_Infrastructure.v` (842 / 53) |
-| 3 | `Fsub_Soundness.lean` | 498 | 17 | `Fsub_Soundness.v` (373 / 17) |
-| 4 | `Fsub_Part1A.lean` | 377 | 14 | `Fsub_Part1A.v` (451 / 13) |
-| | Total | 1,952 | 88 | 1,930 / 83 |
+| 2 | `Fsub_Infrastructure.lean` | 862 | 57 | `Fsub_Infrastructure.v` (842 / 53) |
+| 3 | `Fsub_Soundness.lean` | 494 | 17 | `Fsub_Soundness.v` (373 / 17) |
+| 4 | `Fsub_Part1A.lean` | 382 | 14 | `Fsub_Part1A.v` (451 / 13) |
+| | Total | 1,956 | 88 | 1,930 / 83 |
 
 All 83 lemmas of the Rocq development are proved under the Rocq names, with the Rocq
 hypotheses; none is "not needed". The 5 extra theorems are the level-`k` helpers
 `subst_te_open_te_rec`, `subst_ee_open_ee_rec`, `subst_te_open_ee_var_rec`,
 `subst_ee_open_te_var_rec` (the Rocq proofs inline them with `generalize 0`) and, in
 `Fsub_Part1A`, `wft_weaken_right` (the Rocq `apply_empty wft_weaken`). The Rocq tactics
-(`gather_vars`, `pick_fresh`, `apply_fresh`, `apply_empty`, `unsimpl_map_bind`) and `Hint`s
-are not ported (no custom tactics, a design decision of this port); the Lean proofs name each cofinite set and instantiate `F := []` explicitly.
+`gather_vars`, `pick_fresh`, and `apply_fresh` are `LibLN.lean`'s `gatherVars`, `pick_fresh`,
+and `apply_fresh`, through `HasFv` instances for `typ` and `trm`; where a rule's cofinite set
+is the induction hypothesis's own `L`, the Lean proof passes that `L` directly. The Rocq
+`apply_empty`, `unsimpl_map_bind`, and `Hint`s are not ported; the Lean proofs instantiate
+`F := []` explicitly.
 
 | # | Main result | Lean | File |
 | - | ----------- | ---- | ---- |

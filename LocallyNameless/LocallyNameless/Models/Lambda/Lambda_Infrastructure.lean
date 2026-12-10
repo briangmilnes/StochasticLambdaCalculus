@@ -107,6 +107,7 @@ the paper's and both names exist.
 -/
 import LocallyNameless.Models.Lambda.Lambda_Definitions
 import LocallyNameless.LibRelation
+import LocallyNameless.LibLN
 
 namespace LN
 
@@ -149,6 +150,9 @@ def size : trm → ℕ
   | fvar x    => {x}
   | .abs t    => fv t
   | app t1 t2 => fv t1 ∪ fv t2
+
+/-- Makes Lambda terms visible to `pick_fresh` and `apply_fresh` (TLC `gather_vars`). -/
+instance : HasFv trm := ⟨fv⟩
 
 /-- `closed t ≡ fv(t) = ∅`. -/
 def closed (t : trm) : Prop := fv t = ∅
@@ -333,8 +337,8 @@ theorem lc_at_zero_of_lc {t : trm} (h : lc t) : lc_at 0 t := by
   | var x => trivial
   | app _ _ ih1 ih2 => exact ⟨ih1, ih2⟩
   | abs L _ ih =>
-    obtain ⟨x, hx⟩ := exists_fresh L
-    exact lc_at_of_open_rec (ih x hx)
+    pick_fresh x
+    exact lc_at_of_open_rec (ih x (by notin_solve))
 
 theorem lc_of_lc_at_zero : ∀ t : trm, lc_at 0 t → lc t
   | bvar i, h => absurd h (Nat.not_lt_zero i)
@@ -355,8 +359,8 @@ theorem lc_iff_lc_at (t : trm) : lc t ↔ lc_at 0 t :=
 theorem body_iff_lc_at (t : trm) : body t ↔ lc_at 1 t := by
   constructor
   · rintro ⟨L, h⟩
-    obtain ⟨x, hx⟩ := exists_fresh L
-    exact lc_at_of_open_rec (lc_at_zero_of_lc (h x hx))
+    pick_fresh x
+    exact lc_at_of_open_rec (lc_at_zero_of_lc (h x (by notin_solve)))
   · intro h
     exact ⟨∅, fun x _ => lc_of_lc_at_zero _ (lc_at_open_rec h)⟩
 
@@ -447,10 +451,10 @@ theorem subst_lc {x : Atom} {t u : trm} (ht : lc t) (hu : lc u) : lc (subst x u 
   | var y => by_cases hy : y = x <;> simp [hy, hu, lc.var]
   | app _ _ ih1 ih2 => exact lc.app ih1 ih2
   | @abs t L _ ih =>
-    refine lc.abs (L ∪ {x}) fun y hy => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
-    rw [← subst_open_var t (Ne.symm hy.2) hu]
-    exact ih y hy.1
+    apply_fresh lc.abs as y
+    have hxy : x ≠ y := by notin_solve
+    rw [← subst_open_var t hxy hu]
+    exact ih y (by notin_solve)
 
 /-- Subst body (§3.5): `body t ∧ lc u ⇒ body ([x → u] t)`. -/
 theorem subst_body {x : Atom} {t u : trm} (ht : body t) (hu : lc u) : body (subst x u t) := by
@@ -459,8 +463,8 @@ theorem subst_body {x : Atom} {t u : trm} (ht : body t) (hu : lc u) : body (subs
 
 /-- The Rocq name `open_term`; the paper's open lc (§3.6): `body t ∧ lc u ⇒ lc (t^u)`. -/
 theorem open_term {t u : trm} (ht : body t) (hu : lc u) : lc (t ^u) := by
-  obtain ⟨x, hx⟩ := exists_fresh (fv t)
-  rw [subst_intro u hx]
+  pick_fresh x
+  rw [subst_intro (x := x) u (by notin_solve)]
   exact subst_lc (open_var_lc ht x) hu
 
 alias open_lc := open_term

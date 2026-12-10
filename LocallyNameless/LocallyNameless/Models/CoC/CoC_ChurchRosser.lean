@@ -28,7 +28,7 @@ The Rocq `para iter` is `iter_ para` (`LibRelation.lean`), not a CoC-local copy.
 
 Definitions: the Rocq `para` is `para` (constructors `.red`, `.var`, `.srt`, `.app`, `.abs`,
 `.prod`); the Rocq `iter_` is the generic `iter_`; the Rocq `Hint Extern … apply_fresh` calls are
-explicit `exists_fresh` calls on hand-written finite sets.
+explicit `apply_fresh` calls, and the Rocq `pick_fresh` calls are `pick_fresh` (`LibLN.lean`).
 -/
 import LocallyNameless.Models.CoC.CoC_BetaStar
 
@@ -82,10 +82,10 @@ theorem para_red_all : red_all para := by
     intro u u' hu
     obtain ⟨hlu, hlu'⟩ := red_regular_para _ _ hu
     rw [subst_open hlu']
-    refine para.red (L ∪ {x}) (subst_term hlu h1) (fun y hy => ?_) (ihu u u' hu)
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
-    rw [subst_open_var t2 hy.2 hlu, subst_open_var t2' hy.2 hlu']
-    exact ih2 y hy.1 u u' hu
+    apply_fresh (para.red · (subst_term hlu h1) · (ihu u u' hu)) as y
+    have hyx : y ≠ x := by notin_solve
+    rw [subst_open_var t2 hyx hlu, subst_open_var t2' hyx hlu']
+    exact ih2 y (by notin_solve) u u' hu
   | var y =>
     intro u u' hu
     by_cases hy : y = x
@@ -97,17 +97,17 @@ theorem para_red_all : red_all para := by
   | @abs t1 t1' t2 t2' L _ _ ih1 ih2 =>
     intro u u' hu
     obtain ⟨hlu, hlu'⟩ := red_regular_para _ _ hu
-    refine para.abs (L ∪ {x}) (ih1 u u' hu) fun y hy => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
-    rw [subst_open_var t2 hy.2 hlu, subst_open_var t2' hy.2 hlu']
-    exact ih2 y hy.1 u u' hu
+    apply_fresh (para.abs · (ih1 u u' hu)) as y
+    have hyx : y ≠ x := by notin_solve
+    rw [subst_open_var t2 hyx hlu, subst_open_var t2' hyx hlu']
+    exact ih2 y (by notin_solve) u u' hu
   | @prod t1 t1' t2 t2' L _ _ ih1 ih2 =>
     intro u u' hu
     obtain ⟨hlu, hlu'⟩ := red_regular_para _ _ hu
-    refine para.prod (L ∪ {x}) (ih1 u u' hu) fun y hy => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
-    rw [subst_open_var t2 hy.2 hlu, subst_open_var t2' hy.2 hlu']
-    exact ih2 y hy.1 u u' hu
+    apply_fresh (para.prod · (ih1 u u' hu)) as y
+    have hyx : y ≠ x := by notin_solve
+    rw [subst_open_var t2 hyx hlu, subst_open_var t2' hyx hlu']
+    exact ih2 y (by notin_solve) u u' hu
 
 theorem para_red_refl : red_refl para := by
   intro t h
@@ -159,11 +159,11 @@ theorem para_iter_to_beta_star : simulated (iter_ para) (star_ lc beta) := by
   | step h =>
     induction h with
     | @red t1 t2 t2' u u' L h1 h2 hu ih2 ihu =>
-      obtain ⟨x, hx⟩ := exists_fresh (L ∪ fv t2 ∪ fv t2')
-      simp only [Finset.mem_union, not_or] at hx
+      pick_fresh x
       have habs : lc (.abs t1 t2) := lc.abs L h1 fun y hy => (red_regular_para _ _ (h2 y hy)).1
       exact star_.trans (star_.step (beta.red habs (red_regular_para _ _ hu).1))
-        (beta_star_red_through x _ _ _ _ hx.1.2 hx.2 (ih2 x hx.1.1) ihu)
+        (beta_star_red_through x _ _ _ _ (by notin_solve) (by notin_solve)
+          (ih2 x (by notin_solve)) ihu)
     | var x => exact star_.refl (lc.var x)
     | srt n => exact star_.refl (lc.type n)
     | app h1 h2 ih1 ih2 =>
@@ -201,23 +201,21 @@ theorem para_confluence : confluence para := by
     | @red _ _ t2'' _ u'' L' _ h2' hu' =>
       -- case red / red
       obtain ⟨u2, hu2a, hu2b⟩ := ihu _ hu'
-      obtain ⟨x, hx⟩ := exists_fresh (L ∪ L' ∪ fv t2' ∪ fv t2'')
-      simp only [Finset.mem_union, not_or] at hx
-      obtain ⟨u1x, hu1a, hu1b⟩ := ih2 x hx.1.1.1 _ (h2' x hx.1.1.2)
+      pick_fresh x
+      obtain ⟨u1x, hu1a, hu1b⟩ := ih2 x (by notin_solve) _ (h2' x (by notin_solve))
       obtain ⟨u1, rfl, _, hxu1⟩ := close_var_spec x (red_regular_para _ _ hu1a).2
-      exact ⟨u1 ^ u2, para_red_through x _ _ _ _ hx.1.2 hxu1 hu1a hu2a,
-        para_red_through x _ _ _ _ hx.2 hxu1 hu1b hu2b⟩
+      exact ⟨u1 ^ u2, para_red_through x _ _ _ _ (by notin_solve) hxu1 hu1a hu2a,
+        para_red_through x _ _ _ _ (by notin_solve) hxu1 hu1b hu2b⟩
     | @app _ T1 _ u'' hT1 hu' =>
       -- case red / app
       obtain ⟨u2, hu2a, hu2b⟩ := ihu _ hu'
       obtain ⟨L2, t1x, t2x, rfl, ht1x, ht2x⟩ := para_abs_inv hT1
-      obtain ⟨x, hx⟩ := exists_fresh (L ∪ L2 ∪ fv t2' ∪ fv t2x)
-      simp only [Finset.mem_union, not_or] at hx
-      obtain ⟨u1x, hu1a, hu1b⟩ := ih2 x hx.1.1.1 _ (ht2x x hx.1.1.2)
+      pick_fresh x
+      obtain ⟨u1x, hu1a, hu1b⟩ := ih2 x (by notin_solve) _ (ht2x x (by notin_solve))
       obtain ⟨u1, rfl, _, hxu1⟩ := close_var_spec x (red_regular_para _ _ hu1a).2
-      refine ⟨u1 ^ u2, para_red_through x _ _ _ _ hx.1.2 hxu1 hu1a hu2a, ?_⟩
+      refine ⟨u1 ^ u2, para_red_through x _ _ _ _ (by notin_solve) hxu1 hu1a hu2a, ?_⟩
       exact para.red (fv t2x ∪ fv u1) (red_regular_para _ _ ht1x).2
-        (fun y _ => para_red_rename x _ _ y hx.2 hxu1 hu1b) hu2b
+        (fun y _ => para_red_rename x _ _ y (by notin_solve) hxu1 hu1b) hu2b
   | var x =>
     intro HT
     cases HT
@@ -235,9 +233,9 @@ theorem para_confluence : confluence para := by
       obtain ⟨L2, t1'x, t2'x, rfl, _, _⟩ := para_abs_inv HS1
       obtain ⟨u1x, hu1a, hu1b⟩ := ih1 _ (para.abs L (para_red_refl _ ht0) h1)
       obtain ⟨L1, v1, v2, rfl, _, hv2⟩ := para_abs_inv hu1b
-      obtain ⟨x, hx⟩ := exists_fresh (L1 ∪ fv t2'0 ∪ fv v2)
-      simp only [Finset.mem_union, not_or] at hx
-      refine ⟨v2 ^ u2, ?_, para_red_through x _ _ _ _ hx.1.2 hx.2 (hv2 x hx.1.1) hu2b⟩
+      pick_fresh x
+      refine ⟨v2 ^ u2, ?_, para_red_through x _ _ _ _ (by notin_solve) (by notin_solve)
+        (hv2 x (by notin_solve)) hu2b⟩
       cases hu1a with
       | abs L0 hv1 h => exact para.red L0 (red_regular_para _ _ hv1).1 h hu2a
     | app h1 h2 =>
@@ -249,24 +247,24 @@ theorem para_confluence : confluence para := by
     intro HT
     cases HT with
     | @abs _ t1'' _ t2'' L' h1' h2' =>
-      obtain ⟨x, hx⟩ := exists_fresh (L ∪ L' ∪ fv t2' ∪ fv t2'')
-      simp only [Finset.mem_union, not_or] at hx
-      obtain ⟨px, hpa, hpb⟩ := ih2 x hx.1.1.1 _ (h2' x hx.1.1.2)
+      pick_fresh x
+      obtain ⟨px, hpa, hpb⟩ := ih2 x (by notin_solve) _ (h2' x (by notin_solve))
       obtain ⟨u1, hu1a, hu1b⟩ := ih1 _ h1'
       obtain ⟨p, rfl, _, hxp⟩ := close_var_spec x (red_regular_para _ _ hpa).2
-      exact ⟨.abs u1 p, para.abs ∅ hu1a fun y _ => para_red_rename x _ _ y hx.1.2 hxp hpa,
-        para.abs ∅ hu1b fun y _ => para_red_rename x _ _ y hx.2 hxp hpb⟩
+      exact ⟨.abs u1 p,
+        para.abs ∅ hu1a fun y _ => para_red_rename x _ _ y (by notin_solve) hxp hpa,
+        para.abs ∅ hu1b fun y _ => para_red_rename x _ _ y (by notin_solve) hxp hpb⟩
   | @prod t1 t1' t2 t2' L _ _ ih1 ih2 =>
     intro HT
     cases HT with
     | @prod _ t1'' _ t2'' L' h1' h2' =>
-      obtain ⟨x, hx⟩ := exists_fresh (L ∪ L' ∪ fv t2' ∪ fv t2'')
-      simp only [Finset.mem_union, not_or] at hx
-      obtain ⟨px, hpa, hpb⟩ := ih2 x hx.1.1.1 _ (h2' x hx.1.1.2)
+      pick_fresh x
+      obtain ⟨px, hpa, hpb⟩ := ih2 x (by notin_solve) _ (h2' x (by notin_solve))
       obtain ⟨u1, hu1a, hu1b⟩ := ih1 _ h1'
       obtain ⟨p, rfl, _, hxp⟩ := close_var_spec x (red_regular_para _ _ hpa).2
-      exact ⟨.prod u1 p, para.prod ∅ hu1a fun y _ => para_red_rename x _ _ y hx.1.2 hxp hpa,
-        para.prod ∅ hu1b fun y _ => para_red_rename x _ _ y hx.2 hxp hpb⟩
+      exact ⟨.prod u1 p,
+        para.prod ∅ hu1a fun y _ => para_red_rename x _ _ y (by notin_solve) hxp hpa,
+        para.prod ∅ hu1b fun y _ => para_red_rename x _ _ y (by notin_solve) hxp hpb⟩
 
 /-! ## Confluence of iterated parallel reduction -/
 

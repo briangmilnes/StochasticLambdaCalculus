@@ -10,7 +10,8 @@ Definitions:
 | 1 | `fv`                     | `fv : trm → Finset Atom` |
 | 2 | `subst z u t`, `[z ~> u] t` | `subst z u t`      |
 | 3 | `body`                   | `body`                |
-| 4 | `gather_vars`, `pick_fresh`, `apply_fresh`, `Hint`, `Hint Extern` | not needed: Lean proofs name the cofinite set and the regularity projections explicitly (no custom tactics, a design decision of this port) |
+| 4 | `gather_vars`, `pick_fresh`, `apply_fresh` | the `LibLN.lean` tactics, with `instance : HasFv trm` |
+| 5 | `Hint`, `Hint Extern`    | not needed: Lean proofs name the regularity projections explicitly |
 
 Lemmas (14):
 
@@ -35,6 +36,7 @@ Rows 1–2 follow the Rocq proof by the technical lemma `open_rec_term_core` (§
 paper), as `Models/STLC_Exn/STLC_Exn_Infrastructure.lean` does.
 -/
 import LocallyNameless.Models.STLC_Ref.STLC_Ref_Definitions
+import LocallyNameless.LibLN
 
 namespace LN.STLC_Ref
 
@@ -55,6 +57,9 @@ open trm
   | .get t     => fv t
   | .set t1 t2 => fv t1 ∪ fv t2
   | .rand t    => fv t
+
+/-- Makes STLC_Ref terms visible to `pick_fresh` and `apply_fresh` (TLC `gather_vars`). -/
+instance : HasFv trm := ⟨fv⟩
 
 /-- `[z ~> u] t`. -/
 @[simp] def subst (z : Atom) (u : trm) : trm → trm
@@ -112,9 +117,9 @@ theorem open_rec_term {t : trm} (u : trm) (h : lc t) : ∀ k, t = open_rec k u t
   | var x => intro k; rfl
   | @abs t L _ ih =>
     intro k
-    obtain ⟨x, hx⟩ := exists_fresh L
+    pick_fresh x
     simp only [open_rec, abs.injEq]
-    exact open_rec_term_core t (j := 0) (v := fvar x) (by omega) (ih x hx (k + 1))
+    exact open_rec_term_core t (j := 0) (v := fvar x) (by omega) (ih x (by notin_solve) (k + 1))
   | app _ _ ih1 ih2 => intro k; simp only [open_rec]; rw [← ih1 k, ← ih2 k]
   | unit => intro k; rfl
   | int n => intro k; rfl
@@ -205,10 +210,10 @@ theorem subst_term {t : trm} {z : Atom} {u : trm} (hu : lc u) (ht : lc t) :
   induction ht with
   | var y => by_cases hy : y = z <;> simp [hy, hu, lc.var]
   | @abs t L _ ih =>
-    refine lc.abs (L ∪ {z}) fun y hy => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
-    rw [subst_open_var t hy.2 hu]
-    exact ih y hy.1
+    apply_fresh lc.abs as y
+    have hyz : y ≠ z := by notin_solve
+    rw [subst_open_var t hyz hu]
+    exact ih y (by notin_solve)
   | app _ _ ih1 ih2 => exact lc.app ih1 ih2
   | unit => exact lc.unit
   | int n => exact lc.int n
@@ -231,10 +236,9 @@ theorem body_to_term_abs {t1 : trm} (h : body t1) : lc (abs t1) := by
 /-- Opening a body with a term gives a term. -/
 theorem open_term {t u : trm} (ht : body t) (hu : lc u) : lc (t ^ u) := by
   obtain ⟨L, h⟩ := ht
-  obtain ⟨y, hy⟩ := exists_fresh (L ∪ fv t)
-  simp only [Finset.mem_union, not_or] at hy
-  rw [subst_intro u hy.2]
-  exact subst_term hu (h y hy.1)
+  pick_fresh y
+  rw [subst_intro (x := y) u (by notin_solve)]
+  exact subst_term hu (h y (by notin_solve))
 
 /-! ## Well-formedness of the store -/
 
@@ -256,8 +260,8 @@ theorem typing_regular {E : env typ} {Y : phi} {t : trm} {T : typ} (h : typing E
   induction h with
   | var hok _ => exact ⟨hok, lc.var _⟩
   | abs L _ ih =>
-    obtain ⟨x, hx⟩ := exists_fresh L
-    exact ⟨(ok_push_inv (ih x hx).1).1, lc.abs L fun y hy => (ih y hy).2⟩
+    pick_fresh x
+    exact ⟨(ok_push_inv (ih x (by notin_solve)).1).1, lc.abs L fun y hy => (ih y hy).2⟩
   | app _ _ ih1 ih2 => exact ⟨ih1.1, lc.app ih1.2 ih2.2⟩
   | unit hok => exact ⟨hok, lc.unit⟩
   | int hok => exact ⟨hok, lc.int _⟩

@@ -27,10 +27,9 @@ theorem preservation_result : preservation := by
     | @reduce t3 _ _ _ =>
       cases h1 with
       | abs L hL =>
-        obtain ⟨x, hx⟩ := exists_fresh (L ∪ fv t3)
-        simp only [Finset.mem_union, not_or] at hx
-        rw [subst_intro t2 hx.2]
-        exact typing_subst (hL x hx.1) h2
+        pick_fresh x
+        rw [subst_intro (x := x) t2 (by notin_solve)]
+        exact typing_subst (hL x (by notin_solve)) h2
     | app_1 hs1 _ => exact typing.app (ih1 _ hs1) h2
     | app_2 _ hs2 => exact typing.app h1 (ih2 _ hs2)
 

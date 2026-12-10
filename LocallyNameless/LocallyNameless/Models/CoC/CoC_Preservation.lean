@@ -74,8 +74,7 @@ theorem less_prod_any_inv {P1 P2 : trm} (h : less P1 P2) :
     obtain ⟨C11, L1, C12⟩ := conv_prod_prod_inv C1
     have K := red_regular_less _ _ (less.prod L hc hl)
     refine ⟨U', T', equiv_.refl K.2, equiv_.trans (equiv_.sym C11) hc, L ∪ L1, fun x hx => ?_⟩
-    simp only [Finset.mem_union, not_or] at hx
-    exact less.trans (less.conv (equiv_.sym (C12 x hx.2))) (hl x hx.1)
+    exact less.trans (less.conv (equiv_.sym (C12 x (by notin_solve)))) (hl x (by notin_solve))
   | refl _ =>
     intro U1 T1 C1
     have K := (red_regular_conv _ _ C1).2
@@ -85,9 +84,8 @@ theorem less_prod_any_inv {P1 P2 : trm} (h : less P1 P2) :
     intro U1 T1 C1
     obtain ⟨U2, T2, C2, C21, L2, C22⟩ := ih1 U1 T1 C1
     obtain ⟨U3, T3, C3, C31, L3, C32⟩ := ih2 U2 T2 C2
-    refine ⟨U3, T3, C3, equiv_.trans C21 C31, L2 ∪ L3, fun x hx => ?_⟩
-    simp only [Finset.mem_union, not_or] at hx
-    exact less.trans (C22 x hx.1) (C32 x hx.2)
+    exact ⟨U3, T3, C3, equiv_.trans C21 C31, L2 ∪ L3,
+      fun x hx => less.trans (C22 x (by notin_solve)) (C32 x (by notin_solve))⟩
 
 theorem less_prod_prod_inv {U1 T1 U2 T2 : trm} (Le : less (.prod U1 T1) (.prod U2 T2)) :
     conv U1 U2 ∧ ∃ L : Finset Atom, ∀ x ∉ L, less (T1 ^ fvar x) (T2 ^ fvar x) := by
@@ -95,8 +93,7 @@ theorem less_prod_prod_inv {U1 T1 U2 T2 : trm} (Le : less (.prod U1 T1) (.prod U
     less_prod_any_inv Le U1 T1 (equiv_.refl (red_regular_less _ _ Le).1)
   obtain ⟨C1, L, C2⟩ := conv_prod_prod_inv C
   refine ⟨equiv_.trans C1' (equiv_.sym C1), L' ∪ L, fun x hx => ?_⟩
-  simp only [Finset.mem_union, not_or] at hx
-  exact less.trans (C2' x hx.1) (less.conv (equiv_.sym (C2 x hx.2)))
+  exact less.trans (C2' x (by notin_solve)) (less.conv (equiv_.sym (C2 x (by notin_solve))))
 
 /-! ## Inversion lemmas for typing -/
 
@@ -174,17 +171,17 @@ theorem typing_weaken_core {E F : env trm} {Env : env trm} {t T : trm} (h : typi
     intro G e W
     subst e
     have hU := ih1 G rfl W
-    refine typing.prod (L ∪ dom (E & F & G)) hU (fun y hy => ?_) hik
-    simp only [Finset.mem_union, not_or] at hy
-    exact ih2 y hy.1 (G & y ~ U) rfl (wf.cons hy.2 hU)
+    apply_fresh (typing.prod · hU · hik) as y
+    exact ih2 y (by notin_solve) (G & y ~ U) rfl
+      (wf.cons (show y ∉ dom (E & F & G) by notin_solve) hU)
   | @abs i L Env U t T _ _ ih1 ih2 =>
     intro G e W
     subst e
     have hP := ih1 G rfl W
     obtain ⟨_, k, _, hU, _⟩ := typing_prod_inv hP
-    refine typing.abs (L ∪ dom (E & F & G)) hP fun y hy => ?_
-    simp only [Finset.mem_union, not_or] at hy
-    exact ih2 y hy.1 (G & y ~ U) rfl (wf.cons hy.2 hU)
+    apply_fresh (typing.abs · hP) as y
+    exact ih2 y (by notin_solve) (G & y ~ U) rfl
+      (wf.cons (show y ∉ dom (E & F & G) by notin_solve) hU)
   | app _ _ ih1 ih2 => intro G e W; exact typing.app (ih1 G e W) (ih2 G e W)
   | sub i hle _ _ ih1 ih2 => intro G e W; exact typing.sub i hle (ih1 G e W) (ih2 G e W)
   | nil => trivial
@@ -203,10 +200,10 @@ theorem less_red_out : red_out less := by
   | univ h => exact less.univ h
   | @prod U U' T T' L hc _ ih =>
     simp only [subst]
-    refine less.prod (L ∪ {x}) (conv_red_out x u _ _ hu hc) fun y hy => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
-    rw [subst_open_var T hy.2 hu, subst_open_var T' hy.2 hu]
-    exact ih y hy.1
+    apply_fresh (less.prod · (conv_red_out x u _ _ hu hc)) as y
+    have hyx : y ≠ x := by notin_solve
+    rw [subst_open_var T hyx hu, subst_open_var T' hyx hu]
+    exact ih y (by notin_solve)
   | refl h => exact less.refl (subst_term hu h)
   | trans _ _ ih1 ih2 => exact less.trans ih1 ih2
 
@@ -241,19 +238,18 @@ theorem typing_substitution_core {V v : trm} {E : env trm} {x : Atom} (Typv : ty
     subst e
     have h1 := ih1 F rfl
     simp only [subst] at h1 ⊢
-    refine typing.prod (L ∪ {x}) h1 (fun y hy => ?_) hik
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
-    rw [subst_open_var T hy.2 hv]
-    exact ih2 y hy.1 (F & y ~ U) rfl
+    apply_fresh (typing.prod · h1 · hik) as y
+    rw [subst_open_var T (show y ≠ x by notin_solve) hv]
+    exact ih2 y (by notin_solve) (F & y ~ U) rfl
   | @abs i L G U t T _ _ ih1 ih2 =>
     intro F e
     subst e
     have h1 := ih1 F rfl
     simp only [subst] at h1 ⊢
-    refine typing.abs (L ∪ {x}) h1 fun y hy => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
-    rw [subst_open_var t hy.2 hv, subst_open_var T hy.2 hv]
-    exact ih2 y hy.1 (F & y ~ U) rfl
+    apply_fresh (typing.abs · h1) as y
+    have hyx : y ≠ x := by notin_solve
+    rw [subst_open_var t hyx hv, subst_open_var T hyx hv]
+    exact ih2 y (by notin_solve) (F & y ~ U) rfl
   | app _ _ ih1 ih2 =>
     intro F e
     rw [subst_open hv]
@@ -312,11 +308,10 @@ theorem typing_wf_from_typing {E : env trm} {t T : trm} (h : typing E t T) :
   | @app E t u T U _ hu ih1 _ =>
     obtain ⟨i, Typ⟩ := ih1
     obtain ⟨i', _, _, _, _, L, TypT⟩ := typing_prod_inv Typ
-    obtain ⟨x, hx⟩ := exists_fresh (L ∪ fv T)
-    simp only [Finset.mem_union, not_or] at hx
+    pick_fresh x
     refine ⟨i', ?_⟩
-    rw [subst_intro u hx.2]
-    exact typing_substitution (F := []) (x := x) hu (TypT x hx.1)
+    rw [subst_intro u (show x ∉ fv T by notin_solve)]
+    exact typing_substitution (F := []) (x := x) hu (TypT x (by notin_solve))
   | sub i _ _ hU _ _ => exact ⟨i, hU⟩
   | nil => trivial
   | cons => trivial
@@ -359,17 +354,16 @@ theorem typing_sub_env {E : env trm} {t T : trm} (Typ : typing E t T) :
   | @prod k L i E U T hU _ hik ih1 ih2 =>
     intro E' C W
     have hU' := ih1 E' C W
-    refine typing.prod (L ∪ dom E') hU' (fun y hy => ?_) hik
-    simp only [Finset.mem_union, not_or] at hy
-    exact ih2 y hy.1 (E' & y ~ U) (env_less.tail (regular_typing hU).2.2.2.1 C) (wf.cons hy.2 hU')
+    apply_fresh (typing.prod · hU' · hik) as y
+    exact ih2 y (by notin_solve) (E' & y ~ U) (env_less.tail (regular_typing hU).2.2.2.1 C)
+      (wf.cons (by notin_solve) hU')
   | @abs i L E U t T _ _ ih1 ih2 =>
     intro E' C W
     have TypP := ih1 E' C W
     obtain ⟨_, k, _, Typt1, _⟩ := typing_prod_inv TypP
-    refine typing.abs (L ∪ dom E') TypP fun y hy => ?_
-    simp only [Finset.mem_union, not_or] at hy
-    exact ih2 y hy.1 (E' & y ~ U) (env_less.tail (regular_typing Typt1).2.2.2.1 C)
-      (wf.cons hy.2 Typt1)
+    apply_fresh (typing.abs · TypP) as y
+    exact ih2 y (by notin_solve) (E' & y ~ U) (env_less.tail (regular_typing Typt1).2.2.2.1 C)
+      (wf.cons (by notin_solve) Typt1)
   | app _ _ ih1 ih2 => intro E' C W; exact typing.app (ih1 E' C W) (ih2 E' C W)
   | sub i hle _ _ ih1 ih2 => intro E' C W; exact typing.sub i hle (ih1 E' C W) (ih2 E' C W)
   | nil => trivial
@@ -388,15 +382,13 @@ theorem subject_reduction_ind {E : env trm} {t T : trm} (Typ : typing E t T) :
     | prod1 _ hUU =>
       -- case: trm_prod 1
       have hU' := ih1 _ hUU
-      refine typing.prod (L ∪ dom E) hU' (fun y hy => ?_) hik
-      simp only [Finset.mem_union, not_or] at hy
-      exact typing_sub_env (hT y hy.1) _
-        (env_less.head (less.conv (equiv_.sym (equiv_.step hUU)))) (wf.cons hy.2 hU')
+      apply_fresh (typing.prod · hU' · hik) as y
+      exact typing_sub_env (hT y (by notin_solve)) _
+        (env_less.head (less.conv (equiv_.sym (equiv_.step hUU)))) (wf.cons (by notin_solve) hU')
     | prod2 L' _ hTT =>
       -- case: trm_prod 2
-      refine typing.prod (L ∪ L') hU (fun y hy => ?_) hik
-      simp only [Finset.mem_union, not_or] at hy
-      exact ih2 y hy.1 _ (hTT y hy.2)
+      apply_fresh (typing.prod · hU · hik) as y
+      exact ih2 y (by notin_solve) _ (hTT y (by notin_solve))
   | @abs i L E U t T hP ht ih1 ih2 =>
     intro t' Red
     cases Red with
@@ -407,16 +399,14 @@ theorem subject_reduction_ind {E : env trm} {t T : trm} (Typ : typing E t T) :
       obtain ⟨_, k, _, hU', _⟩ := typing_prod_inv Typt1'T
       refine typing.sub i
         (less.prod L (equiv_.sym (equiv_.step hUU))
-          fun y hy => less.refl (regular_typing (ht y hy)).2.2.2.2)
-        (typing.abs (L ∪ dom E) Typt1'T fun y hy => ?_) hP
-      simp only [Finset.mem_union, not_or] at hy
-      exact typing_sub_env (ht y hy.1) _
-        (env_less.head (less.conv (equiv_.sym (equiv_.step hUU)))) (wf.cons hy.2 hU')
+          fun y hy => less.refl (regular_typing (ht y hy)).2.2.2.2) ?_ hP
+      apply_fresh (typing.abs · Typt1'T) as y
+      exact typing_sub_env (ht y (by notin_solve)) _
+        (env_less.head (less.conv (equiv_.sym (equiv_.step hUU)))) (wf.cons (by notin_solve) hU')
     | abs2 L' _ htt =>
       -- case: trm_abs 2
-      refine typing.abs (L ∪ L') hP fun y hy => ?_
-      simp only [Finset.mem_union, not_or] at hy
-      exact ih2 y hy.1 _ (htt y hy.2)
+      apply_fresh (typing.abs · hP) as y
+      exact ih2 y (by notin_solve) _ (htt y (by notin_solve))
   | @app E t u T U ht hu ih1 ih2 =>
     intro t' Red
     cases Red with
@@ -427,14 +417,14 @@ theorem subject_reduction_ind {E : env trm} {t T : trm} (Typ : typing E t T) :
       obtain ⟨C, L3, LeT⟩ := less_prod_prod_inv LeP
       obtain ⟨j, TypUT⟩ := typing_wf_from_typing ht
       obtain ⟨L4, TypT⟩ := typing_prod_type_inv TypUT
-      obtain ⟨x, hx⟩ := exists_fresh (L1 ∪ L3 ∪ L4 ∪ fv t2 ∪ fv T)
-      simp only [Finset.mem_union, not_or] at hx
-      rw [subst_intro u hx.1.2, subst_intro u hx.2]
+      pick_fresh x
+      rw [subst_intro u (show x ∉ fv t2 by notin_solve),
+        subst_intro u (show x ∉ fv T by notin_solve)]
       have hu1 : typing E u t1 := typing.sub k (less.conv (equiv_.sym C)) hu Typt1
-      have hW : wf (E & x ~ t1) := (regular_typing (Typt2 x hx.1.1.1.1)).1
+      have hW : wf (E & x ~ t1) := (regular_typing (Typt2 x (by notin_solve))).1
       have hb : typing (E & x ~ t1) (t2 ^ fvar x) (T ^ fvar x) :=
-        typing.sub j (LeT x hx.1.1.1.2) (Typt2 x hx.1.1.1.1)
-          (typing_sub_env (TypT x hx.1.1.2) _ (env_less.head (less.conv C)) hW)
+        typing.sub j (LeT x (by notin_solve)) (Typt2 x (by notin_solve))
+          (typing_sub_env (TypT x (by notin_solve)) _ (env_less.head (less.conv C)) hW)
       exact typing_substitution (F := []) (x := x) hu1 hb
     | app1 _ htt =>
       -- case: trm_app 1
@@ -443,11 +433,10 @@ theorem subject_reduction_ind {E : env trm} {t T : trm} (Typ : typing E t T) :
       -- case: trm_app 2
       obtain ⟨i, TypUT⟩ := typing_wf_from_typing ht
       obtain ⟨L, TypT⟩ := typing_prod_type_inv TypUT
-      obtain ⟨x, hx⟩ := exists_fresh (L ∪ fv T)
-      simp only [Finset.mem_union, not_or] at hx
+      pick_fresh x
       have hTu : typing E (T ^ u) (.type i) := by
-        rw [subst_intro u hx.2]
-        exact typing_substitution (F := []) (x := x) hu (TypT x hx.1)
+        rw [subst_intro u (show x ∉ fv T by notin_solve)]
+        exact typing_substitution (F := []) (x := x) hu (TypT x (by notin_solve))
       have hbT : body T := body_prod2 (regular_typing ht).2.2.2.2
       exact typing.sub i (less.conv (conv_from_open_beta hbT huu)) (typing.app ht (ih2 _ huu)) hTu
   | sub i hle _ hU ih1 _ => intro t' Red; exact typing.sub i hle (ih1 _ Red) hU

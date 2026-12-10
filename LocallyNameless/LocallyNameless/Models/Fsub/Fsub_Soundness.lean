@@ -49,9 +49,8 @@ theorem sub_reflexivity {E : env bind} {T : typ} (hok : okt E) (hw : wft E T) : 
   | var hb => exact sub.refl_tvar hok (wft.var hb)
   | arrow _ _ ih1 ih2 => exact sub.arrow (ih1 hok) (ih2 hok)
   | @all E T1 T2 L h1 _ ih1 ih2 =>
-    refine sub.all (L ∪ dom E) (ih1 hok) fun X hX => ?_
-    simp only [Finset.mem_union, not_or] at hX
-    exact ih2 X hX.1 (okt.sub hok h1 hX.2)
+    apply_fresh (sub.all · (ih1 hok)) as X
+    exact ih2 X (by notin_solve) (okt.sub hok h1 (by notin_solve))
 
 /-- Weakening (2). -/
 theorem sub_weakening {E F G : env bind} {S T : typ} (h : sub (E & G) S T)
@@ -66,9 +65,9 @@ theorem sub_weakening {E F G : env bind} {S T : typ} (h : sub (E & G) S T)
   | @all K S1 S2 T1 T2 L _ _ ih1 ih2 =>
     subst hK
     have h1 := ih1 hok rfl
-    refine sub.all (L ∪ dom (E & F & G)) h1 fun X hX => ?_
-    simp only [Finset.mem_union, not_or] at hX
-    exact ih2 X hX.1 (G := G & X ~<: T1) (okt.sub hok (sub_regular h1).2.1 hX.2) rfl
+    apply_fresh (sub.all · h1) as X
+    have hX : X ∉ dom (E & F & G) := by notin_solve
+    exact ih2 X (by notin_solve) (G := G & X ~<: T1) (okt.sub hok (sub_regular h1).2.1 hX) rfl
 
 /-! ## Narrowing and transitivity (3) -/
 
@@ -152,10 +151,9 @@ theorem sub_transitivity (Q : typ) : transitivity_on Q := by
       cases hQT with
       | top hok _ => exact sub.top hok (sub_regular (sub.all L1 hTS1 hS2)).2.1
       | all L2 hU1 hU2 =>
-        refine sub.all (L ∪ L1 ∪ L2) (ih1 _ _ _ hU1 hTS1) fun Y hY => ?_
-        simp only [Finset.mem_union, not_or] at hY
-        have hn := sub_narrowing_aux (F := []) (ih1 · · ·) (hS2 Y hY.1.2) hU1
-        exact ih2 Y hY.1.1 _ _ _ hn (hU2 Y hY.2)
+        apply_fresh (sub.all · (ih1 _ _ _ hU1 hTS1)) as Y
+        have hn := sub_narrowing_aux (F := []) (ih1 · · ·) (hS2 Y (by notin_solve)) hU1
+        exact ih2 Y (by notin_solve) _ _ _ hn (hU2 Y (by notin_solve))
 
 /-- Narrowing (3). -/
 theorem sub_narrowing {Q : typ} {E F : env bind} {Z : Atom} {P S T : typ}
@@ -205,10 +203,10 @@ theorem sub_through_subst_tt {Q : typ} {E F : env bind} {Z : Atom} {S T P : typ}
   | @all G S1 S2 T1 T2 L _ _ ih1 ih2 =>
     subst hG
     simp only [subst_tt]
-    refine sub.all (L ∪ {Z}) (ih1 rfl) fun X hX => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hX
-    rw [subst_tt_open_tt_var S2 hX.2 hPt, subst_tt_open_tt_var T2 hX.2 hPt]
-    exact ih2 X hX.1 (F := F & X ~<: T1) rfl
+    apply_fresh (sub.all · (ih1 rfl)) as X
+    have hXZ : X ≠ Z := by notin_solve
+    rw [subst_tt_open_tt_var S2 hXZ hPt, subst_tt_open_tt_var T2 hXZ hPt]
+    exact ih2 X (by notin_solve) (F := F & X ~<: T1) rfl
 
 /-! ## Properties of typing -/
 
@@ -220,15 +218,15 @@ theorem typing_weakening {E F G : env bind} {e : trm} {T : typ} (h : typing (E &
   | var _ hb => subst hK; exact typing.var hok (binds_weaken hb (ok_from_okt hok))
   | @abs K V e1 T1 L h1 ih =>
     subst hK
-    refine typing.abs (L ∪ dom (E & F & G)) fun x hx => ?_
-    simp only [Finset.mem_union, not_or] at hx
+    apply_fresh typing.abs as x
+    have hx : x ∉ L ∧ x ∉ dom (E & F & G) := ⟨by notin_solve, by notin_solve⟩
     have hV : wft (E & G) V := (okt_push_typ_inv (typing_regular (h1 x hx.1)).1).2.1
     exact ih x hx.1 (G := G & x ~: V) (okt.typ hok (wft_weaken hV (ok_from_okt hok)) hx.2) rfl
   | app _ _ ih1 ih2 => subst hK; exact typing.app (ih1 hok rfl) (ih2 hok rfl)
   | @tabs K V e1 T1 L h1 ih =>
     subst hK
-    refine typing.tabs (L ∪ dom (E & F & G)) fun X hX => ?_
-    simp only [Finset.mem_union, not_or] at hX
+    apply_fresh typing.tabs as X
+    have hX : X ∉ L ∧ X ∉ dom (E & F & G) := ⟨by notin_solve, by notin_solve⟩
     have hV : wft (E & G) V := (okt_push_sub_inv (typing_regular (h1 X hX.1)).1).2.1
     exact ih X hX.1 (G := G & X ~<: V) (okt.sub hok (wft_weaken hV (ok_from_okt hok)) hX.2) rfl
   | tapp _ hs ih => subst hK; exact typing.tapp (ih hok rfl) (sub_weakening hs hok)
@@ -297,10 +295,9 @@ theorem typing_through_subst_ee {U : typ} {E F : env bind} {x : Atom} {T : typ} 
   | @abs G V e1 T1 L _ ih =>
     subst hG
     simp only [subst_ee]
-    refine typing.abs (L ∪ {x}) fun y hy => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
-    rw [subst_ee_open_ee_var e1 hy.2 hut]
-    exact ih y hy.1 (F := F & y ~: V) rfl
+    apply_fresh typing.abs as y
+    rw [subst_ee_open_ee_var e1 (by notin_solve) hut]
+    exact ih y (by notin_solve) (F := F & y ~: V) rfl
   | app _ _ ih1 ih2 => subst hG; exact typing.app (ih1 rfl) (ih2 rfl)
   | @tabs G V e1 T1 L _ ih =>
     subst hG
@@ -341,10 +338,10 @@ theorem typing_through_subst_te {Q : typ} {E F : env bind} {Z : Atom} {e : trm} 
   | @tabs G V e1 T1 L _ ih =>
     subst hG
     simp only [subst_te, subst_tt]
-    refine typing.tabs (L ∪ {Z}) fun Y hY => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hY
-    rw [subst_te_open_te_var e1 hY.2 hPt, subst_tt_open_tt_var T1 hY.2 hPt]
-    exact ih Y hY.1 (F := F & Y ~<: V) rfl
+    apply_fresh typing.tabs as Y
+    have hYZ : Y ≠ Z := by notin_solve
+    rw [subst_te_open_te_var e1 hYZ hPt, subst_tt_open_tt_var T1 hYZ hPt]
+    exact ih Y (by notin_solve) (F := F & Y ~<: V) rfl
   | tapp _ hs ih =>
     subst hG
     rw [subst_tt_open_tt _ _ _ hPt]
@@ -412,10 +409,9 @@ theorem preservation_result : preservation := by
     | @abs V e0 _ _ hv =>
       obtain ⟨P1, S2, L, P2⟩ :=
         typing_inv_abs h1 T1 T2 (sub_reflexivity (typing_regular h1).1 (typing_regular h1).2.2)
-      obtain ⟨x, hx⟩ := exists_fresh (L ∪ fv_ee e0)
-      simp only [Finset.mem_union, not_or] at hx
-      obtain ⟨K1, K2⟩ := P2 x hx.1
-      rw [subst_ee_intro hx.2 (value_regular hv)]
+      pick_fresh x
+      obtain ⟨K1, K2⟩ := P2 x (by notin_solve)
+      rw [subst_ee_intro (x := x) (by notin_solve) (value_regular hv)]
       have hK : typing (E & x ~: V) (open_ee e0 (.fvar x)) T2 :=
         typing.sub K1 (sub_weakening (F := x ~: V) (G := []) K2 (typing_regular K1).1)
       exact typing_through_subst_ee (F := []) hK (typing.sub h2 P1)
@@ -426,10 +422,9 @@ theorem preservation_result : preservation := by
     | @tabs V1 e0 _ _ hT =>
       obtain ⟨_, S2, L, P2⟩ :=
         typing_inv_tabs h1 T1 T2 (sub_reflexivity (typing_regular h1).1 (typing_regular h1).2.2)
-      obtain ⟨X, hX⟩ := exists_fresh (L ∪ fv_te e0 ∪ fv_tt T2)
-      simp only [Finset.mem_union, not_or] at hX
-      obtain ⟨K1, K2⟩ := P2 X hX.1.1
-      rw [subst_te_intro hX.1.2 hT, subst_tt_intro hX.2 hT]
+      pick_fresh X
+      obtain ⟨K1, K2⟩ := P2 X (by notin_solve)
+      rw [subst_te_intro (X := X) (by notin_solve) hT, subst_tt_intro (X := X) (by notin_solve) hT]
       exact typing_through_subst_te (F := []) (typing.sub K1 K2) hs
   | sub _ hs ih => exact typing.sub (ih _ hr) hs
 

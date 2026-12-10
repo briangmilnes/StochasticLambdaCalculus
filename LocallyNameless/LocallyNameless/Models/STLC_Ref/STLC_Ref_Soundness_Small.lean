@@ -7,7 +7,7 @@ preservation and progress. The counterpart in Charguéraud's Rocq development is
 | - | ---------------------- | ---------------------- | --------- |
 | 1 | `preservation`         | `preservation`         | definition: ∅ ! Y ⊢ t : T ∧ (t, mu) --> (t', mu') ∧ Y ⊨ mu ⇒ ∃ Y' ⊇ Y, ∅ ! Y' ⊢ t' : T ∧ Y' ⊨ mu' |
 | 2 | `progress`             | `progress`             | definition: ∅ ! Y ⊢ t : T ∧ Y ⊨ mu ⇒ value t ∨ ∃ t' mu', (t, mu) --> (t', mu') |
-| 3 | `pres` (`Ltac`)        | not needed: each congruence case destructs its induction hypothesis with `obtain` (no custom tactics, a design decision of this port) | |
+| 3 | `pres` (`Ltac`)        | not needed: each congruence case destructs its induction hypothesis with `obtain` | |
 | 4 | `preservation_result`  | `preservation_result`  | `preservation` |
 | 5 | `progress_result`      | `progress_result`      | `progress` |
 | 6 | `soundness_result`     | `soundness_result`     | `soundness` |
@@ -47,10 +47,9 @@ theorem preservation_result : preservation := by
       refine ⟨Y, extends_refl Y, ?_, hst⟩
       cases h1 with
       | abs L hL =>
-        obtain ⟨x, hx⟩ := exists_fresh (L ∪ fv t3)
-        simp only [Finset.mem_union, not_or] at hx
-        rw [subst_intro t2 hx.2]
-        exact typing_subst (F := []) (hL x hx.1) h2
+        pick_fresh x
+        rw [subst_intro (x := x) t2 (by notin_solve)]
+        exact typing_subst (F := []) (hL x (by notin_solve)) h2
     | app_1 _ hs1 =>
       obtain ⟨Y', hext, h1', hst'⟩ := ih1 _ _ hs1 hst rfl
       exact ⟨Y', hext, typing.app h1' (typing_stability h2 hext), hst'⟩

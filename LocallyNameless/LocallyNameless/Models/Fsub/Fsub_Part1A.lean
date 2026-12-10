@@ -6,7 +6,7 @@ Charguéraud, March 2007).
 `Fsub_Part1A.v` requires only TLC's `LibLN`, not the other Fsub files: it declares its own
 pre-types, local closure, environments, well-formedness, and subtyping, with no terms and with
 a `bind` type that has only the subtyping binding `bind_sub`. This file is therefore
-self-contained (it imports only `LibEnv.lean`), and its definitions are in
+self-contained (it imports only `LibEnv.lean` and `LibLN.lean`), and its definitions are in
 `namespace LN.Fsub.Part1A`, so they do not clash with those of `Fsub_Definitions.lean`.
 
 Definitions:
@@ -23,9 +23,10 @@ Definitions:
 | 8  | `wft`                               | `wft`                                    |
 | 9  | `okt` (`okt_empty`, `okt_sub`)      | `okt` (`.empty`, `.sub`)                 |
 | 10 | `sub`                               | `sub`                                    |
-| 11 | `fv_tt`, `subst_tt`, `subst_tb`     | `fv_tt`, `subst_tt`, `subst_tb` (defined in the Rocq file; no proof in it uses them) |
+| 11 | `fv_tt`, `subst_tt`, `subst_tb`     | `fv_tt`, `subst_tt`, `subst_tb` (defined in the Rocq file; no proof in it uses them; `fv_tt` enters only through `gather_vars`) |
 | 12 | `transitivity_on`                   | `transitivity_on`                        |
-| 13 | `gather_vars`, `pick_fresh`, `apply_fresh`, `get_env`, `apply_empty`, `unsimpl_map_bind`, `Hint`s | not needed: no custom tactics (a design decision of this port) |
+| 13 | `gather_vars`, `pick_fresh`, `apply_fresh` | `LibLN.lean`'s `gatherVars`, `pick_fresh`, `apply_fresh`, with `instance : HasFv typ := ⟨fv_tt⟩` |
+| 14 | `get_env`, `apply_empty`, `unsimpl_map_bind`, `Hint`s | not needed: the Lean proofs instantiate `G := []` by hand |
 
 Lemmas (13):
 
@@ -52,6 +53,7 @@ file names that instance `wft_weaken_right` (row 38 of `Fsub_Infrastructure`), 1
 theorem.
 -/
 import LocallyNameless.LibEnv
+import LocallyNameless.LibLN
 
 namespace LN.Fsub.Part1A
 
@@ -131,6 +133,10 @@ inductive sub : env bind → typ → typ → Prop
   | .arrow T1 T2 => fv_tt T1 ∪ fv_tt T2
   | .all T1 T2   => fv_tt T1 ∪ fv_tt T2
 
+/-- Makes types visible to `pick_fresh` and `apply_fresh` (TLC `gather_vars`, which gathers
+`fv_tt` of types). -/
+instance : HasFv typ := ⟨fv_tt⟩
+
 /-- Substitution for free type variables in types. -/
 @[simp] def subst_tt (Z : Atom) (U : typ) : typ → typ
   | .top         => .top
@@ -163,9 +169,9 @@ theorem wft_weaken {G : env bind} {T : typ} {E F : env bind} (h : wft (E & G) T)
   | arrow _ _ ih1 ih2 => subst hK; exact wft.arrow (ih1 hok rfl) (ih2 hok rfl)
   | @all K T1 T2 L _ _ ih1 ih2 =>
     subst hK
-    refine wft.all (L ∪ dom (E & F & G)) (ih1 hok rfl) fun X hX => ?_
-    simp only [Finset.mem_union, not_or] at hX
-    exact ih2 X hX.1 (G := G & X ~<: T1) (ok_push hok hX.2) rfl
+    apply_fresh (wft.all · (ih1 hok rfl)) as X
+    have hX : X ∉ dom (E & F & G) := by notin_solve
+    exact ih2 X (by notin_solve) (G := G & X ~<: T1) (ok_push hok hX) rfl
 
 /-- Weakening on the right, the `G := []` instance of `wft_weaken`. -/
 theorem wft_weaken_right {T : typ} {E F : env bind} (h : wft E T) (hok : ok (E & F)) :
@@ -189,9 +195,9 @@ theorem wft_narrow {V : typ} {F : env bind} {U T : typ} {E : env bind} {X : Atom
   | arrow _ _ ih1 ih2 => subst hK; exact wft.arrow (ih1 hok rfl) (ih2 hok rfl)
   | @all K T1 T2 L _ _ ih1 ih2 =>
     subst hK
-    refine wft.all (L ∪ dom (E & X ~<: U & F)) (ih1 hok rfl) fun Y hY => ?_
-    simp only [Finset.mem_union, not_or] at hY
-    exact ih2 Y hY.1 (F := F & Y ~<: T1) (ok_push hok hY.2) rfl
+    apply_fresh (wft.all · (ih1 hok rfl)) as Y
+    have hY : Y ∉ dom (E & X ~<: U & F) := by notin_solve
+    exact ih2 Y (by notin_solve) (F := F & Y ~<: T1) (ok_push hok hY) rfl
 
 /-! ## Well-formed environments and types well formed in them -/
 
@@ -248,10 +254,10 @@ theorem sub_regular {E : env bind} {S T : typ} (h : sub E S T) :
   | trans_tvar hb _ ih => exact ⟨ih.1, wft.var hb, ih.2.2⟩
   | arrow _ _ ih1 ih2 => exact ⟨ih1.1, wft.arrow ih1.2.2 ih2.2.1, wft.arrow ih1.2.1 ih2.2.2⟩
   | @all E S1 S2 T1 T2 L _ _ ih1 ih2 =>
-    refine ⟨ih1.1, wft.all (L ∪ dom E) ih1.2.2 fun X hX => ?_,
-      wft.all L ih1.2.1 fun X hX => (ih2 X hX).2.2⟩
-    simp only [Finset.mem_union, not_or] at hX
-    exact wft_narrow (V := T1) (F := []) (ih2 X hX.1).2.1 (ok_push (ok_from_okt ih1.1) hX.2)
+    refine ⟨ih1.1, ?_, wft.all L ih1.2.1 fun X hX => (ih2 X hX).2.2⟩
+    apply_fresh (wft.all · ih1.2.2) as X
+    exact wft_narrow (V := T1) (F := []) (ih2 X (by notin_solve)).2.1
+      (ok_push (ok_from_okt ih1.1) (by notin_solve))
 
 /-! ## Properties of subtyping -/
 
@@ -262,9 +268,8 @@ theorem sub_reflexivity {E : env bind} {T : typ} (hok : okt E) (hw : wft E T) : 
   | var hb => exact sub.refl_tvar hok (wft.var hb)
   | arrow _ _ ih1 ih2 => exact sub.arrow (ih1 hok) (ih2 hok)
   | @all E T1 T2 L h1 _ ih1 ih2 =>
-    refine sub.all (L ∪ dom E) (ih1 hok) fun X hX => ?_
-    simp only [Finset.mem_union, not_or] at hX
-    exact ih2 X hX.1 (okt.sub hok h1 hX.2)
+    apply_fresh (sub.all · (ih1 hok)) as X
+    exact ih2 X (by notin_solve) (okt.sub hok h1 (by notin_solve))
 
 /-- Weakening (2). -/
 theorem sub_weakening {E F G : env bind} {S T : typ} (h : sub (E & G) S T)
@@ -279,9 +284,9 @@ theorem sub_weakening {E F G : env bind} {S T : typ} (h : sub (E & G) S T)
   | @all K S1 S2 T1 T2 L _ _ ih1 ih2 =>
     subst hK
     have h1 := ih1 hok rfl
-    refine sub.all (L ∪ dom (E & F & G)) h1 fun X hX => ?_
-    simp only [Finset.mem_union, not_or] at hX
-    exact ih2 X hX.1 (G := G & X ~<: T1) (okt.sub hok (sub_regular h1).2.1 hX.2) rfl
+    apply_fresh (sub.all · h1) as X
+    have hX : X ∉ dom (E & F & G) := by notin_solve
+    exact ih2 X (by notin_solve) (G := G & X ~<: T1) (okt.sub hok (sub_regular h1).2.1 hX) rfl
 
 /-! ## Narrowing and transitivity (3) -/
 
@@ -365,10 +370,9 @@ theorem sub_transitivity (Q : typ) : transitivity_on Q := by
       cases hQT with
       | top hok _ => exact sub.top hok (sub_regular (sub.all L1 hTS1 hS2)).2.1
       | all L2 hU1 hU2 =>
-        refine sub.all (L ∪ L1 ∪ L2) (ih1 _ _ _ hU1 hTS1) fun Y hY => ?_
-        simp only [Finset.mem_union, not_or] at hY
-        have hn := sub_narrowing_aux (F := []) (ih1 · · ·) (hS2 Y hY.1.2) hU1
-        exact ih2 Y hY.1.1 _ _ _ hn (hU2 Y hY.2)
+        apply_fresh (sub.all · (ih1 _ _ _ hU1 hTS1)) as Y
+        have hn := sub_narrowing_aux (F := []) (ih1 · · ·) (hS2 Y (by notin_solve)) hU1
+        exact ih2 Y (by notin_solve) _ _ _ hn (hU2 Y (by notin_solve))
 
 /-- Narrowing (3): POPLmark 1A. -/
 theorem sub_narrowing {Q : typ} {E F : env bind} {Z : Atom} {P S T : typ}

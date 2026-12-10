@@ -6,7 +6,7 @@ The Rocq `BigStep_*` files redefine terms, opening, free variables, and substitu
 reprove their properties. The Lean model shares one copy, in `Models/Lambda/`, so most of
 the 15 Rocq lemmas are `Lambda_Infrastructure.lean` theorems under their Rocq names. The Rocq `fv`
 and `subst` are `fv` and `subst` there; the Rocq tactics `gather_vars`, `pick_fresh`, and
-`apply_fresh` are replaced by `exists_fresh` (`LibVar.lean`) with an explicit finite set.
+`apply_fresh` are the `LibLN.lean` tactics `LN.gatherVars`, `pick_fresh`, and `apply_fresh`.
 
 | #  | Rocq                   | Lean                                   | Where (paper name)                |
 | -- | ---------------------- | -------------------------------------- | --------------------------------- |

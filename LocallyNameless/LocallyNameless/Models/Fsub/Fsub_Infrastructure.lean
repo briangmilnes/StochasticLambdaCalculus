@@ -15,7 +15,8 @@ Definitions:
 | 5 | `subst_te Z U e`       | `subst_te Z U e`           |
 | 6 | `subst_ee z u e`       | `subst_ee z u e`           |
 | 7 | `subst_tb Z P b`       | `subst_tb Z P b`           |
-| 8 | `gather_vars`, `pick_fresh`, `apply_fresh`, `get_env`, `apply_empty`, `unsimpl_map_bind`, `Hint`s | not needed: Lean proofs name the cofinite set explicitly and instantiate `F := []` by hand (no custom tactics, a design decision of this port) |
+| 8 | `gather_vars`, `pick_fresh`, `apply_fresh` | `LibLN.lean`'s `gatherVars`, `pick_fresh`, `apply_fresh`, with `HasFv` instances for `typ` (`fv_tt`) and `trm` (`fv_te ∪ fv_ee`) |
+| 9 | `get_env`, `apply_empty`, `unsimpl_map_bind`, `Hint`s | not needed: Lean proofs instantiate `F := []` by hand |
 
 Lemmas (53):
 
@@ -83,6 +84,7 @@ extra theorems are the level-`k` forms (`*_rec`) that the Rocq proofs obtain inl
 library lemmas.
 -/
 import LocallyNameless.Models.Fsub.Fsub_Definitions
+import LocallyNameless.LibLN
 
 namespace LN.Fsub
 
@@ -113,6 +115,11 @@ namespace LN.Fsub
   | .app e1 e2   => fv_ee e1 ∪ fv_ee e2
   | .tabs _ e1   => fv_ee e1
   | .tapp e1 _   => fv_ee e1
+
+/-- Makes types and terms visible to `pick_fresh` and `apply_fresh` (TLC `gather_vars`, which
+gathers `fv_tt` of types and `fv_te`, `fv_ee` of terms). -/
+instance : HasFv typ := ⟨fv_tt⟩
+instance : HasFv trm := ⟨fun e => fv_te e ∪ fv_ee e⟩
 
 /-- Substitution for free type variables in types. -/
 @[simp] def subst_tt (Z : Atom) (U : typ) : typ → typ
@@ -172,9 +179,10 @@ theorem open_tt_rec_type {T : typ} (U : typ) (h : type T) : ∀ k, T = open_tt_r
   | arrow _ _ ih1 ih2 => intro k; simp only [open_tt_rec]; rw [← ih1 k, ← ih2 k]
   | @all T1 T2 L _ _ ih1 ih2 =>
     intro k
-    obtain ⟨X, hX⟩ := exists_fresh L
+    pick_fresh X
     simp only [open_tt_rec]
-    rw [← ih1 k, ← open_tt_rec_type_core T2 (j := 0) (V := .fvar X) (by omega) (ih2 X hX (k + 1))]
+    rw [← ih1 k, ← open_tt_rec_type_core T2 (j := 0) (V := .fvar X) (by omega)
+      (ih2 X (by notin_solve) (k + 1))]
 
 /-- Substitution for a fresh name is the identity. -/
 theorem subst_tt_fresh {Z : Atom} {U : typ} {T : typ} (h : Z ∉ fv_tt T) : subst_tt Z U T = T := by
@@ -259,16 +267,17 @@ theorem open_te_rec_term {e : trm} (U : typ) (h : term e) : ∀ k, e = open_te_r
   | var x => intro k; rfl
   | @abs V e1 L hV _ ih =>
     intro k
-    obtain ⟨x, hx⟩ := exists_fresh L
+    pick_fresh x
     simp only [open_te_rec]
-    rw [← open_tt_rec_type U hV k, ← open_te_rec_term_core e1 (j := 0) (u := .fvar x) (ih x hx k)]
+    rw [← open_tt_rec_type U hV k,
+      ← open_te_rec_term_core e1 (j := 0) (u := .fvar x) (ih x (by notin_solve) k)]
   | app _ _ ih1 ih2 => intro k; simp only [open_te_rec]; rw [← ih1 k, ← ih2 k]
   | @tabs V e1 L hV _ ih =>
     intro k
-    obtain ⟨X, hX⟩ := exists_fresh L
+    pick_fresh X
     simp only [open_te_rec]
     rw [← open_tt_rec_type U hV k,
-      ← open_te_rec_type_core e1 (j := 0) (Q := .fvar X) (by omega) (ih X hX (k + 1))]
+      ← open_te_rec_type_core e1 (j := 0) (Q := .fvar X) (by omega) (ih X (by notin_solve) (k + 1))]
   | tapp _ hV ih => intro k; simp only [open_te_rec]; rw [← ih k, ← open_tt_rec_type U hV k]
 
 /-- Substitution for a fresh name is the identity. -/
@@ -362,15 +371,16 @@ theorem open_ee_rec_term (u : trm) {e : trm} (h : term e) : ∀ k, e = open_ee_r
   | var x => intro k; rfl
   | @abs V e1 L _ _ ih =>
     intro k
-    obtain ⟨x, hx⟩ := exists_fresh L
+    pick_fresh x
     simp only [open_ee_rec]
-    rw [← open_ee_rec_term_core e1 (j := 0) (v := .fvar x) (by omega) (ih x hx (k + 1))]
+    rw [← open_ee_rec_term_core e1 (j := 0) (v := .fvar x) (by omega)
+      (ih x (by notin_solve) (k + 1))]
   | app _ _ ih1 ih2 => intro k; simp only [open_ee_rec]; rw [← ih1 k, ← ih2 k]
   | @tabs V e1 L _ _ ih =>
     intro k
-    obtain ⟨X, hX⟩ := exists_fresh L
+    pick_fresh X
     simp only [open_ee_rec]
-    rw [← open_ee_rec_type_core e1 (j := 0) (V := .fvar X) (ih X hX k)]
+    rw [← open_ee_rec_type_core e1 (j := 0) (V := .fvar X) (ih X (by notin_solve) k)]
   | tapp _ _ ih => intro k; simp only [open_ee_rec]; rw [← ih k]
 
 /-- Substitution for a fresh name is the identity. -/
@@ -455,10 +465,9 @@ theorem subst_tt_type {T : typ} (Z : Atom) {P : typ} (hT : type T) (hP : type P)
   | var X => by_cases hX : X = Z <;> simp [hX, hP, type.var]
   | arrow _ _ ih1 ih2 => exact type.arrow ih1 ih2
   | @all T1 T2 L _ _ ih1 ih2 =>
-    refine type.all (L ∪ {Z}) ih1 fun X hX => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hX
-    rw [subst_tt_open_tt_var T2 hX.2 hP]
-    exact ih2 X hX.1
+    apply_fresh (type.all · ih1) as X
+    rw [subst_tt_open_tt_var T2 (by notin_solve) hP]
+    exact ih2 X (by notin_solve)
 
 theorem subst_te_term {e : trm} (Z : Atom) {P : typ} (he : term e) (hP : type P) :
     term (subst_te Z P e) := by
@@ -470,10 +479,9 @@ theorem subst_te_term {e : trm} (Z : Atom) {P : typ} (he : term e) (hP : type P)
     exact ih x hx
   | app _ _ ih1 ih2 => exact term.app ih1 ih2
   | @tabs V e1 L hV _ ih =>
-    refine term.tabs (L ∪ {Z}) (subst_tt_type Z hV hP) fun X hX => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hX
-    rw [subst_te_open_te_var e1 hX.2 hP]
-    exact ih X hX.1
+    apply_fresh (term.tabs · (subst_tt_type Z hV hP)) as X
+    rw [subst_te_open_te_var e1 (by notin_solve) hP]
+    exact ih X (by notin_solve)
   | tapp _ hV ih => exact term.tapp ih (subst_tt_type Z hV hP)
 
 theorem subst_ee_term {e1 : trm} (Z : Atom) {e2 : trm} (h1 : term e1) (h2 : term e2) :
@@ -481,10 +489,9 @@ theorem subst_ee_term {e1 : trm} (Z : Atom) {e2 : trm} (h1 : term e1) (h2 : term
   induction h1 with
   | var y => by_cases hy : y = Z <;> simp [hy, h2, term.var]
   | @abs V e L hV _ ih =>
-    refine term.abs (L ∪ {Z}) hV fun y hy => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
-    rw [subst_ee_open_ee_var e hy.2 h2]
-    exact ih y hy.1
+    apply_fresh (term.abs · hV) as y
+    rw [subst_ee_open_ee_var e (by notin_solve) h2]
+    exact ih y (by notin_solve)
   | app _ _ ih1 ih2 => exact term.app ih1 ih2
   | @tabs V e L hV _ ih =>
     refine term.tabs L hV fun X hX => ?_
@@ -512,9 +519,9 @@ theorem wft_weaken {G : env bind} {T : typ} {E F : env bind} (h : wft (E & G) T)
   | arrow _ _ ih1 ih2 => subst hK; exact wft.arrow (ih1 hok rfl) (ih2 hok rfl)
   | @all K T1 T2 L _ _ ih1 ih2 =>
     subst hK
-    refine wft.all (L ∪ dom (E & F & G)) (ih1 hok rfl) fun X hX => ?_
-    simp only [Finset.mem_union, not_or] at hX
-    exact ih2 X hX.1 (G := G & X ~<: T1) (ok_push hok hX.2) rfl
+    apply_fresh (wft.all · (ih1 hok rfl)) as X
+    have hX : X ∉ dom (E & F & G) := by notin_solve
+    exact ih2 X (by notin_solve) (G := G & X ~<: T1) (ok_push hok hX) rfl
 
 /-- Well-formedness through narrowing. -/
 theorem wft_narrow {V : typ} {F : env bind} {U T : typ} {E : env bind} {X : Atom}
@@ -533,9 +540,9 @@ theorem wft_narrow {V : typ} {F : env bind} {U T : typ} {E : env bind} {X : Atom
   | arrow _ _ ih1 ih2 => subst hK; exact wft.arrow (ih1 hok rfl) (ih2 hok rfl)
   | @all K T1 T2 L _ _ ih1 ih2 =>
     subst hK
-    refine wft.all (L ∪ dom (E & X ~<: U & F)) (ih1 hok rfl) fun Y hY => ?_
-    simp only [Finset.mem_union, not_or] at hY
-    exact ih2 Y hY.1 (F := F & Y ~<: T1) (ok_push hok hY.2) rfl
+    apply_fresh (wft.all · (ih1 hok rfl)) as Y
+    have hY : Y ∉ dom (E & X ~<: U & F) := by notin_solve
+    exact ih2 Y (by notin_solve) (F := F & Y ~<: T1) (ok_push hok hY) rfl
 
 /-- Well-formedness through strengthening: removing a term-variable binding. -/
 theorem wft_strengthen {E F : env bind} {x : Atom} {U T : typ} (h : wft (E & x ~: U & F) T) :
@@ -579,21 +586,20 @@ theorem wft_subst_tb {F : env bind} {Q : typ} {E : env bind} {Z : Atom} {P T : t
   | @all G T1 T2 L _ _ ih1 ih2 =>
     subst hG
     have hPt := wft_type hP
-    refine wft.all (L ∪ {Z} ∪ dom (E & map (subst_tb Z P) F)) (ih1 hok rfl) fun Y hY => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hY
-    rw [subst_tt_open_tt_var T2 hY.1.2 hPt]
-    have hok' : ok (E & map (subst_tb Z P) F & Y ~<: subst_tt Z P T1) := ok_push hok hY.2
-    exact ih2 Y hY.1.1 (F := F & Y ~<: T1) hok' rfl
+    apply_fresh (wft.all · (ih1 hok rfl)) as Y
+    rw [subst_tt_open_tt_var T2 (by notin_solve) hPt]
+    have hok' : ok (E & map (subst_tb Z P) F & Y ~<: subst_tt Z P T1) :=
+      ok_push hok (by notin_solve)
+    exact ih2 Y (by notin_solve) (F := F & Y ~<: T1) hok' rfl
 
 /-- Well-formedness through type reduction. -/
 theorem wft_open {E : env bind} {U T1 T2 : typ} (hok : ok E) (hA : wft E (.all T1 T2))
     (hU : wft E U) : wft E (open_tt T2 U) := by
   cases hA with
   | all L _ h2 =>
-    obtain ⟨X, hX⟩ := exists_fresh (L ∪ fv_tt T2)
-    simp only [Finset.mem_union, not_or] at hX
-    rw [subst_tt_intro hX.2 (wft_type hU)]
-    exact wft_subst_tb (F := []) (h2 X hX.1) hU hok
+    pick_fresh X
+    rw [subst_tt_intro (X := X) (by notin_solve) (wft_type hU)]
+    exact wft_subst_tb (F := []) (h2 X (by notin_solve)) hU hok
 
 /-! ## Well-formed environments and types well formed in them -/
 
@@ -764,12 +770,11 @@ theorem notin_fv_wf {E : env bind} {X : Atom} {T : typ} (h : wft E T) (hX : X �
     simp only [fv_tt, Finset.mem_union, not_or]
     exact ⟨ih1 hX, ih2 hX⟩
   | @all E T1 T2 L _ _ ih1 ih2 =>
-    obtain ⟨Y, hY⟩ := exists_fresh (L ∪ {X})
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hY
+    pick_fresh Y
     simp only [fv_tt, Finset.mem_union, not_or]
-    refine ⟨ih1 hX, notin_fv_tt_open (Y := Y) (ih2 Y hY.1 ?_)⟩
+    refine ⟨ih1 hX, notin_fv_tt_open (Y := Y) (ih2 Y (by notin_solve) ?_)⟩
     simp only [concat_single, dom_cons, Finset.mem_insert, not_or]
-    exact ⟨fun e => hY.2 e.symm, hX⟩
+    exact ⟨by notin_solve, hX⟩
 
 theorem map_subst_tb_id {G : env bind} {Z : Atom} (P : typ) (h : okt G) (hZ : Z ∉ dom G) :
     G = map (subst_tb Z P) G := by
@@ -799,10 +804,10 @@ theorem sub_regular {E : env bind} {S T : typ} (h : sub E S T) :
   | trans_tvar hb _ ih => exact ⟨ih.1, wft.var hb, ih.2.2⟩
   | arrow _ _ ih1 ih2 => exact ⟨ih1.1, wft.arrow ih1.2.2 ih2.2.1, wft.arrow ih1.2.1 ih2.2.2⟩
   | @all E S1 S2 T1 T2 L _ _ ih1 ih2 =>
-    refine ⟨ih1.1, wft.all (L ∪ dom E) ih1.2.2 fun X hX => ?_,
-      wft.all L ih1.2.1 fun X hX => (ih2 X hX).2.2⟩
-    simp only [Finset.mem_union, not_or] at hX
-    exact wft_narrow (V := T1) (F := []) (ih2 X hX.1).2.1 (ok_push (ok_from_okt ih1.1) hX.2)
+    refine ⟨ih1.1, ?_, wft.all L ih1.2.1 fun X hX => (ih2 X hX).2.2⟩
+    apply_fresh (wft.all · ih1.2.2) as X
+    exact wft_narrow (V := T1) (F := []) (ih2 X (by notin_solve)).2.1
+      (ok_push (ok_from_okt ih1.1) (by notin_solve))
 
 /-- A typing judgment holds only for a well-formed environment, a locally closed term, and a
 well-formed type. -/
@@ -811,17 +816,17 @@ theorem typing_regular {E : env bind} {e : trm} {T : typ} (h : typing E e T) :
   induction h with
   | var hok hb => exact ⟨hok, term.var _, wft_from_env_has_typ hok hb⟩
   | abs L _ ih =>
-    obtain ⟨x, hx⟩ := exists_fresh L
-    obtain ⟨hok, hw, _⟩ := okt_push_typ_inv (ih x hx).1
+    pick_fresh x
+    obtain ⟨hok, hw, _⟩ := okt_push_typ_inv (ih x (by notin_solve)).1
     exact ⟨hok, term.abs L (wft_type hw) fun y hy => (ih y hy).2.1,
-      wft.arrow hw (wft_strengthen (F := []) (ih x hx).2.2)⟩
+      wft.arrow hw (wft_strengthen (F := []) (ih x (by notin_solve)).2.2)⟩
   | app _ _ ih1 ih2 =>
     refine ⟨ih1.1, term.app ih1.2.1 ih2.2.1, ?_⟩
     cases ih1.2.2 with
     | arrow _ h => exact h
   | tabs L _ ih =>
-    obtain ⟨X, hX⟩ := exists_fresh L
-    obtain ⟨hok, hw, _⟩ := okt_push_sub_inv (ih X hX).1
+    pick_fresh X
+    obtain ⟨hok, hw, _⟩ := okt_push_sub_inv (ih X (by notin_solve)).1
     exact ⟨hok, term.tabs L (wft_type hw) fun Y hY => (ih Y hY).2.1,
       wft.all L hw fun Y hY => (ih Y hY).2.2⟩
   | tapp _ hs ih =>
@@ -843,17 +848,15 @@ theorem red_regular {t t' : trm} (h : red t t') : term t ∧ term t' := by
     refine ⟨term.app h1 (value_regular hv), ?_⟩
     cases h1 with
     | abs L _ he =>
-      obtain ⟨y, hy⟩ := exists_fresh (L ∪ fv_ee e1)
-      simp only [Finset.mem_union, not_or] at hy
-      rw [subst_ee_intro hy.2 (value_regular hv)]
-      exact subst_ee_term y (he y hy.1) (value_regular hv)
+      pick_fresh y
+      rw [subst_ee_intro (x := y) (by notin_solve) (value_regular hv)]
+      exact subst_ee_term y (he y (by notin_solve)) (value_regular hv)
   | @tabs V1 e1 V2 h1 hV =>
     refine ⟨term.tapp h1 hV, ?_⟩
     cases h1 with
     | tabs L _ he =>
-      obtain ⟨Y, hY⟩ := exists_fresh (L ∪ fv_te e1)
-      simp only [Finset.mem_union, not_or] at hY
-      rw [subst_te_intro hY.2 hV]
-      exact subst_te_term Y (he Y hY.1) hV
+      pick_fresh Y
+      rw [subst_te_intro (X := Y) (by notin_solve) hV]
+      exact subst_te_term Y (he Y (by notin_solve)) hV
 
 end LN.Fsub

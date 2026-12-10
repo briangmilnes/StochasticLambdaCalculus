@@ -58,16 +58,16 @@ theorem beta_red_out : red_out beta := by
   | app2 h1 _ ih => exact beta.app2 (subst_term hu h1) ih
   | abs1 hb _ ih => exact beta.abs1 (body_subst hu hb) ih
   | @abs2 t1 t2 t2' L h1 _ ih =>
-    refine beta.abs2 (L ∪ {x}) (subst_term hu h1) fun y hy => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
-    rw [subst_open_var t2 hy.2 hu, subst_open_var t2' hy.2 hu]
-    exact ih y hy.1
+    apply_fresh (beta.abs2 · (subst_term hu h1)) as y
+    have hyx : y ≠ x := by notin_solve
+    rw [subst_open_var t2 hyx hu, subst_open_var t2' hyx hu]
+    exact ih y (by notin_solve)
   | prod1 hb _ ih => exact beta.prod1 (body_subst hu hb) ih
   | @prod2 t1 t2 t2' L h1 _ ih =>
-    refine beta.prod2 (L ∪ {x}) (subst_term hu h1) fun y hy => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
-    rw [subst_open_var t2 hy.2 hu, subst_open_var t2' hy.2 hu]
-    exact ih y hy.1
+    apply_fresh (beta.prod2 · (subst_term hu h1)) as y
+    have hyx : y ≠ x := by notin_solve
+    rw [subst_open_var t2 hyx hu, subst_open_var t2' hyx hu]
+    exact ih y (by notin_solve)
 
 theorem beta_red_rename : red_rename beta := red_out_to_rename beta_red_out
 
@@ -124,11 +124,11 @@ theorem beta_star_abs2_core {t1 : trm} (ht1 : lc t1) {x : Atom} {u u' : trm}
 theorem beta_star_abs2 {t1 t2 t2' : trm} (L : Finset Atom) (ht1 : lc t1)
     (h : ∀ x ∉ L, star_ lc beta (t2 ^ fvar x) (t2' ^ fvar x)) :
     star_ lc beta (.abs t1 t2) (.abs t1 t2') := by
-  obtain ⟨x, hx⟩ := exists_fresh (L ∪ fv t2 ∪ fv t2')
-  simp only [Finset.mem_union, not_or] at hx
+  pick_fresh x
   have hb : body t2 := ⟨L, fun y hy => (red_regular_beta_star _ _ (h y hy)).1⟩
   have hb' : body t2' := ⟨L, fun y hy => (red_regular_beta_star _ _ (h y hy)).2⟩
-  exact beta_star_abs2_core ht1 (h x hx.1.1) t2 t2' hx.1.2 hx.2 hb hb' rfl rfl
+  exact beta_star_abs2_core ht1 (h x (by notin_solve)) t2 t2' (by notin_solve) (by notin_solve)
+    hb hb' rfl rfl
 
 /-- The induction inside the Rocq proof of `beta_star_prod2`. -/
 theorem beta_star_prod2_core {t1 : trm} (ht1 : lc t1) {x : Atom} {u u' : trm}
@@ -152,11 +152,11 @@ theorem beta_star_prod2_core {t1 : trm} (ht1 : lc t1) {x : Atom} {u u' : trm}
 theorem beta_star_prod2 {t1 t2 t2' : trm} (L : Finset Atom) (ht1 : lc t1)
     (h : ∀ x ∉ L, star_ lc beta (t2 ^ fvar x) (t2' ^ fvar x)) :
     star_ lc beta (.prod t1 t2) (.prod t1 t2') := by
-  obtain ⟨x, hx⟩ := exists_fresh (L ∪ fv t2 ∪ fv t2')
-  simp only [Finset.mem_union, not_or] at hx
+  pick_fresh x
   have hb : body t2 := ⟨L, fun y hy => (red_regular_beta_star _ _ (h y hy)).1⟩
   have hb' : body t2' := ⟨L, fun y hy => (red_regular_beta_star _ _ (h y hy)).2⟩
-  exact beta_star_prod2_core ht1 (h x hx.1.1) t2 t2' hx.1.2 hx.2 hb hb' rfl rfl
+  exact beta_star_prod2_core ht1 (h x (by notin_solve)) t2 t2' (by notin_solve) (by notin_solve)
+    hb hb' rfl rfl
 
 theorem beta_star_red_in : red_in (star_ lc beta) := by
   intro t x u u' ht hu
@@ -173,16 +173,16 @@ theorem beta_star_red_in : red_in (star_ lc beta) := by
   | type n => exact star_.refl (lc.type n)
   | @abs t1 t2 L h1 h2 ih1 ih2 =>
     refine star_.trans (beta_star_abs1 ih1 (body_subst hlu ⟨L, h2⟩)) ?_
-    refine beta_star_abs2 (L ∪ {x}) (subst_term hlu' h1) fun y hy => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
-    rw [subst_open_var t2 hy.2 hlu, subst_open_var t2 hy.2 hlu']
-    exact ih2 y hy.1
+    apply_fresh (beta_star_abs2 · (subst_term hlu' h1)) as y
+    have hyx : y ≠ x := by notin_solve
+    rw [subst_open_var t2 hyx hlu, subst_open_var t2 hyx hlu']
+    exact ih2 y (by notin_solve)
   | @prod t1 t2 L h1 h2 ih1 ih2 =>
     refine star_.trans (beta_star_prod1 ih1 (body_subst hlu ⟨L, h2⟩)) ?_
-    refine beta_star_prod2 (L ∪ {x}) (subst_term hlu' h1) fun y hy => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
-    rw [subst_open_var t2 hy.2 hlu, subst_open_var t2 hy.2 hlu']
-    exact ih2 y hy.1
+    apply_fresh (beta_star_prod2 · (subst_term hlu' h1)) as y
+    have hyx : y ≠ x := by notin_solve
+    rw [subst_open_var t2 hyx hlu, subst_open_var t2 hyx hlu']
+    exact ih2 y (by notin_solve)
 
 theorem beta_star_red_all : red_all (star_ lc beta) := by
   intro x t t' h

@@ -21,14 +21,16 @@ All three files are modeled, in `namespace LN.STLC_Data`. They build with 0 erro
 
 | # | Lean file | Lines | Theorems | Rocq file (lines / lemmas) |
 | - | --------- | ----- | -------- | -------------------------- |
-| 1 | `STLC_Data_Definitions.lean` | 245 | 1 (`hpow_eq_opens`) | `STLC_Data_Definitions.v` (307 / 0) |
-| 2 | `STLC_Data_Infrastructure.lean` | 528 | 30 | `STLC_Data_Infrastructure.v` (434 / 26) |
-| 3 | `STLC_Data_Soundness.lean` | 283 | 6 | `STLC_Data_Soundness.v` (161 / 6) |
-| | Total | 1056 | 37 | 902 / 32 |
+| 1 | `STLC_Data_Definitions.lean` | 257 | 1 (`hpow_eq_opens`) | `STLC_Data_Definitions.v` (307 / 0) |
+| 2 | `STLC_Data_Infrastructure.lean` | 531 | 30 | `STLC_Data_Infrastructure.v` (434 / 26) |
+| 3 | `STLC_Data_Soundness.lean` | 279 | 6 | `STLC_Data_Soundness.v` (161 / 6) |
+| | Total | 1067 | 37 | 902 / 32 |
 
 All 32 lemmas of the Rocq files are proved under the Rocq names; none is "not needed". The Rocq
-tactic definitions (`gather_vars`, `pick_fresh`, `pick_freshes`, `apply_fresh`, `simpl_env`) and
-`Hint` commands are not needed: the Lean proofs name the cofinite set explicitly. The 5 extra
+tactics `gather_vars`, `pick_fresh`, `pick_freshes`, and `apply_fresh` are the `LibLN.lean`
+tactics of the same names, through `HasFv` instances for `trm` and `List trm`; elsewhere the
+Lean proofs name the cofinite set explicitly. `simpl_env` and the `Hint` commands are not
+needed. The 5 extra
 theorems are `hpow_eq_opens` (the `t ^ us` notation), `fv_list_trm_fvars`, `not_mem_fv_getD`,
 and the level-`k` helpers `subst_opens_rec` and `subst_opens_rec_mid`.
 

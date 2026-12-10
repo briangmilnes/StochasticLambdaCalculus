@@ -16,10 +16,10 @@ only `propext`, `Classical.choice`, and `Quot.sound`.
 
 | # | Lean file | Lines | Theorems | Rocq file (lines / lemmas) |
 | - | --------- | ----- | -------- | -------------------------- |
-| 1 | `STLC_Exn_Definitions.lean` | 143 | 1 (`hpow_eq_open_trm`) | `STLC_Exn_Definitions.v` (162 / 0) |
-| 2 | `STLC_Exn_Infrastructure.lean` | 235 | 16 | `STLC_Exn_Infrastructure.v` (226 / 14) |
-| 3 | `STLC_Exn_Soundness.lean` | 155 | 5 | `STLC_Exn_Soundness.v` (101 / 5) |
-| | Total | 533 | 22 | 489 / 19 |
+| 1 | `STLC_Exn_Definitions.lean` | 151 | 1 (`hpow_eq_open_trm`) | `STLC_Exn_Definitions.v` (162 / 0) |
+| 2 | `STLC_Exn_Infrastructure.lean` | 239 | 16 | `STLC_Exn_Infrastructure.v` (226 / 14) |
+| 3 | `STLC_Exn_Soundness.lean` | 154 | 5 | `STLC_Exn_Soundness.v` (101 / 5) |
+| | Total | 544 | 22 | 489 / 19 |
 
 All 19 lemmas of the Rocq files are proved under the Rocq names; none is "not needed". The 3 extra
 theorems are `hpow_eq_open_trm` (the `t ^ u` notation) and the level-`k` helpers
@@ -33,7 +33,7 @@ do not mention atoms and take no parameter.
 
 ## Repetition measurement (plan, "Repetition")
 
-Counted over the 19 declarations of `STLC_Exn_Infrastructure.lean` (160 of its 235 lines; the
+Counted over the 19 declarations of `STLC_Exn_Infrastructure.lean` (160 of its then 235 lines, before the LibLN conversion; the
 other 75 are the header table, section headers, blank lines, and the namespace). "Copy" means
 the statement and proof text are those of a declaration in `Models/Lambda/Lambda_Definitions`,
 `Models/Lambda/Lambda_Infrastructure`, or `Models/STLC_Core/STLC_Core_Infrastructure`,
