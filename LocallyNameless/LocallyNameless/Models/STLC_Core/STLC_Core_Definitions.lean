@@ -7,8 +7,19 @@ and the typing judgment. Arthur's counterpart is `ln/STLC_Core_Definitions.v`.
 | 1 | simple types (§5.3)          | T := A ∣ T1 → T2                                       | `typ`                  |
 | 2 | typing (§5.3)                | E ⊢ t : T, rules typing-var, typing-abs, typing-app    | `typing`               |
 
-Terms, `value`, and `cbv` are those of `Models/Lambda/Lambda_Definitions.lean`; unlike Arthur's
-`STLC_Core_Definitions.v`, this file does not redefine them.
+| 3 | (Arthur's `red`)             | call-by-value reduction t −→ t'                        | `red`, an `abbrev` of Lambda's `cbv` |
+| 4 | (Arthur's `preservation`)    | E ⊢ t : T ∧ t −→ t' ⇒ E ⊢ t' : T (the statement)       | `preservation`         |
+| 5 | (Arthur's `progress`)        | ∅ ⊢ t : T ⇒ value t ∨ ∃ t', t −→ t' (the statement)    | `progress`             |
+
+Terms, `term`, and `value` are those of `Models/Lambda/Lambda_Definitions.lean`; unlike Arthur's
+`STLC_Core_Definitions.v`, this file does not redefine them. Arthur's `red` (constructors
+`red_beta`, `red_app_1`, `red_app_2`) has exactly the premises of the paper's `cbv`, so `red` is
+an `abbrev` of `cbv` with aliases for his constructor names. The family is in
+`namespace LN.STLC_Core`, so Arthur's `red`, `red_regular`, `preservation` and `progress` do not
+collide with Lambda's names. Arthur's `preservation` and `progress` are the statements; the
+theorems are his `preservation_result` and `progress_result` (`STLC_Core_Soundness.lean`). The
+paper calls the theorems "preservation" and "progress" (§6.3–§6.4); those names are taken by
+Arthur's definitions, so they have no alias.
 Environments are the lists of `LibEnv.lean`; the paper's `E, F, G` is `E & F & G`, defined as
 the list `G ++ F ++ E` internally, and `E, x : T` is `E & x ~ T`.
 Atomic types `A` are `typ.base n` for `n : ℕ`.
@@ -16,9 +27,15 @@ Atomic types `A` are `typ.base n` for `n : ℕ`.
 import LocallyNameless.Models.Lambda.Lambda_Definitions
 import LocallyNameless.LibEnv
 
-namespace LN
+namespace LN.STLC_Core
 
 open trm
+
+/-- Arthur's `red`: call-by-value reduction, Lambda's `cbv`. -/
+abbrev red := LN.cbv
+alias red.beta := LN.cbv.reduce
+alias red.app_1 := LN.cbv.app_1
+alias red.app_2 := LN.cbv.app_2
 
 /-- Simple types: `T := A | T1 → T2`. -/
 inductive typ : Type
@@ -34,4 +51,10 @@ inductive typing : env typ → trm → typ → Prop
   | app {E : env typ} {t1 t2 : trm} {T1 T2 : typ} :
       typing E t1 (typ.arrow T1 T2) → typing E t2 T1 → typing E (app t1 t2) T2
 
-end LN
+/-- Arthur's `preservation`: the statement of type preservation. -/
+def preservation : Prop := ∀ E t t' T, typing E t T → red t t' → typing E t' T
+
+/-- Arthur's `progress`: the statement of progress. -/
+def progress : Prop := ∀ t T, typing [] t T → value t ∨ ∃ t', red t t'
+
+end LN.STLC_Core

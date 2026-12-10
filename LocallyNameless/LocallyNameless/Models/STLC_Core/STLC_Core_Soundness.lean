@@ -4,20 +4,21 @@ Arthur's counterpart is `ln/STLC_Core_Soundness.v`.
 
 | # | Paper (section)              | Paper statement                                        | Lean                   |
 | - | ---------------------------- | ------------------------------------------------------ | ---------------------- |
-| 1 | preservation (§6.3)          | E ⊢ t : T ∧ t −→cbv t' ⇒ E ⊢ t' : T                    | `preservation`         |
-| 2 | progress (§6.4)              | ∅ ⊢ t : T ⇒ value t ∨ ∃ t', t −→cbv t'                 | `progress`             |
+| 1 | preservation (§6.3)          | E ⊢ t : T ∧ t −→cbv t' ⇒ E ⊢ t' : T                    | `preservation_result : preservation` (Arthur's names) |
+| 2 | progress (§6.4)              | ∅ ⊢ t : T ⇒ value t ∨ ∃ t', t −→cbv t'                 | `progress_result : progress` (Arthur's names) |
 
 Preservation rewrites `t3^v2` to `[x → v2](t3^x)` with `subst_intro` for a fresh `x` (§6.3).
 -/
 import LocallyNameless.Models.STLC_Core.STLC_Core_Infrastructure
 
-namespace LN
+namespace LN.STLC_Core
 
 open trm
 
-/-- Preservation (§6.3): `E ⊢ t : T ∧ t −→cbv t' ⇒ E ⊢ t' : T`. -/
-theorem preservation {E : env typ} {t t' : trm} {T : typ} (h : typing E t T) (hs : cbv t t') :
-    typing E t' T := by
+/-- Arthur's `preservation_result`; the paper's preservation (§6.3):
+`E ⊢ t : T ∧ t −→cbv t' ⇒ E ⊢ t' : T`. -/
+theorem preservation_result : preservation := by
+  intro E t t' T h hs
   induction h generalizing t' with
   | var _ _ => cases hs
   | abs _ _ _ => cases hs
@@ -30,11 +31,13 @@ theorem preservation {E : env typ} {t t' : trm} {T : typ} (h : typing E t T) (hs
         simp only [Finset.mem_union, not_or] at hx
         rw [subst_intro t2 hx.2]
         exact typing_subst (hL x hx.1) h2
-    | app_1 hs1 _ => exact typing.app (ih1 hs1) h2
-    | app_2 _ hs2 => exact typing.app h1 (ih2 hs2)
+    | app_1 hs1 _ => exact typing.app (ih1 _ hs1) h2
+    | app_2 _ hs2 => exact typing.app h1 (ih2 _ hs2)
 
-/-- Progress (§6.4): `∅ ⊢ t : T ⇒ value t ∨ ∃ t', t −→cbv t'`. -/
-theorem progress {t : trm} {T : typ} (h : typing [] t T) : value t ∨ ∃ t', cbv t t' := by
+/-- Arthur's `progress_result`; the paper's progress (§6.4):
+`∅ ⊢ t : T ⇒ value t ∨ ∃ t', t −→cbv t'`. -/
+theorem progress_result : progress := by
+  intro t T h
   generalize hE : ([] : env typ) = E at h
   induction h with
   | var _ hb =>
@@ -51,4 +54,4 @@ theorem progress {t : trm} {T : typ} (h : typing [] t T) : value t ∨ ∃ t', c
       · exact Or.inr ⟨_, cbv.app_2 hv1 hs2⟩
     · exact Or.inr ⟨_, cbv.app_1 hs1 (typing_regular h2).2⟩
 
-end LN
+end LN.STLC_Core

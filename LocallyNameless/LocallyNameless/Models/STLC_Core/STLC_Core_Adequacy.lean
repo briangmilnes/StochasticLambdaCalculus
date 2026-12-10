@@ -23,14 +23,14 @@ Arthur's counterpart is `ln/STLC_Core_Adequacy.v` (Aydemir and Charguéraud, Jul
 | 15 | `typing_to_etyping`    | `typing_to_etyping`      |                                            |
 | 16 | `etyping_to_typing`    | `etyping_to_typing`      |                                            |
 
-Arthur's `term` is `lc`, his `red` is `cbv`, his `t ^^ u` and `t ^ x` are `t ^ u` and
+Arthur's `term` and `red` are `term` and `red` (`abbrev`s of the paper's `lc` and `cbv`), his `t ^^ u` and `t ^ x` are `t ^ u` and
 `t ^ fvar x`. The direction cofinite ⇒ exists-fresh picks one atom outside the cofinite set;
 the converse uses a renaming lemma (`term_rename`, `typing_rename`): a derivation for one fresh
 name `x` gives one for every fresh `y`, by `subst_intro` and the substitution lemma (§6.7).
 -/
 import LocallyNameless.Models.STLC_Core.STLC_Core_Soundness
 
-namespace LN
+namespace LN.STLC_Core
 
 open trm
 
@@ -156,10 +156,10 @@ theorem etyping_to_typing {E : env typ} {t : trm} {T : typ} (h : etyping E t T) 
 /-! ## The exists-fresh statements hold -/
 
 theorem epreservation_holds : epreservation := fun _ _ _ _ ht hs =>
-  typing_to_etyping (preservation (etyping_to_typing ht) (ered_to_red hs))
+  typing_to_etyping (preservation_result _ _ _ _ (etyping_to_typing ht) (ered_to_red hs))
 
 theorem eprogress_holds : eprogress := fun _ _ ht =>
-  (progress (etyping_to_typing ht)).imp value_to_evalue
+  (progress_result _ _ (etyping_to_typing ht)).imp value_to_evalue
     fun ⟨t', hs⟩ => ⟨t', red_to_ered hs⟩
 
-end LN
+end LN.STLC_Core

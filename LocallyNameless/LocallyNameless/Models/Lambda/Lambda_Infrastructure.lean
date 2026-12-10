@@ -11,7 +11,7 @@ Definitions:
 
 | #  | Paper (section)                    | Paper notation | Lean                          |
 | -- | ---------------------------------- | -------------- | ----------------------------- |
-| 1  | variable closing, recursive (§3.2) | {k ← x} t      | `close_rec k x t`             |
+| 1  | variable closing, recursive (§3.2) | {k ← x} t      | `close_var_rec k x t`         |
 | 2  | variable closing (§3.2)            | \x t           | `close_var x t`               |
 | 3  | closed at level k (§3.3)           | lc at k t      | `lc_at k t`                   |
 | 4  | free variables (§3.5)              | fv(t)          | `fv t : Finset Atom`          |
@@ -21,7 +21,7 @@ Definitions:
 | 8  | parallel reduction (§5.1)          | t ⇉ t'         | `para`                        |
 | 9  | (not in the paper)                 |                | `size`, for the termination of `lc_of_lc_at_zero` |
 
-`close_rec`, `lc_at`, `fv`, and `subst` are tagged `@[simp]`, as `open_rec` is in
+`close_var_rec`, `lc_at`, `fv`, and `subst` are tagged `@[simp]`, as `open_rec` is in
 `Lambda_Definitions.lean`: `simp` unfolds them on a constructor with their generated equation
 lemmas. Multi-substitution (end of §3.5) is described but not defined in the paper; it is not
 here.
@@ -73,24 +73,24 @@ Differences from the paper:
 
 Arthur's `Lambda_Infrastructure.v` (21 lemmas), for `Lambda_ChurchRosser.lean`:
 
-| #  | Rocq lemma              | Lean                                                         |
+| #  | Rocq lemma              | Lean (paper name)                                            |
 | -- | ----------------------- | ------------------------------------------------------------ |
 | 1  | `open_rec_term_core`    | not needed: `open_rec_lc` is proved through `lc_at` (difference 3) |
-| 2  | `open_rec_term`         | `open_rec_lc`                                                |
+| 2  | `open_rec_term`         | `open_rec_term`, from the paper's `open_rec_lc` (equation reversed) |
 | 3  | `subst_fresh`           | `subst_fresh`                                                |
 | 4  | `subst_open`            | `subst_open`                                                 |
 | 5  | `subst_open_var`        | `subst_open_var` (equation reversed)                         |
 | 6  | `subst_intro`           | `subst_intro` (no `term u` premise, difference 2)            |
-| 7  | `subst_term`            | `subst_lc`                                                   |
+| 7  | `subst_term`            | `subst_term`, from the paper's `subst_lc` (hypotheses swapped) |
 | 8  | `subst_body`            | `subst_body`                                                 |
-| 9  | `term_abs_to_body`      | `lc_abs_iff_body` (→)                                        |
-| 10 | `body_to_term_abs`      | `lc_abs_iff_body` (←)                                        |
-| 11 | `open_term`             | `open_lc`                                                    |
+| 9  | `term_abs_to_body`      | `term_abs_to_body`, from the paper's `lc_abs_iff_body` (→)   |
+| 10 | `body_to_term_abs`      | `body_to_term_abs`, from the paper's `lc_abs_iff_body` (←)   |
+| 11 | `open_term`             | `open_term` (alias `open_lc`)                                |
 | 12 | `open_var_inj`          | `open_var_inj`                                               |
-| 13 | `close_var_rec_open`    | not needed: `close_var_lc` is proved through `lc_at`         |
+| 13 | `close_var_rec_open`    | not needed: `close_var_body` is proved through `lc_at`       |
 | 14 | `close_var_fresh`       | `close_var_fresh`                                            |
-| 15 | `close_var_body`        | `close_var_lc`                                               |
-| 16 | `close_var_open`        | `open_close_var` (equation reversed)                         |
+| 15 | `close_var_body`        | `close_var_body` (alias `close_var_lc`)                      |
+| 16 | `close_var_open`        | `close_var_open`, from the paper's `open_close_var` (equation reversed) |
 | 17 | `close_var_spec`        | `close_var_spec`                                             |
 | 18 | `red_regular_beta`      | `red_regular_beta`                                           |
 | 19 | `red_regular_beta_star` | `red_regular_beta_star`, on `star_ lc beta`                  |
@@ -100,6 +100,10 @@ Arthur's `Lambda_Infrastructure.v` (21 lemmas), for `Lambda_ChurchRosser.lean`:
 Arthur's definitions `red_regular`, `red_refl`, `red_in`, `red_all`, `red_out`, `red_rename`,
 `red_through` (lines 89–117) have the same Lean names. `lc_abs_of_lc_open` (`lc (t^u) ⇒
 lc (abs t)`) is added; Arthur obtains it by `apply_fresh term_abs` in `beta_star_abs`.
+Arthur's `close_var_rec` (`{k ← x} t`) has his name. Where his lemma states the same
+proposition as the paper's, the Lean theorem has his name and the paper's name is an `alias`
+(rows 11, 15); where the statement differs (rows 2, 7, 9, 10, 16), his theorem is proved from
+the paper's and both names exist.
 -/
 import LocallyNameless.Models.Lambda.Lambda_Definitions
 import LocallyNameless.LibRelation
@@ -111,14 +115,14 @@ open trm
 /-! ## Variable closing (§3.2) -/
 
 /-- `{k ← x} t`: replace the free variable `x` with the bound variable of index `k`. -/
-@[simp] def close_rec (k : ℕ) (x : Atom) : trm → trm
+@[simp] def close_var_rec (k : ℕ) (x : Atom) : trm → trm
   | bvar i    => bvar i
   | fvar y    => if x = y then bvar k else fvar y
-  | .abs t    => abs (close_rec (k + 1) x t)
-  | app t1 t2 => app (close_rec k x t1) (close_rec k x t2)
+  | .abs t    => abs (close_var_rec (k + 1) x t)
+  | app t1 t2 => app (close_var_rec k x t1) (close_var_rec k x t2)
 
 /-- `\x t ≡ {0 ← x} t`. -/
-def close_var (x : Atom) (t : trm) : trm := close_rec 0 x t
+def close_var (x : Atom) (t : trm) : trm := close_var_rec 0 x t
 
 /-! ## Closed at level k (§3.3) -/
 
@@ -160,7 +164,7 @@ def closed (t : trm) : Prop := fv t = ∅
 
 /-- Close open var (§3.2), at every level. -/
 theorem close_open_var_rec (k : ℕ) (x : Atom) (t : trm) (h : x ∉ fv t) :
-    close_rec k x (open_rec k (fvar x) t) = t := by
+    close_var_rec k x (open_rec k (fvar x) t) = t := by
   induction t generalizing k with
   | bvar i => by_cases hi : i = k <;> simp [hi]
   | fvar y =>
@@ -191,13 +195,13 @@ theorem fv_open_rec (k : ℕ) (u t : trm) : fv (open_rec k u t) ⊆ fv t ∪ fv 
 theorem open_var_fv (t : trm) (x : Atom) : fv (t ^fvar x) ⊆ fv t ∪ {x} :=
   fv_open_rec 0 (fvar x) t
 
-theorem fv_close_rec (k : ℕ) (x : Atom) (t : trm) : fv (close_rec k x t) = fv t \ {x} := by
+theorem fv_close_rec (k : ℕ) (x : Atom) (t : trm) : fv (close_var_rec k x t) = fv t \ {x} := by
   induction t generalizing k with
   | bvar i => simp
   | fvar y =>
     by_cases h : x = y
     · subst h; simp
-    · simp only [close_rec, h, ↓reduceIte, fv]
+    · simp only [close_var_rec, h, ↓reduceIte, fv]
       ext a
       simp only [Finset.mem_singleton, Finset.mem_sdiff]
       constructor
@@ -240,7 +244,7 @@ theorem subst_intro {x : Atom} {t : trm} (u : trm) (h : x ∉ fv t) :
     t ^u = subst x u (t ^fvar x) :=
   subst_intro_rec 0 u h
 
-theorem close_rec_fresh (k : ℕ) {x : Atom} {t : trm} (h : x ∉ fv t) : close_rec k x t = t := by
+theorem close_rec_fresh (k : ℕ) {x : Atom} {t : trm} (h : x ∉ fv t) : close_var_rec k x t = t := by
   induction t generalizing k with
   | bvar i => rfl
   | fvar y =>
@@ -253,7 +257,7 @@ theorem close_rec_fresh (k : ℕ) {x : Atom} {t : trm} (h : x ∉ fv t) : close_
 
 /-- Subst close var (§3.5), at every level. -/
 theorem subst_close_rec (k : ℕ) {x y : Atom} {u : trm} (t : trm) (hxy : x ≠ y)
-    (hy : y ∉ fv u) : subst x u (close_rec k y t) = close_rec k y (subst x u t) := by
+    (hy : y ∉ fv u) : subst x u (close_var_rec k y t) = close_var_rec k y (subst x u t) := by
   induction t generalizing k with
   | bvar i => rfl
   | fvar z =>
@@ -272,7 +276,7 @@ theorem subst_close_var {x y : Atom} {u : trm} (t : trm) (hxy : x ≠ y) (hy : y
 
 /-- Close var rename (§3.7), at every level. -/
 theorem close_rec_rename (k : ℕ) {x y : Atom} {t : trm} (hy : y ∉ fv t) :
-    close_rec k x t = close_rec k y (subst x (fvar y) t) := by
+    close_var_rec k x t = close_var_rec k y (subst x (fvar y) t) := by
   induction t generalizing k with
   | bvar i => rfl
   | fvar z =>
@@ -384,7 +388,7 @@ theorem open_rec_lc {u : trm} (h : lc u) (k : ℕ) (v : trm) : open_rec k v u = 
   open_rec_lc_at (lc_at_zero_of_lc h) (Nat.zero_le k)
 
 theorem open_close_rec {k : ℕ} {x : Atom} {t : trm} (h : lc_at k t) :
-    open_rec k (fvar x) (close_rec k x t) = t := by
+    open_rec k (fvar x) (close_var_rec k x t) = t := by
   induction t generalizing k with
   | bvar i =>
     simp at h
@@ -399,16 +403,18 @@ theorem open_close_var {x : Atom} {t : trm} (h : lc t) : close_var x t ^fvar x =
   open_close_rec (lc_at_zero_of_lc h)
 
 theorem lc_at_close_rec {k : ℕ} {x : Atom} {t : trm} (h : lc_at k t) :
-    lc_at (k + 1) (close_rec k x t) := by
+    lc_at (k + 1) (close_var_rec k x t) := by
   induction t generalizing k with
   | bvar i => simp at h ⊢; omega
   | fvar y => by_cases hy : x = y <;> simp [hy]
   | abs t ih => exact ih (k := k + 1) h
   | app t1 t2 ih1 ih2 => exact ⟨ih1 h.1, ih2 h.2⟩
 
-/-- Close var lc (§3.4): `lc t ⇒ body (\x t)`. -/
-theorem close_var_lc {t : trm} (x : Atom) (h : lc t) : body (close_var x t) :=
+/-- Arthur's `close_var_body`; the paper's close var lc (§3.4): `lc t ⇒ body (\x t)`. -/
+theorem close_var_body {t : trm} (x : Atom) (h : lc t) : body (close_var x t) :=
   (body_iff_lc_at _).2 (lc_at_close_rec (lc_at_zero_of_lc h))
+
+alias close_var_lc := close_var_body
 
 /-- Open var lc (§3.4): `body t ⇒ lc (t^x)`. -/
 theorem open_var_lc {t : trm} (h : body t) (x : Atom) : lc (t ^fvar x) :=
@@ -451,15 +457,17 @@ theorem subst_body {x : Atom} {t u : trm} (ht : body t) (hu : lc u) : body (subs
   rw [← lc_abs_iff_body] at ht ⊢
   exact subst_lc (t := abs t) ht hu
 
-/-- Open lc (§3.6): `body t ∧ lc u ⇒ lc (t^u)`. -/
-theorem open_lc {t u : trm} (ht : body t) (hu : lc u) : lc (t ^u) := by
+/-- Arthur's `open_term`; the paper's open lc (§3.6): `body t ∧ lc u ⇒ lc (t^u)`. -/
+theorem open_term {t u : trm} (ht : body t) (hu : lc u) : lc (t ^u) := by
   obtain ⟨x, hx⟩ := exists_fresh (fv t)
   rw [subst_intro u hx]
   exact subst_lc (open_var_lc ht x) hu
 
+alias open_lc := open_term
+
 /-- Subst as close open (§3.7), at every level, for a term closed at that level. -/
 theorem subst_as_close_open_rec {k : ℕ} (x : Atom) (u : trm) {t : trm} (h : lc_at k t) :
-    subst x u t = open_rec k u (close_rec k x t) := by
+    subst x u t = open_rec k u (close_var_rec k x t) := by
   induction t generalizing k with
   | bvar i =>
     simp at h
@@ -484,6 +492,32 @@ theorem subst_as_close_open_false :
   intro h
   have := h 0 (fvar 0) (bvar 0)
   simp [close_var, open_trm] at this
+
+/-! ## Arthur's statements (`Lambda_Infrastructure.v`, `BigStep_Infrastructure.v`)
+
+Arthur's names for lemmas above whose statements differ from the paper's in orientation or in
+the order of hypotheses; each is proved from the paper's version. -/
+
+/-- Arthur's `open_rec_term`: `term t → ∀ k, t = {k ~> u} t` (paper: `open_rec_lc`). -/
+theorem open_rec_term {t : trm} (u : trm) (h : term t) (k : ℕ) : t = open_rec k u t :=
+  (open_rec_lc h k u).symm
+
+/-- Arthur's `subst_term`: `term u → term t → term ([z ~> u] t)` (paper: `subst_lc`). -/
+theorem subst_term {t : trm} (z : Atom) {u : trm} (hu : term u) (ht : term t) :
+    term (subst z u t) :=
+  subst_lc ht hu
+
+/-- Arthur's `term_abs_to_body` (paper: `lc_abs_iff_body`, left to right). -/
+theorem term_abs_to_body {t1 : trm} (h : term (abs t1)) : body t1 :=
+  (lc_abs_iff_body t1).1 h
+
+/-- Arthur's `body_to_term_abs` (paper: `lc_abs_iff_body`, right to left). -/
+theorem body_to_term_abs {t1 : trm} (h : body t1) : term (abs t1) :=
+  (lc_abs_iff_body t1).2 h
+
+/-- Arthur's `close_var_open`: `term t → t = (close_var x t) ^ x` (paper: `open_close_var`). -/
+theorem close_var_open (x : Atom) {t : trm} (h : term t) : t = close_var x t ^ fvar x :=
+  (open_close_var h).symm
 
 /-! ## Regularity of full β-reduction (§4.5) -/
 

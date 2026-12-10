@@ -16,7 +16,7 @@ reduction rule's sets; the β case rewrites `t^u` to `[x → u](t^x)` with `subs
 -/
 import LocallyNameless.Models.STLC_Core.STLC_Core_Infrastructure
 
-namespace LN
+namespace LN.STLC_Core
 
 open trm
 
@@ -43,4 +43,4 @@ theorem preservation_for_full_reduction {E : env typ} {t t' : trm} {T : typ}
     | app_1 hs1 _ => exact typing.app (ih1 hs1) h2
     | app_2 _ hs2 => exact typing.app h1 (ih2 hs2)
 
-end LN
+end LN.STLC_Core

@@ -18,7 +18,7 @@ Mathlib `31ce06ea`, the revision CSLib `5d861be6` uses.
 
 `lake build` (2026-12-09, after all 11 families and the library consolidation were merged): 18,379
 jobs, 0 errors, 0 warnings, 0 `sorry`, 0 `axiom`. `#print axioms` for 23 main theorems across the 11
-families (`beta_church_rosser`, `equivalence_result`, `cpssmall_characterization`, and
+families (`beta_church_rosser`, `BigStep.equivalence_result`, `STLC_Core.cpssmall_characterization`, and
 `preservation_result`/`progress_result`, `cps_correctness`, `sub_transitivity`, `sub_narrowing`,
 `church_rosser_beta`, `subject_reduction_result`, `subject_reduction_star_result`,
 `typing_stability` in their family namespaces): `propext`, `Classical.choice`, `Quot.sound`.
@@ -43,18 +43,19 @@ Every declaration is in namespace `LN`; families with their own term syntax use 
 | 2 | `LocallyNameless/LibEnv.lean` | 1 | 451 | 56 | §5.3 | environments `env A`, TLC notation `x ~ v`, `E & F`; `dom`, `get`, `ok`, `binds`, `map`, `extends`, `singles`, `iter_push`, and TLC-named lemmas |
 | 3 | `LocallyNameless/LibList.lean` | 1 | 33 | 1 |  | `list_for_n` (TLC), `list_for_n_concat` |
 | 4 | `LocallyNameless/LibRelation.lean` | 1 | 63 | 0 |  | `star_`, `equiv_`, `iter_`, `simulated`, `confluence`, `church_rosser`, generic in the term type and a well-formedness predicate |
-| 5 | `LocallyNameless/Models/Lambda/` | 3 | 1,080 | 81 | §2.4–§4.5, §5.1–§5.2, §6.7–§6.8 | pure λ-calculus: terms, opening, closing, `lc`, substitution, the §3 lemmas, parallel reduction, Church–Rosser |
-| 6 | `LocallyNameless/Models/BigStep/` | 3 | 335 | 20 | §5.2 | big-step ⇔ call-by-value small-step (`equivalence_result`) |
-| 7 | `LocallyNameless/Models/STLC_Core/` | 6 | 621 | 30 | §5.3, §6.1–§6.4 | λ→: typing, weakening, substitution, preservation, progress; full-β preservation; cofinite ⇔ existential typing; safety, `cpssmall` |
-| 8 | `LocallyNameless/Models/STLC_Exn/` | 3 | 533 | 22 |  | λ→ with exceptions (own syntax) |
-| 9 | `LocallyNameless/Models/STLC_Data/` | 3 | 1,056 | 37 | §7 | λ→ with datatypes and pattern matching; multiple binders |
-| 10 | `LocallyNameless/Models/STLC_Ref/` | 4 | 868 | 24 |  | λ→ with references and a store |
-| 11 | `LocallyNameless/Models/CPS/` | 3 | 931 | 59 | §5.5, §6.9 | CPS transformation and `cps_correctness` |
-| 12 | `LocallyNameless/Models/Fsub/` | 4 | 1,952 | 88 | §5.4, §6.5 | System F<:, POPLmark 1A, preservation, progress |
-| 13 | `LocallyNameless/Models/CoC/` | 6 | 1,875 | 106 |  | Calculus of Constructions: Church–Rosser, conversion inversions, subject reduction |
-| 14 | `LocallyNameless/Models/ML/` | 3 | 2,260 | 87 | §7 | mini-ML: patterns, `let`, recursion, references, exceptions; preservation, progress |
-| 15 | `LocallyNameless/Models/ISK/` | 1 | 161 | 12 |  | I, S, K combinators: diamond of parallel reduction |
-| | Total | 43 | 12,356 | 639 | | |
+| 5 | `LocallyNameless/LibLN.lean` | 1 | 92 | 0 |  | TLC `LibLN.v` tactics: `gather_vars` (`HasFv`), `pick_fresh`, `apply_fresh`, `notin_solve` |
+| 6 | `LocallyNameless/Models/Lambda/` | 3 | 1,122 | 86 | §2.4–§4.5, §5.1–§5.2, §6.7–§6.8 | pure λ-calculus: terms, opening, closing, `term` (paper: `lc`), substitution, the §3 lemmas, parallel reduction, Church–Rosser |
+| 7 | `LocallyNameless/Models/BigStep/` | 3 | 363 | 21 | §5.2 | big-step ⇔ call-by-value small-step (`LN.BigStep.equivalence_result`, Arthur's names) |
+| 8 | `LocallyNameless/Models/STLC_Core/` | 6 | 646 | 31 | §5.3, §6.1–§6.4 | λ→: typing, weakening, substitution, preservation, progress; full-β preservation; cofinite ⇔ existential typing; safety, `cpssmall` |
+| 9 | `LocallyNameless/Models/STLC_Exn/` | 3 | 541 | 22 |  | λ→ with exceptions (own syntax) |
+| 10 | `LocallyNameless/Models/STLC_Data/` | 3 | 1,068 | 37 | §7 | λ→ with datatypes and pattern matching; multiple binders |
+| 11 | `LocallyNameless/Models/STLC_Ref/` | 4 | 881 | 24 |  | λ→ with references and a store |
+| 12 | `LocallyNameless/Models/CPS/` | 3 | 938 | 59 | §5.5, §6.9 | CPS transformation and `cps_correctness` |
+| 13 | `LocallyNameless/Models/Fsub/` | 4 | 1,952 | 88 | §5.4, §6.5 | System F<:, POPLmark 1A, preservation, progress |
+| 14 | `LocallyNameless/Models/CoC/` | 6 | 1,883 | 106 |  | Calculus of Constructions: Church–Rosser, conversion inversions, subject reduction |
+| 15 | `LocallyNameless/Models/ML/` | 3 | 2,285 | 87 | §7 | mini-ML: patterns, `let`, recursion, references, exceptions; preservation, progress |
+| 16 | `LocallyNameless/Models/ISK/` | 1 | 161 | 12 |  | I, S, K combinators: diamond of parallel reduction |
+| | Total | 44 | 12,616 | 646 | | |
 
 `STLC_Core` uses the terms, `value` and `cbv` of `Lambda`; unlike Arthur's
 `STLC_Core_Definitions.v`, it does not redefine them.
@@ -135,12 +136,13 @@ Differences in design:
 | 1 | subst as close open (§3.7): `[x → u] t = (\x t)^u`, stated with no hypothesis | False. Counterexample `t = bvar 0`: the left side is `bvar 0`, the right side is `u`. It holds under `lc t`. | `subst_as_close_open_false`; `subst_as_close_open` with `lc t` |
 | 2 | subst intro (§3.7), footnote 1: holds without `lc u` | Confirmed; proved without `lc u`. | `subst_intro` |
 | 3 | Arthur's `STLC_Core_Safety.v` assumes `Parameter cpssmall` and its characterization | Removed: `cpssmall` is an inductive judgment and the characterization is a theorem. | `cpssmall_characterization` |
-| 4 | Arthur's `red_all_to_through` (`Lambda_Infrastructure.v`) and `beta_reds_to_reds` (`BigStep_Equivalence.v`) | One hypothesis of each is unused (`red_regular R`; `value v`); kept, prefixed `_`, to match Arthur's statements. | `red_all_to_through`, `cbv_bigstep_to_bigstep` |
-| 5 | Arthur's `BigStep_*.v` reuse the names `beta`, `beta_star` for call-by-value reduction | Renamed to `cbv`, `cbv_star`; `beta` here is full β (paper §4.5). | `BigStep_Definitions.lean` |
+| 4 | Arthur's `red_all_to_through` (`Lambda_Infrastructure.v`) and `beta_reds_to_reds` (`BigStep_Equivalence.v`) | One hypothesis of each is unused (`red_regular R`; `value v`); kept, prefixed `_`, to match Arthur's statements. | `red_all_to_through`, `BigStep.beta_reds_to_reds` |
+| 5 | Arthur's `BigStep_*.v` reuse the names `beta`, `beta_star` for call-by-value reduction | Kept: the family is in `namespace LN.BigStep`, where `beta` is an `abbrev` of the paper's `cbv`; Lambda's `LN.beta` is full β (paper §4.5). | `BigStep_Definitions.lean` |
 | 6 | Arthur's `ML_Soundness.v` ends `typing_stability` with `Admitted` ("COQBUG") | True; proved by a 19-case induction on typing, so ML preservation has no unproved dependency. | `LN.ML.typing_stability` |
 | 7 | Arthur's `Parameter typ_exn` and `typ_exn_fresh` (`ML_Definitions.v`), `Parameter atm` (`STLC_Exn_Definitions.v`) | Became a parameter (`typ_exn`, `atm`) and a hypothesis (`typ_fv typ_exn = ∅`, needed only for preservation). | `LN.ML.preservation_result`, `LN.STLC_Exn` |
 | 8 | `close_var_fresh_ind` in a comment of `CPS_Infrastructure.v` ("todo: prove and use") | Proved at every level and used. | `LN.CPS.close_var_fresh_ind` |
 | 9 | All 461 in-scope Rocq lemmas | None is false as stated; several have unused hypotheses (`term u` in every `subst_intro`; listed in the family READMEs). | |
+| 10 | Names | Every name Arthur declares in an in-scope file exists in the Lean family under his name, except `open` (a Lean keyword), `relation` (Mathlib-style `Relation`), `fullred`/`fullred_regular` (identical to `beta`/`beta_regular`), and `open_rec_term_core`/`close_var_rec_open` (replaced by the `lc_at` route). The paper's names are `alias`es or `abbrev`s (`lc`, `open_lc`, `close_var_lc`, `bigstep`, …). Plan: `/home/milnes/projects/StochasticLambdaCalculus/plans/LocallyNameless-Arthur-Names.md`. | |
 
 ## Differences from the paper
 

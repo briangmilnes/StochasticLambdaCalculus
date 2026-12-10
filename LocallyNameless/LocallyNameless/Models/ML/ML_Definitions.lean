@@ -27,11 +27,11 @@ natural numbers with addition, pairs, sums, references with a store, and excepti
 | 19 | `opens_rec k us t` (`{k ~> us} t`)         | `opens_rec k us t`                            |
 | 20 | `opens t us` (`t ^^ us`), `open`           | `opens t us`; `open t u` is `opens t [u]`     |
 | 21 | `trm_fvars`, `t ^ xs`                      | `trm_fvars`, `t ^ xs`                         |
-| 22 | `term`                                     | `lc`                                          |
+| 22 | `term`                                     | `term` (paper's `lc` is an `abbrev`)          |
 | 23 | `bodys`                                    | `bodys`                                       |
 | 24 | `sto`, `sto_ok`                            | `sto := env trm`, `sto_ok`                    |
 | 25 | `value`, `fails`                           | `value`, `fails`                              |
-| 26 | `conf := trm * sto`, `red`, `c --> c'`     | `red t mu t' mu'` (the pair `(t, mu)` is two arguments) |
+| 26 | `conf := trm * sto`, `red`, `c --> c'`     | `conf := trm × sto`; `red t mu t' mu'` (the pair `(t, mu)` is two arguments) |
 | 27 | `env := LibEnv.env sch`                    | `env sch` of `LibEnv.lean`                    |
 | 28 | `phi`, `phi_ok`                            | `phi := env typ`, `phi_ok`                    |
 | 29 | `pat_typing`, `Us \= p ~: T`               | `pat_typing Us p T`                           |
@@ -260,29 +260,50 @@ instance : HPow trm (List Atom) trm := ⟨fun t xs => opens t (trm_fvars xs)⟩
 @[simp] theorem hpow_trm_eq (t : trm) (xs : List Atom) : t ^ xs = opens t (trm_fvars xs) := rfl
 
 /-- Arthur's `term`: locally closed pre-terms, with cofinite rules for the binders. -/
-inductive lc : trm → Prop
-  | var (x : Atom) : lc (.fvar x)
-  | abs {t1 : trm} (L : Finset Atom) : (∀ x ∉ L, lc (t1 ^ [x])) → lc (.abs t1)
+inductive term : trm → Prop
+  | var (x : Atom) : term (.fvar x)
+  | abs {t1 : trm} (L : Finset Atom) : (∀ x ∉ L, term (t1 ^ [x])) → term (.abs t1)
   | fix {t1 : trm} (L : Finset Atom) :
-      (∀ f x, fresh_names L 2 [x, f] → lc (t1 ^ [x, f])) → lc (.fix t1)
+      (∀ f x, fresh_names L 2 [x, f] → term (t1 ^ [x, f])) → term (.fix t1)
   | «let» {t1 t2 : trm} (L : Finset Atom) :
-      lc t1 → (∀ x ∉ L, lc (t2 ^ [x])) → lc (.«let» t1 t2)
+      term t1 → (∀ x ∉ L, term (t2 ^ [x])) → term (.«let» t1 t2)
   | «match» {t1 b t2 : trm} {p : pat} (L : Finset Atom) :
-      lc t1 → (∀ xs, fresh_names L (pat_arity p) xs → lc (b ^ xs)) → lc t2 →
-      lc (.«match» t1 p b t2)
-  | app {t1 t2 : trm} : lc t1 → lc t2 → lc (.app t1 t2)
-  | unit : lc .unit
-  | nat (n : ℕ) : lc (.nat n)
-  | add : lc .add
-  | pair {t1 t2 : trm} : lc t1 → lc t2 → lc (.pair t1 t2)
-  | inj1 {t1 : trm} : lc t1 → lc (.inj1 t1)
-  | inj2 {t1 : trm} : lc t1 → lc (.inj2 t1)
-  | loc (l : loc) : lc (.loc l)
-  | ref {t1 : trm} : lc t1 → lc (.ref t1)
-  | get {t1 : trm} : lc t1 → lc (.get t1)
-  | set {t1 t2 : trm} : lc t1 → lc t2 → lc (.set t1 t2)
-  | raise {t1 : trm} : lc t1 → lc (.raise t1)
-  | «catch» {t1 t2 : trm} : lc t1 → lc t2 → lc (.«catch» t1 t2)
+      term t1 → (∀ xs, fresh_names L (pat_arity p) xs → term (b ^ xs)) → term t2 →
+      term (.«match» t1 p b t2)
+  | app {t1 t2 : trm} : term t1 → term t2 → term (.app t1 t2)
+  | unit : term .unit
+  | nat (n : ℕ) : term (.nat n)
+  | add : term .add
+  | pair {t1 t2 : trm} : term t1 → term t2 → term (.pair t1 t2)
+  | inj1 {t1 : trm} : term t1 → term (.inj1 t1)
+  | inj2 {t1 : trm} : term t1 → term (.inj2 t1)
+  | loc (l : loc) : term (.loc l)
+  | ref {t1 : trm} : term t1 → term (.ref t1)
+  | get {t1 : trm} : term t1 → term (.get t1)
+  | set {t1 t2 : trm} : term t1 → term t2 → term (.set t1 t2)
+  | raise {t1 : trm} : term t1 → term (.raise t1)
+  | «catch» {t1 t2 : trm} : term t1 → term t2 → term (.«catch» t1 t2)
+
+/-- The paper's name for Arthur's `term` (locally closed, §3.3). -/
+abbrev lc := term
+alias lc.var := term.var
+alias lc.abs := term.abs
+alias lc.fix := term.fix
+alias lc.«let» := term.«let»
+alias lc.«match» := term.«match»
+alias lc.app := term.app
+alias lc.unit := term.unit
+alias lc.nat := term.nat
+alias lc.add := term.add
+alias lc.pair := term.pair
+alias lc.inj1 := term.inj1
+alias lc.inj2 := term.inj2
+alias lc.loc := term.loc
+alias lc.ref := term.ref
+alias lc.get := term.get
+alias lc.set := term.set
+alias lc.raise := term.raise
+alias lc.«catch» := term.«catch»
 
 /-- `bodys n t`: `t ^ xs` is locally closed for every list `xs` of `n` fresh names. -/
 def bodys (n : ℕ) (t : trm) : Prop :=
@@ -292,6 +313,10 @@ def bodys (n : ℕ) (t : trm) : Prop :=
 
 /-- Stores map locations to terms. -/
 abbrev sto := env trm
+
+/-- Arthur's `conf`: configurations, a term with a store. `red` takes the two components as
+separate arguments (`red t mu t' mu'`), so `conf` appears only in this name. -/
+abbrev conf := trm × sto
 
 /-- Well-formed stores: every stored term is locally closed. -/
 inductive sto_ok : sto → Prop

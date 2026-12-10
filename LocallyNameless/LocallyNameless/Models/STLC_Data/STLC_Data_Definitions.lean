@@ -15,7 +15,7 @@ matching: the definitions the statements of the main results mention. Arthur's c
 | 8  | `opens t us`, `t ^^ us`                | `opens t us`, `t ^ us` (`HPow trm (List trm) trm`) |
 | 9  | `open t u`                             | `opens t [u]`                                |
 | 10 | `trm_fvars`, `t ^ xs`                  | `trm_fvars`, `t ^ trm_fvars xs`              |
-| 11 | `term`                                 | `lc`                                         |
+| 11 | `term`                                 | `term` (paper's `lc` is an `abbrev`)         |
 | 12 | `bodys n t`                            | `bodys n t`                                  |
 | 13 | `env`                                  | `env typ` of `LibEnv.lean`                   |
 | 14 | TLC `iter_push`, `xs ~* Us`            | `iter_push xs Us` of `LibEnv.lean`           |
@@ -142,20 +142,32 @@ def trm_fvars (xs : List Atom) : List trm := xs.map fvar
 /-! ## Local closure -/
 
 /-- Arthur's `term`: locally closed pre-terms, with cofinite rules for the three binders. -/
-inductive lc : trm → Prop
-  | var (x : Atom) : lc (fvar x)
+inductive term : trm → Prop
+  | var (x : Atom) : term (fvar x)
   | abs {t1 : trm} (L : Finset Atom) :
-      (∀ x, fresh_names L 1 [x] → lc (t1 ^ trm_fvars [x])) → lc (abs t1)
+      (∀ x, fresh_names L 1 [x] → term (t1 ^ trm_fvars [x])) → term (abs t1)
   | fix {t1 : trm} (L : Finset Atom) :
-      (∀ x f, fresh_names L 2 [x, f] → lc (t1 ^ trm_fvars [x, f])) → lc (fix t1)
-  | app {t1 t2 : trm} : lc t1 → lc t2 → lc (app t1 t2)
+      (∀ x f, fresh_names L 2 [x, f] → term (t1 ^ trm_fvars [x, f])) → term (fix t1)
+  | app {t1 t2 : trm} : term t1 → term t2 → term (app t1 t2)
   | «match» {t1 : trm} {p : pat} {e t2 : trm} (L : Finset Atom) :
-      lc t1 → (∀ xs, fresh_names L (pat_arity p) xs → lc (e ^ trm_fvars xs)) → lc t2 →
-      lc (.match t1 p e t2)
-  | unit : lc unit
-  | pair {t1 t2 : trm} : lc t1 → lc t2 → lc (pair t1 t2)
-  | inj1 {t1 : trm} : lc t1 → lc (inj1 t1)
-  | inj2 {t1 : trm} : lc t1 → lc (inj2 t1)
+      term t1 → (∀ xs, fresh_names L (pat_arity p) xs → term (e ^ trm_fvars xs)) → term t2 →
+      term (.match t1 p e t2)
+  | unit : term unit
+  | pair {t1 t2 : trm} : term t1 → term t2 → term (pair t1 t2)
+  | inj1 {t1 : trm} : term t1 → term (inj1 t1)
+  | inj2 {t1 : trm} : term t1 → term (inj2 t1)
+
+/-- The paper's name for Arthur's `term` (locally closed, §3.3). -/
+abbrev lc := term
+alias lc.var := term.var
+alias lc.abs := term.abs
+alias lc.fix := term.fix
+alias lc.app := term.app
+alias lc.«match» := term.«match»
+alias lc.unit := term.unit
+alias lc.pair := term.pair
+alias lc.inj1 := term.inj1
+alias lc.inj2 := term.inj2
 
 /-- `bodys n t`: `t ^ xs` is locally closed for every list `xs` of `n` fresh names. -/
 def bodys (n : ℕ) (t : trm) : Prop :=

@@ -15,7 +15,7 @@ used only inside proofs and are in `Lambda_Infrastructure.lean`.
 | 2  | opening, recursive (§3.6)       | {k → u} t               | `open_rec k u t`              |
 | 3  | opening (§3.6)                  | t^u                     | `t ^ u` (`open_trm t u`)      |
 | 4  | variable opening (§3.1, §3.6)   | t^x ≡ t^(fvar x)        | `t ^ fvar x`                  |
-| 5  | local closure (§3.3)            | lc t                    | `lc t` (cofinite rule lc-abs) |
+| 5  | local closure (§3.3)            | lc t                    | Arthur's `term t`; the paper's name `lc` is an `abbrev` |
 | 6  | body (§3.4)                     | body t                  | `body t`                      |
 | 7  | full β-reduction (§4.5)         | t −→ t'                 | `beta`                        |
 | 8  | values (§5.1)                   | value t                 | `value`                       |
@@ -65,14 +65,21 @@ instance : HPow trm trm trm := ⟨open_trm⟩
 
 /-! ## Local closure (§3.3, §3.4) -/
 
-/-- `lc t`, with the cofinitely quantified rule lc-abs. -/
-inductive lc : trm → Prop
-  | var (x : Atom) : lc (fvar x)
-  | app {t1 t2 : trm} : lc t1 → lc t2 → lc (app t1 t2)
-  | abs {t : trm} (L : Finset Atom) : (∀ x ∉ L, lc (t ^ fvar x)) → lc (abs t)
+/-- Arthur's `term t`, the paper's `lc t` (locally closed), with the cofinitely quantified rule
+lc-abs. -/
+inductive term : trm → Prop
+  | var (x : Atom) : term (fvar x)
+  | app {t1 t2 : trm} : term t1 → term t2 → term (app t1 t2)
+  | abs {t : trm} (L : Finset Atom) : (∀ x ∉ L, term (t ^ fvar x)) → term (abs t)
+
+/-- The paper's name for `term` (§3.3). -/
+abbrev lc := term
+alias lc.var := term.var
+alias lc.app := term.app
+alias lc.abs := term.abs
 
 /-- `body t ≡ ∃ L, ∀ x ∉ L, lc (t^x)`. -/
-def body (t : trm) : Prop := ∃ L : Finset Atom, ∀ x ∉ L, lc (t ^ fvar x)
+def body (t : trm) : Prop := ∃ L : Finset Atom, ∀ x ∉ L, term (t ^ fvar x)
 
 /-! ## Full β-reduction (§4.5) -/
 
@@ -100,3 +107,5 @@ inductive beta_star : trm → trm → Prop
   | head {t t' t'' : trm} : beta t t' → beta_star t' t'' → beta_star t t''
 
 end LN
+
+

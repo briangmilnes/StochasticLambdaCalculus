@@ -2,6 +2,7 @@ import LocallyNameless.LibVar
 import LocallyNameless.LibEnv
 import LocallyNameless.LibList
 import LocallyNameless.LibRelation
+import LocallyNameless.LibLN
 import LocallyNameless.Models.Lambda.Lambda_Definitions
 import LocallyNameless.Models.Lambda.Lambda_Infrastructure
 import LocallyNameless.Models.Lambda.Lambda_ChurchRosser

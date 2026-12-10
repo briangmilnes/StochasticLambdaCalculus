@@ -11,7 +11,7 @@ July 2007).
 | 4 | `open_rec k u t`, `{k ~> u} t`        | `open_rec k u t`                       |
 | 5 | `open t u`, `t ^^ u`                  | `open_trm t u`, `t ^ u`                |
 | 6 | `t ^ x`                              | `t ^ fvar x`                           |
-| 7 | `term`                               | `lc`                                   |
+| 7 | `term`                               | `term` (paper's `lc` is an `abbrev`)   |
 | 8 | `env`                                | `env (typ atm)` of `LibEnv.lean`       |
 | 9 | `typing`, `E |= t ~: T`               | `typing E t T`                         |
 | 10 | `value`                             | `value`                                |
@@ -81,12 +81,20 @@ instance : HPow trm trm trm := ⟨open_trm⟩
 /-! ## Local closure -/
 
 /-- Arthur's `term`: locally closed pre-terms, with the cofinite rule for `abs`. -/
-inductive lc : trm → Prop
-  | var (x : Atom) : lc (fvar x)
-  | abs {t : trm} (L : Finset Atom) : (∀ x ∉ L, lc (t ^ fvar x)) → lc (abs t)
-  | app {t1 t2 : trm} : lc t1 → lc t2 → lc (app t1 t2)
-  | raise {t : trm} : lc t → lc (raise t)
-  | catch {t1 t2 : trm} : lc t1 → lc t2 → lc (.catch t1 t2)
+inductive term : trm → Prop
+  | var (x : Atom) : term (fvar x)
+  | abs {t : trm} (L : Finset Atom) : (∀ x ∉ L, term (t ^ fvar x)) → term (abs t)
+  | app {t1 t2 : trm} : term t1 → term t2 → term (app t1 t2)
+  | raise {t : trm} : term t → term (raise t)
+  | catch {t1 t2 : trm} : term t1 → term t2 → term (.catch t1 t2)
+
+/-- The paper's name for Arthur's `term` (locally closed, §3.3). -/
+abbrev lc := term
+alias lc.var := term.var
+alias lc.abs := term.abs
+alias lc.app := term.app
+alias lc.raise := term.raise
+alias lc.«catch» := term.«catch»
 
 /-! ## Typing -/
 

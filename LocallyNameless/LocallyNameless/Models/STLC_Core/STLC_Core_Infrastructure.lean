@@ -17,7 +17,7 @@ the cofinite set `L ∪ dom (E, F, G)` (§6.1) or `L ∪ {z}` (§6.2).
 import LocallyNameless.Models.STLC_Core.STLC_Core_Definitions
 import LocallyNameless.Models.Lambda.Lambda_Infrastructure
 
-namespace LN
+namespace LN.STLC_Core
 
 open trm
 
@@ -84,4 +84,9 @@ theorem typing_subst {E : env typ} {z : Atom} {U T : typ} {t u : trm}
     (h : typing (E & z ~ U) t T) (hu : typing E u U) : typing E (subst z u t) T :=
   typing_subst_mid (F := []) h hu
 
-end LN
+/-- Arthur's `red_regular` (`STLC_Core_Infrastructure.v`): call-by-value reduction relates
+locally closed terms. -/
+theorem red_regular {e e' : trm} (h : red e e') : term e ∧ term e' :=
+  cbv_regular h
+
+end LN.STLC_Core

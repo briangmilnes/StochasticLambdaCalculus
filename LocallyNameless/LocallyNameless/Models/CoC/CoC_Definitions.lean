@@ -12,7 +12,7 @@ index 0 in their second argument only.
 | 2  | `open_rec k u t`, `{k ~> u} t`              | `open_rec k u t`                       |
 | 3  | `open t u`, `t ^^ u`                        | `open_trm t u`, `t ^ u`                |
 | 4  | `t ^ x`                                    | `t ^ fvar x`                           |
-| 5  | `term`                                     | `lc` (constructors `lc.var` … `lc.prod`) |
+| 5  | `term`                                     | `term` (constructors `term.var` … `term.prod`; paper's `lc` is an `abbrev`) |
 | 6  | `body`                                     | `body`                                 |
 | 7  | `relation`                                 | `Relation trm` (`LibRelation.lean`)    |
 | 8  | `beta` (`beta_red` … `beta_prod2`)          | `beta` (`.red`, `.app1`, `.app2`, `.abs1`, `.abs2`, `.prod1`, `.prod2`) |
@@ -72,14 +72,22 @@ instance : HPow trm trm trm := ⟨open_trm⟩
 /-! ## Terms as locally closed pre-terms -/
 
 /-- Arthur's `term`, with cofinite rules for the two binders. -/
-inductive lc : trm → Prop
-  | var (x : Atom) : lc (fvar x)
-  | app {t1 t2 : trm} : lc t1 → lc t2 → lc (app t1 t2)
-  | type (n : ℕ) : lc (.type n)
+inductive term : trm → Prop
+  | var (x : Atom) : term (fvar x)
+  | app {t1 t2 : trm} : term t1 → term t2 → term (app t1 t2)
+  | type (n : ℕ) : term (.type n)
   | abs {t1 t2 : trm} (L : Finset Atom) :
-      lc t1 → (∀ x ∉ L, lc (t2 ^ fvar x)) → lc (.abs t1 t2)
+      term t1 → (∀ x ∉ L, term (t2 ^ fvar x)) → term (.abs t1 t2)
   | prod {t1 t2 : trm} (L : Finset Atom) :
-      lc t1 → (∀ x ∉ L, lc (t2 ^ fvar x)) → lc (.prod t1 t2)
+      term t1 → (∀ x ∉ L, term (t2 ^ fvar x)) → term (.prod t1 t2)
+
+/-- The paper's name for Arthur's `term` (locally closed, §3.3). -/
+abbrev lc := term
+alias lc.var := term.var
+alias lc.app := term.app
+alias lc.type := term.type
+alias lc.abs := term.abs
+alias lc.prod := term.prod
 
 /-- The body of a binder. -/
 def body (t : trm) : Prop := ∃ L : Finset Atom, ∀ x ∉ L, lc (t ^ fvar x)

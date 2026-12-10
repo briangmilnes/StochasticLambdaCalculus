@@ -12,7 +12,7 @@ and soundness through a cps-small-step judgment. Arthur's counterpart is
 | 4  | `safe` (def)                               | `safe`                                     |                            |
 | 5  | `safe_iff`                                 | `safe_iff`                                 | classical (`by_cases`)     |
 | 6  | `soundness` (def)                          | `soundness`                                |                            |
-| 7  | `preservation`, `progress` (defs, `STLC_Core_Soundness.v`) | `preservation_stmt`, `progress_stmt` | Lean's `preservation`, `progress` are the theorems |
+| 7  | `preservation`, `progress` (defs) | `preservation`, `progress` | in `STLC_Core_Definitions.lean` |
 | 8  | `preservation_for_empty` (def)             | `preservation_for_empty`                   |                            |
 | 9  | `preservation_for_empty_of_preservation`   | `preservation_for_empty_of_preservation`   |                            |
 | 10 | `soundness_of_preservation_and_progress`   | `soundness_of_preservation_and_progress`   |                            |
@@ -41,7 +41,7 @@ which Arthur's file does not prove either.
 -/
 import LocallyNameless.Models.STLC_Core.STLC_Core_Soundness
 
-namespace LN
+namespace LN.STLC_Core
 
 open trm
 
@@ -79,20 +79,14 @@ theorem safe_iff (t : trm) :
 /-- Type soundness: every closed well-typed term is safe. -/
 def soundness : Prop := ∀ t T, typing [] t T → safe t
 
-/-- Arthur's `preservation` statement (`STLC_Core_Soundness.v`). -/
-def preservation_stmt : Prop := ∀ E t t' T, typing E t T → cbv t t' → typing E t' T
-
-/-- Arthur's `progress` statement (`STLC_Core_Soundness.v`). -/
-def progress_stmt : Prop := ∀ t T, typing [] t T → value t ∨ ∃ t', cbv t t'
-
 /-- Preservation restricted to the empty environment. -/
 def preservation_for_empty : Prop := ∀ t t' T, typing [] t T → cbv t t' → typing [] t' T
 
-theorem preservation_for_empty_of_preservation (Pre : preservation_stmt) :
+theorem preservation_for_empty_of_preservation (Pre : preservation) :
     preservation_for_empty :=
   fun t t' T HT HR => Pre [] t t' T HT HR
 
-theorem soundness_of_preservation_and_progress (Pre : preservation_stmt) (Pro : progress_stmt) :
+theorem soundness_of_preservation_and_progress (Pre : preservation) (Pro : progress) :
     soundness := by
   intro t T HT
   rw [safe_iff]
@@ -101,10 +95,10 @@ theorem soundness_of_preservation_and_progress (Pre : preservation_stmt) (Pro : 
   | here _ => exact Pro _ T HT
   | trans hs _ ih => exact ih T (Pre [] _ _ T HT hs)
 
-/-- Both hypotheses hold (`preservation`, `progress` of `STLC_Core_Soundness.lean`). -/
+/-- Both hypotheses hold (`preservation_result`, `progress_result` of
+`STLC_Core_Soundness.lean`). -/
 theorem soundness_result : soundness :=
-  soundness_of_preservation_and_progress (fun _ _ _ _ h hs => preservation h hs)
-    (fun _ _ h => progress h)
+  soundness_of_preservation_and_progress preservation_result progress_result
 
 /-! ## Deterministic languages -/
 
@@ -122,7 +116,7 @@ theorem red_value_inv {t t' : trm} (hs : cbv t t') : ¬ value t := by
   cases hs
 
 theorem combined_deterministic_soundness_inv (Com : combined_deterministic_soundness)
-    (Det : deterministic) : preservation_for_empty ∧ progress_stmt := by
+    (Det : deterministic) : preservation_for_empty ∧ progress := by
   refine ⟨fun t t' T HT HR => ?_, fun t T HT => ?_⟩
   · rcases Com t T HT with HV | ⟨t'', HR', HT'⟩
     · exact (red_value_inv HR HV).elim
@@ -225,8 +219,8 @@ theorem soundness_of_cpssmall_soundness (Sou : cpssmall_soundness) : soundness :
 `preservation`. -/
 theorem cpssmall_soundness_result : cpssmall_soundness := by
   intro t T HT
-  rcases progress HT with hv | hs
+  rcases progress_result _ _ HT with hv | hs
   · exact Or.inl hv
-  · exact Or.inr ((cpssmall_characterization _ _).2 ⟨hs, fun _ h => preservation HT h⟩)
+  · exact Or.inr ((cpssmall_characterization _ _).2 ⟨hs, fun _ h => preservation_result _ _ _ _ HT h⟩)
 
-end LN
+end LN.STLC_Core

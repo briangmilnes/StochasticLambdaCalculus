@@ -15,7 +15,7 @@ for constants. So the whole family has its own syntax, in `namespace LN.CPS`.
 | 5  | `t ^ x`                                    | `t ^ fvar x`                           | |
 | 6  | `close_var_rec k z t`                      | `close_var_rec k z t`                  | |
 | 7  | `close_var z t`                            | `close_var z t`                        | |
-| 8  | `term`                                     | `lc`                                   | |
+| 8  | `term`                                     | `term` (paper's `lc` is an `abbrev`)   | |
 | 9  | `body`                                     | `body`                                 | |
 | 10 | `fv`                                       | `fv : trm → Finset Atom`               | |
 | 11 | `subst z u t`, `[z ~> u] t`                | `subst z u t`                          | |
@@ -103,11 +103,18 @@ def close_var (z : Atom) (t : trm) : trm := close_var_rec 0 z t
 /-! ## Local closure -/
 
 /-- Arthur's `term`: locally closed pre-terms, with the cofinite rule for `abs`. -/
-inductive lc : trm → Prop
-  | var (x : Atom) : lc (fvar x)
-  | cst (n : ℕ) : lc (cst n)
-  | app {t1 t2 : trm} : lc t1 → lc t2 → lc (app t1 t2)
-  | abs {t1 : trm} (L : Finset Atom) : (∀ x ∉ L, lc (t1 ^ fvar x)) → lc (abs t1)
+inductive term : trm → Prop
+  | var (x : Atom) : term (fvar x)
+  | cst (n : ℕ) : term (cst n)
+  | app {t1 t2 : trm} : term t1 → term t2 → term (app t1 t2)
+  | abs {t1 : trm} (L : Finset Atom) : (∀ x ∉ L, term (t1 ^ fvar x)) → term (abs t1)
+
+/-- The paper's name for Arthur's `term` (locally closed, §3.3). -/
+abbrev lc := term
+alias lc.var := term.var
+alias lc.cst := term.cst
+alias lc.app := term.app
+alias lc.abs := term.abs
 
 /-- The body of an abstraction. -/
 def body (t : trm) : Prop := ∃ L : Finset Atom, ∀ x ∉ L, lc (t ^ fvar x)

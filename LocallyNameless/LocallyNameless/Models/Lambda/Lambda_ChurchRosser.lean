@@ -42,14 +42,18 @@ Differences from Arthur:
    whereas Arthur's needs `term u` and takes it from regularity.
 2. Arthur's `beta_star_abs` generalises the opened terms inside one proof (`gen_eq`); the
    Lean proof states that induction as the separate lemma `beta_star_abs_core`.
-3. Arthur's `Hint Extern` calls of `apply_fresh` are explicit `exists_fresh` calls on a
-   hand-written finite set; no tactics are defined.
+3. Arthur's `pick_fresh`, `apply_fresh` and `notin_solve` are the `LibLN.lean` tactics of the
+   same names; the cofinite sets are gathered from the context, as TLC's `gather_vars` does.
 -/
 import LocallyNameless.Models.Lambda.Lambda_Infrastructure
+import LocallyNameless.LibLN
 
 namespace LN
 
 open trm
+
+/-- Makes Lambda terms visible to `pick_fresh` and `apply_fresh` (TLC `gather_vars`). -/
+instance : HasFv trm := ⟨fv⟩
 
 /-! ## Relations between the properties of relations -/
 
@@ -79,10 +83,10 @@ theorem beta_red_out : red_out beta := by
   | app_1 _ h2 ih => exact beta.app_1 ih (subst_lc h2 hu)
   | app_2 h1 _ ih => exact beta.app_2 (subst_lc h1 hu) ih
   | @abs t t' L _ ih =>
-    refine beta.abs (L ∪ {x}) fun y hy => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
-    rw [← subst_open_var t (Ne.symm hy.2) hu, ← subst_open_var t' (Ne.symm hy.2) hu]
-    exact ih y hy.1
+    apply_fresh beta.abs as y
+    have hxy : x ≠ y := by notin_solve
+    rw [← subst_open_var t hxy hu, ← subst_open_var t' hxy hu]
+    exact ih y (by notin_solve)
 
 theorem beta_red_rename : red_rename beta := red_out_to_rename beta_red_out
 
@@ -124,9 +128,8 @@ theorem beta_star_abs_core {x : Atom} {u u' : trm} (h : star_ lc beta u u') :
 theorem beta_star_abs {t1 t1' : trm} (L : Finset Atom)
     (h : ∀ x ∉ L, star_ lc beta (t1 ^ fvar x) (t1' ^ fvar x)) :
     star_ lc beta (abs t1) (abs t1') := by
-  obtain ⟨x, hx⟩ := exists_fresh (L ∪ fv t1 ∪ fv t1')
-  simp only [Finset.mem_union, not_or] at hx
-  exact beta_star_abs_core (h x hx.1.1) t1 t1' hx.1.2 hx.2 rfl rfl
+  pick_fresh x
+  exact beta_star_abs_core (h x (by notin_solve)) t1 t1' (by notin_solve) (by notin_solve) rfl rfl
 
 theorem beta_star_red_in : red_in (star_ lc beta) := by
   intro t x u u' ht hu
@@ -140,10 +143,10 @@ theorem beta_star_red_in : red_in (star_ lc beta) := by
   | @app t1 t2 h1 h2 ih1 ih2 =>
     exact star_.trans (beta_star_app1 ih1 (subst_lc h2 hlu)) (beta_star_app2 ih2 (subst_lc h1 hlu'))
   | @abs t L _ ih =>
-    refine beta_star_abs (L ∪ {x}) fun y hy => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
-    rw [← subst_open_var t (Ne.symm hy.2) hlu, ← subst_open_var t (Ne.symm hy.2) hlu']
-    exact ih y hy.1
+    apply_fresh beta_star_abs as y
+    have hxy : x ≠ y := by notin_solve
+    rw [← subst_open_var t hxy hlu, ← subst_open_var t hxy hlu']
+    exact ih y (by notin_solve)
 
 theorem beta_star_red_all : red_all (star_ lc beta) := by
   intro x t t' h
@@ -175,17 +178,18 @@ theorem para_red_all : red_all para := by
     intro u u' hu
     obtain ⟨hlu, hlu'⟩ := para_regular hu
     rw [subst_open hlu']
-    refine para.reduce (L ∪ {x}) (fun y hy => ?_) (ih2 u u' hu)
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
-    rw [← subst_open_var t1 (Ne.symm hy.2) hlu, ← subst_open_var t1' (Ne.symm hy.2) hlu']
-    exact ih1 y hy.1 u u' hu
+    apply_fresh para.reduce as y
+    · have hxy : x ≠ y := by notin_solve
+      rw [← subst_open_var t1 hxy hlu, ← subst_open_var t1' hxy hlu']
+      exact ih1 y (by notin_solve) u u' hu
+    · exact ih2 u u' hu
   | @abs t t' L _ ih =>
     intro u u' hu
     obtain ⟨hlu, hlu'⟩ := para_regular hu
-    refine para.abs (L ∪ {x}) fun y hy => ?_
-    simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hy
-    rw [← subst_open_var t (Ne.symm hy.2) hlu, ← subst_open_var t' (Ne.symm hy.2) hlu']
-    exact ih y hy.1 u u' hu
+    apply_fresh para.abs as y
+    have hxy : x ≠ y := by notin_solve
+    rw [← subst_open_var t hxy hlu, ← subst_open_var t' hxy hlu']
+    exact ih y (by notin_solve) u u' hu
   | app _ _ ih1 ih2 => exact fun u u' hu => para.app (ih1 u u' hu) (ih2 u u' hu)
 
 theorem para_red_refl : red_refl para := by
@@ -224,33 +228,29 @@ theorem para_confluence : confluence para := by
     | @reduce _ t1'' _ t2'' L' h1 h2 =>
       -- case red / red
       obtain ⟨u2, hu2a, hu2b⟩ := ih2 _ h2
-      obtain ⟨x, hx⟩ := exists_fresh (L ∪ L' ∪ fv t1' ∪ fv t1'')
-      simp only [Finset.mem_union, not_or] at hx
-      obtain ⟨u1x, hu1a, hu1b⟩ := ih1 x hx.1.1.1 _ (h1 x hx.1.1.2)
+      pick_fresh x
+      obtain ⟨u1x, hu1a, hu1b⟩ := ih1 x (by notin_solve) _ (h1 x (by notin_solve))
       obtain ⟨u1, rfl, _, hxu1⟩ := close_var_spec x (para_regular hu1a).2
-      exact ⟨u1 ^ u2, para_red_through x _ _ _ _ hx.1.2 hxu1 hu1a hu2a,
-        para_red_through x _ _ _ _ hx.2 hxu1 hu1b hu2b⟩
+      exact ⟨u1 ^ u2, para_red_through x _ _ _ _ (by notin_solve) hxu1 hu1a hu2a,
+        para_red_through x _ _ _ _ (by notin_solve) hxu1 hu1b hu2b⟩
     | @app _ T1 _ t2'' hT1 h2 =>
       -- case red / app
       obtain ⟨u2, hu2a, hu2b⟩ := ih2 _ h2
       obtain ⟨L2, t1x, rfl, ht1x⟩ := para_abs_inv hT1
-      obtain ⟨x, hx⟩ := exists_fresh (L ∪ L2 ∪ fv t1' ∪ fv t1x)
-      simp only [Finset.mem_union, not_or] at hx
-      obtain ⟨u1x, hu1a, hu1b⟩ := ih1 x hx.1.1.1 _ (ht1x x hx.1.1.2)
+      pick_fresh x
+      obtain ⟨u1x, hu1a, hu1b⟩ := ih1 x (by notin_solve) _ (ht1x x (by notin_solve))
       obtain ⟨u1, rfl, _, hxu1⟩ := close_var_spec x (para_regular hu1a).2
-      refine ⟨u1 ^ u2, para_red_through x _ _ _ _ hx.1.2 hxu1 hu1a hu2a, ?_⟩
-      exact para.reduce (fv t1x ∪ fv u1)
-        (fun y _ => para_red_rename x _ _ y hx.2 hxu1 hu1b) hu2b
+      refine ⟨u1 ^ u2, para_red_through x _ _ _ _ (by notin_solve) hxu1 hu1a hu2a, ?_⟩
+      exact para.reduce ∅ (fun y _ => para_red_rename x _ _ y (by notin_solve) hxu1 hu1b) hu2b
   | @abs t t' L _ ih =>
     intro HT
     cases HT with
     | @abs _ t'' L' h =>
-      obtain ⟨x, hx⟩ := exists_fresh (L ∪ L' ∪ fv t' ∪ fv t'')
-      simp only [Finset.mem_union, not_or] at hx
-      obtain ⟨px, hpa, hpb⟩ := ih x hx.1.1.1 _ (h x hx.1.1.2)
+      pick_fresh x
+      obtain ⟨px, hpa, hpb⟩ := ih x (by notin_solve) _ (h x (by notin_solve))
       obtain ⟨p, rfl, _, hxp⟩ := close_var_spec x (para_regular hpa).2
-      exact ⟨abs p, para.abs ∅ fun y _ => para_red_rename x _ _ y hx.1.2 hxp hpa,
-        para.abs ∅ fun y _ => para_red_rename x _ _ y hx.2 hxp hpb⟩
+      exact ⟨abs p, para.abs ∅ fun y _ => para_red_rename x _ _ y (by notin_solve) hxp hpa,
+        para.abs ∅ fun y _ => para_red_rename x _ _ y (by notin_solve) hxp hpb⟩
   | @app t1 t1' t2 t2' HS1 _ ih1 ih2 =>
     intro HT
     cases HT with
@@ -261,9 +261,9 @@ theorem para_confluence : confluence para := by
       obtain ⟨u1x, hu1a, hu1b⟩ := ih1 _ (para.abs L h1)
       obtain ⟨L1, u1, rfl, hu1⟩ := para_abs_inv hu1b
       obtain ⟨L0, _, hL0⟩ := para_abs_inv hu1a
-      obtain ⟨x, hx⟩ := exists_fresh (L1 ∪ fv t1'0 ∪ fv u1)
-      simp only [Finset.mem_union, not_or] at hx
-      refine ⟨u1 ^ u2, ?_, para_red_through x _ _ _ _ hx.1.2 hx.2 (hu1 x hx.1.1) hu2b⟩
+      pick_fresh x
+      refine ⟨u1 ^ u2, ?_, para_red_through x _ _ _ _ (by notin_solve) (by notin_solve)
+        (hu1 x (by notin_solve)) hu2b⟩
       cases hu1a with
       | abs L0' h => exact para.reduce L0' h hu2a
     | app h1 h2 =>
@@ -325,11 +325,10 @@ theorem para_iter_to_beta_star : simulated (iter_ para) (star_ lc beta) := by
     induction h with
     | var x => exact star_.refl (lc.var x)
     | @reduce t1 t1' t2 t2' L h1 h2 ih1 ih2 =>
-      obtain ⟨x, hx⟩ := exists_fresh (L ∪ fv t1 ∪ fv t1')
-      simp only [Finset.mem_union, not_or] at hx
+      pick_fresh x
       have hb : body t1 := ⟨L, fun y hy => (para_regular (h1 y hy)).1⟩
       exact star_.trans (star_.step (beta.reduce hb (para_regular h2).1))
-        (beta_star_red_through x _ _ _ _ hx.1.2 hx.2 (ih1 x hx.1.1) ih2)
+        (beta_star_red_through x _ _ _ _ (by notin_solve) (by notin_solve) (ih1 x (by notin_solve)) ih2)
     | abs L _ ih => exact beta_star_abs L ih
     | app h1 h2 ih1 ih2 =>
       exact star_.trans (beta_star_app1 ih1 (para_regular h2).1)

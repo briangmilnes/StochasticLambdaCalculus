@@ -11,7 +11,7 @@ July 2007).
 | 4  | `open_rec k u t`, `{k ~> u} t`             | `open_rec k u t`                            |
 | 5  | `open t u`, `t ^^ u`                       | `open_trm t u`, `t ^ u`                     |
 | 6  | `t ^ x`                                    | `t ^ fvar x`                                |
-| 7  | `term`                                     | `lc`                                        |
+| 7  | `term`                                     | `term` (paper's `lc` is an `abbrev`)        |
 | 8  | `sto := LibEnv.env trm`                    | `sto := env trm` of `LibEnv.lean`           |
 | 9  | `phi := LibEnv.env typ`                    | `phi := env typ` of `LibEnv.lean`           |
 | 10 | `sto_ok`                                   | `sto_ok`                                    |
@@ -104,17 +104,30 @@ instance : HPow trm trm trm := ⟨open_trm⟩
 /-! ## Local closure -/
 
 /-- Arthur's `term`: locally closed pre-terms, with the cofinite rule for `abs`. -/
-inductive lc : trm → Prop
-  | var (x : Atom) : lc (fvar x)
-  | abs {t : trm} (L : Finset Atom) : (∀ x ∉ L, lc (t ^ fvar x)) → lc (abs t)
-  | app {t1 t2 : trm} : lc t1 → lc t2 → lc (app t1 t2)
-  | unit : lc .unit
-  | int (n : ℕ) : lc (.int n)
-  | loc (l : STLC_Ref.loc) : lc (.loc l)
-  | ref {t : trm} : lc t → lc (.ref t)
-  | get {t : trm} : lc t → lc (.get t)
-  | set {t1 t2 : trm} : lc t1 → lc t2 → lc (.set t1 t2)
-  | rand {t : trm} : lc t → lc (.rand t)
+inductive term : trm → Prop
+  | var (x : Atom) : term (fvar x)
+  | abs {t : trm} (L : Finset Atom) : (∀ x ∉ L, term (t ^ fvar x)) → term (abs t)
+  | app {t1 t2 : trm} : term t1 → term t2 → term (app t1 t2)
+  | unit : term .unit
+  | int (n : ℕ) : term (.int n)
+  | loc (l : STLC_Ref.loc) : term (.loc l)
+  | ref {t : trm} : term t → term (.ref t)
+  | get {t : trm} : term t → term (.get t)
+  | set {t1 t2 : trm} : term t1 → term t2 → term (.set t1 t2)
+  | rand {t : trm} : term t → term (.rand t)
+
+/-- The paper's name for Arthur's `term` (locally closed, §3.3). -/
+abbrev lc := term
+alias lc.var := term.var
+alias lc.abs := term.abs
+alias lc.app := term.app
+alias lc.unit := term.unit
+alias lc.int := term.int
+alias lc.loc := term.loc
+alias lc.ref := term.ref
+alias lc.get := term.get
+alias lc.set := term.set
+alias lc.rand := term.rand
 
 /-! ## Stores and store typings -/
 
