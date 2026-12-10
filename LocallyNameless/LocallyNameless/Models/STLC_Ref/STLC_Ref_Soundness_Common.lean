@@ -1,9 +1,9 @@
 /-
-Safety for the simply-typed λ-calculus with references: the lemmas shared by Arthur's
-small-step and omni-semantics soundness proofs. Arthur's counterpart is
-`ln/STLC_Ref_Soundness_Common.v` (Charguéraud, Dec 2023).
+Safety for the simply-typed λ-calculus with references: the lemmas shared by the
+small-step and omni-semantics soundness proofs of Charguéraud's Rocq development. The counterpart
+is `ln/STLC_Ref_Soundness_Common.v` (Dec 2023).
 
-| # | Arthur (Rocq)          | Lean                   | Statement |
+| # | Rocq                   | Lean                   | Statement |
 | - | ---------------------- | ---------------------- | --------- |
 | 1 | `typing_weaken`        | `typing_weaken`        | E, G ! Y ⊢ t : T ∧ ok (E, F, G) ⇒ E, F, G ! Y ⊢ t : T |
 | 2 | `typing_subst`         | `typing_subst`         | E, z : U, F ! Y ⊢ t : T ∧ E ! Y ⊢ u : U ⇒ E, F ! Y ⊢ [z ~> u] t : T |

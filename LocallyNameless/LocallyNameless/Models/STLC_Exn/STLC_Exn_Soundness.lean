@@ -1,9 +1,9 @@
 /-
 Safety for the simply-typed λ-calculus with exceptions: weakening, substitution, and the
-type-soundness results. Arthur's counterpart is `ln/STLC_Exn_Soundness.v` (Charguéraud,
-July 2007).
+type-soundness results. The counterpart in Charguéraud's Rocq development is
+`ln/STLC_Exn_Soundness.v` (July 2007).
 
-| # | Arthur (Rocq)          | Lean                   | Statement |
+| # | Rocq                   | Lean                   | Statement |
 | - | ---------------------- | ---------------------- | --------- |
 | 1 | `typing_weaken`        | `typing_weaken`        | E, G ⊢ t : T ∧ ok (E, F, G) ⇒ E, F, G ⊢ t : T |
 | 2 | `typing_subst`         | `typing_subst`         | E, z : U, F ⊢ t : T ∧ E ⊢ u : U ⇒ E, F ⊢ [z ~> u] t : T |

@@ -1,9 +1,9 @@
 /-
 Safety for the simply-typed λ-calculus with references: the definitions the statements of the
-main results mention. Arthur's counterpart is `ln/STLC_Ref_Definitions.v` (Charguéraud,
-July 2007).
+main results mention. The counterpart in Charguéraud's Rocq development is
+`ln/STLC_Ref_Definitions.v` (July 2007).
 
-| #  | Arthur (Rocq)                              | Lean                                        |
+| #  | Rocq                                       | Lean                                        |
 | -- | ------------------------------------------ | ------------------------------------------- |
 | 1  | `typ` (`typ_var` … `typ_unit`)             | `typ` (`.var`, `.arrow`, `.ref`, `.int`, `.unit`) |
 | 2  | `loc := var`                               | `loc := Atom`                               |
@@ -29,16 +29,16 @@ July 2007).
 | 22 | `soundness`                                | `soundness`                                 |
 
 Store representation. Stores `sto` and store typings `phi` are `LibEnv.lean`'s association
-lists `env A = List (Atom × A)`, exactly Arthur's `LibEnv.env trm` and `LibEnv.env typ`.
+lists `env A = List (Atom × A)`, exactly the Rocq `LibEnv.env trm` and `LibEnv.env typ`.
 Locations are atoms. `binds l t mu` reads the most recent binding of `l`, so `red_set`, which
-pushes `l ~ t2` without removing the old binding, overwrites by shadowing, as in Arthur's
+pushes `l ~ t2` without removing the old binding, overwrites by shadowing, as in the Rocq
 development; `sto_ok` therefore does not require distinct keys, only locally closed contents.
 `l # mu` is `l ∉ dom mu`.
 
-Everything is in `namespace LN.STLC_Ref`. Arthur's rule names become constructor names:
+Everything is in `namespace LN.STLC_Ref`. The Rocq rule names become constructor names:
 `red_beta` is `red.beta`, `term_loc` is `lc.loc`, and so on. The constructor `trm.get` has
 the same short name as `LN.get` of `LibEnv.lean`, so it is always written `.get` or
-`trm.get`. Arthur's side condition `0 <= m < max 1 n` of `red_rand` is `m < max 1 n` on `ℕ`.
+`trm.get`. The Rocq side condition `0 <= m < max 1 n` of `red_rand` is `m < max 1 n` on `ℕ`.
 -/
 import LocallyNameless.LibEnv
 
@@ -96,14 +96,14 @@ open trm
 /-- `t ^^ u ≡ {0 ~> u} t`. -/
 def open_trm (t u : trm) : trm := open_rec 0 u t
 
-/-- `t ^ u` is opening; Arthur's `t ^ x` is `t ^ fvar x`. -/
+/-- `t ^ u` is opening; the Rocq notation `t ^ x` is `t ^ fvar x`. -/
 instance : HPow trm trm trm := ⟨open_trm⟩
 
 @[simp] theorem hpow_eq_open_trm (t u : trm) : t ^ u = open_trm t u := rfl
 
 /-! ## Local closure -/
 
-/-- Arthur's `term`: locally closed pre-terms, with the cofinite rule for `abs`. -/
+/-- The Rocq name `term`: locally closed pre-terms, with the cofinite rule for `abs`. -/
 inductive term : trm → Prop
   | var (x : Atom) : term (fvar x)
   | abs {t : trm} (L : Finset Atom) : (∀ x ∉ L, term (t ^ fvar x)) → term (abs t)
@@ -116,7 +116,7 @@ inductive term : trm → Prop
   | set {t1 t2 : trm} : term t1 → term t2 → term (.set t1 t2)
   | rand {t : trm} : term t → term (.rand t)
 
-/-- The paper's name for Arthur's `term` (locally closed, §3.3). -/
+/-- The paper's name for the Rocq development's `term` (locally closed, §3.3). -/
 abbrev lc := term
 alias lc.var := term.var
 alias lc.abs := term.abs

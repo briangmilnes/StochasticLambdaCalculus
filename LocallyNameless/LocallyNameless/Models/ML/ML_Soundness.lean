@@ -1,14 +1,15 @@
 /-
 Preservation and progress for mini-ML: type substitution, weakening, term substitution,
-pattern matching, store typing, and the type-soundness results. Arthur's counterpart is
-`ln/ML_Soundness.v` (Charguéraud, July 2007).
+pattern matching, store typing, and the type-soundness results. The counterpart in
+Charguéraud's Rocq development is `ln/ML_Soundness.v` (July 2007).
 
-Definitions: Arthur's `has_scheme_vars` and `has_scheme` are `has_scheme_vars typ_exn` and
-`has_scheme typ_exn`; his tactic `pres` is not needed (no custom tactics, user decision).
+Definitions: the Rocq `has_scheme_vars` and `has_scheme` are `has_scheme_vars typ_exn` and
+`has_scheme typ_exn`; the Rocq tactic `pres` is not needed (no custom tactics, a design
+decision of this port).
 
 Lemmas (17):
 
-| #  | Arthur (Rocq)           | Lean                    | Note |
+| #  | Rocq                    | Lean                    | Note |
 | -- | ----------------------- | ----------------------- | ---- |
 | 1  | `pat_typing_typ_subst`  | `pat_typing_typ_subst`  | |
 | 2  | `typing_typ_subst`      | `typing_typ_subst`      | takes `typ_exn_fresh` (gap 3) |
@@ -16,12 +17,12 @@ Lemmas (17):
 | 4  | `has_scheme_from_vars`  | `has_scheme_from_vars`  | takes `typ_exn_fresh` |
 | 5  | `has_scheme_from_typ`   | `has_scheme_from_typ`   | |
 | 6  | `typing_weaken`         | `typing_weaken`         | |
-| 7  | `value_fv`              | `value_fv`              | Arthur's name; the lemma is "values are stable under substitution of a value" |
+| 7  | `value_fv`              | `value_fv`              | the Rocq name; the lemma is "values are stable under substitution of a value" |
 | 8  | `typing_trm_subst`      | `typing_trm_subst`      | |
 | 9  | `typing_trm_substs`     | `typing_trm_substs`     | `Forall value ts` is `∀ v ∈ ts, value v` |
 | 10 | `typing_pattern_match`  | `typing_pattern_match`  | hypothesis `Some ts = pat_match p t` oriented as `pat_match p t = some ts` |
 | 11 | `pattern_match_values`  | `pattern_match_values`  | same orientation; conclusion `∀ v ∈ ts, value v` |
-| 12 | `typing_stability`      | `typing_stability`      | gap 1: Arthur's proof ends in `Admitted`; proved here |
+| 12 | `typing_stability`      | `typing_stability`      | gap 1: the Rocq proof ends in `Admitted`; proved here |
 | 13 | `sto_typing_push`       | `sto_typing_push`       | |
 | 14 | `fails_to_exception`    | `fails_to_exception`    | |
 | 15 | `preservation_result`   | `preservation_result`   | `preservation typ_exn`, given `typ_exn_fresh` |
@@ -29,19 +30,19 @@ Lemmas (17):
 | 17 | `progress_result`       | `progress_result`       | `progress typ_exn`, for every `typ_exn` |
 
 Two extra lemmas: the canonical-forms lemmas `value_nat_inv` and `value_ref_inv`, which
-replace Arthur's nested `inversions` in the `app`, `get`, and `set` cases of progress. The
-step "binding a fresh location extends a store typing", which Arthur's `exists (P & l ~ T)`
+replace the nested Rocq `inversions` in the `app`, `get`, and `set` cases of progress. The
+step "binding a fresh location extends a store typing", which the Rocq `exists (P & l ~ T)`
 leaves to automation, is TLC's `extends_push` of `LibEnv.lean`.
 
 Gap 1. `typing_stability` (`E ! P |= t ~: T`, `extends P P'`, `phi_ok P'` imply
-`E ! P' |= t ~: T`) is true. Arthur's script ends in `Admitted` after the comment
-"(* COQBUG *)"; his intended proof was `induction* Typ`. The Lean proof is that induction:
+`E ! P' |= t ~: T`) is true. The Rocq script ends in `Admitted` after the comment
+"(* COQBUG *)"; the intended proof was `induction* Typ`. The Lean proof is that induction:
 every rule passes `P` through unchanged, the leaf rules `var`, `unit`, `nat`, `add`, and `loc`
 take `phi_ok P'` from the hypothesis, and `loc` maps `binds l T P` to `binds l T P'` by
 `extends`. `preservation_result` uses it, through `sto_typing_push` and the congruence
 cases, and its `#print axioms` lists only `propext`, `Classical.choice`, and `Quot.sound`.
 
-Progress, `let` case. Arthur picks fresh names, applies the induction hypothesis to the
+Progress, `let` case. The Rocq proof picks fresh names, applies the induction hypothesis to the
 bound term `t1`, and refutes its reduction with `red_value_false`. The rule `typing_let`
 already requires `value t1`, so the Lean proof applies `red.let` directly.
 -/
@@ -245,7 +246,7 @@ theorem value_fv {z : Atom} {u t : trm} (hu : value u) (ht : value t) :
   | unit => exact value.unit
   | loc l => exact value.loc l
 
-/-- Typing is preserved by an extension of the store typing (gap 1: Arthur's proof ends in
+/-- Typing is preserved by an extension of the store typing (gap 1: the Rocq proof ends in
 `Admitted`). -/
 theorem typing_stability {P : phi} {E : env sch} {P' : phi} {t : trm} {T : typ}
     (h : typing typ_exn E P t T) (hext : «extends» P P') (hP' : phi_ok P') :

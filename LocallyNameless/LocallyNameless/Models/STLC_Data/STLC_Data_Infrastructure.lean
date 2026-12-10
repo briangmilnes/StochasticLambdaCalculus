@@ -1,11 +1,11 @@
 /-
 Safety for the simply-typed λ-calculus with datatypes: free variables, substitution, iterated
-substitution, the properties of opening and substitution, and the regularity lemmas. Arthur's
-counterpart is `ln/STLC_Data_Infrastructure.v` (Charguéraud, July 2007).
+substitution, the properties of opening and substitution, and the regularity lemmas. The
+counterpart in Charguéraud's Rocq development is `ln/STLC_Data_Infrastructure.v` (July 2007).
 
 Definitions:
 
-| # | Arthur (Rocq)                  | Lean                                  |
+| # | Rocq                           | Lean                                  |
 | - | ------------------------------ | ------------------------------------- |
 | 1 | `fv`                           | `fv : trm → Finset Atom`              |
 | 2 | `fv_list`                      | `fv_list : List trm → Finset Atom`    |
@@ -13,14 +13,14 @@ Definitions:
 | 4 | `substs zs us t`               | `substs zs us t`                      |
 | 5 | `terms` (TLC `list_for_n term`) | `terms n ts`                         |
 | 6 | `typings`                      | `typings E ts Us`                     |
-| 7 | `gather_vars`, `pick_fresh`, `pick_freshes`, `apply_fresh`, `Hint`, `simpl_env` | not needed: Lean proofs name the cofinite set explicitly (no custom tactics, user decision) |
+| 7 | `gather_vars`, `pick_fresh`, `pick_freshes`, `apply_fresh`, `Hint`, `simpl_env` | not needed: Lean proofs name the cofinite set explicitly (no custom tactics, a design decision of this port) |
 
 Lemmas (26):
 
-| #  | Arthur (Rocq)            | Lean                     | Note |
+| #  | Rocq                     | Lean                     | Note |
 | -- | ------------------------ | ------------------------ | ---- |
 | 1  | `trm_def_fresh`          | `trm_def_fresh`          | |
-| 2  | `fv_list_map`            | `fv_list_map`            | Arthur's name; the statement is about `++` |
+| 2  | `fv_list_map`            | `fv_list_map`            | the Rocq name; the statement is about `++` |
 | 3  | `typings_concat`         | `typings_concat`         | |
 | 4  | `open_rec_term_core`     | `open_rec_term_core`     | |
 | 5  | `open_rec_term`          | `open_rec_term`          | |
@@ -46,12 +46,12 @@ Lemmas (26):
 | 25 | `value_regular`          | `value_regular`          | |
 | 26 | `red_regular`            | `red_regular`            | |
 
-Extra theorems, not in Arthur's file: `fv_list_trm_fvars`, `not_mem_fv_getD`, the level-`k`
+Extra theorems, not in the Rocq file: `fv_list_trm_fvars`, `not_mem_fv_getD`, the level-`k`
 helpers `subst_opens_rec` and `subst_opens_rec_mid`. The lemmas on `fresh_names`
 (`fresh_names_one`, `fresh_names_two`, `fresh_names_cons`, `fresh_names_mono`,
 `fresh_union_r1`, `fresh_union_r2`, `exists_fresh_names_two`) live in `LibVar.lean`.
 
-Arthur's `open_rec_term_core` route (paper §3.8) is followed for `open_rec_term`.
+The `open_rec_term_core` route of the Rocq development (paper §3.8) is followed for `open_rec_term`.
 -/
 import LocallyNameless.Models.STLC_Data.STLC_Data_Definitions
 

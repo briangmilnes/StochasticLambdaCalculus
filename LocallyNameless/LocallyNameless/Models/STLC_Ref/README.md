@@ -5,10 +5,10 @@
 .md-reader__markdown-content td, .md-reader__markdown-content th { min-width: 0 !important; padding: .3em .8em !important; }
 </style>
 
-Language, from the header of Arthur's `STLC_Ref_Definitions.v`: "Safety for STLC with References".
+Language, from the header of `STLC_Ref_Definitions.v` in Charguéraud's Rocq development: "Safety for STLC with References".
 Besides `ref`, `get`, and `set` it has unit, natural-number literals, and a nondeterministic
 `rand n`, which steps to any `m < max 1 n`.
-Arthur's files are in
+The Rocq development is in
 `/home/milnes/projects/StochasticLambdaCalculus/RocqDevelopments/formalmetacoq/ln/`;
 line counts are from `wc -l` at formalmetacoq commit `1308fc39`.
 
@@ -17,8 +17,8 @@ All four files in scope are modeled, in `namespace LN.STLC_Ref`. They build with
 `progress_result`, and `soundness_result` lists only `propext`, `Classical.choice`, and
 `Quot.sound`.
 
-| # | Lean file | Lines | Theorems | Arthur's file (lines / lemmas) |
-| - | --------- | ----- | -------- | ------------------------------ |
+| # | Lean file | Lines | Theorems | Rocq file (lines / lemmas) |
+| - | --------- | ----- | -------- | -------------------------- |
 | 1 | `STLC_Ref_Definitions.lean` | 230 | 1 (`hpow_eq_open_trm`) | `STLC_Ref_Definitions.v` (274 / 0) |
 | 2 | `STLC_Ref_Infrastructure.lean` | 302 | 16 | `STLC_Ref_Infrastructure.v` (251 / 14) |
 | 3 | `STLC_Ref_Soundness_Common.lean` | 136 | 4 | `STLC_Ref_Soundness_Common.v` (85 / 4) |
@@ -30,20 +30,20 @@ Not modeled here: `STLC_Ref_Soundness_OmniBig.v` (311) and `STLC_Ref_Soundness_O
 `/home/milnes/projects/StochasticLambdaCalculus/omnisemantics/Omnisemantics/Models/STLC/`
 together with that project's own copies of the definitions, infrastructure, and common lemmas.
 
-All 21 of Arthur's lemmas are proved under his names; none is "not needed". Not needed: the
+All 21 lemmas of the Rocq files are proved under the Rocq names; none is "not needed". Not needed: the
 `Ltac`s `gather_vars`, `pick_fresh`, `apply_fresh`, and `pres`, and the `Hint`/`Hint Extern`
-declarations (no custom tactics, user decision). The 3 extra theorems are `hpow_eq_open_trm`
-(the `t ^ u` notation), and the level-`k` helpers `subst_open_rec` and `subst_intro_rec`. Arthur's `subst_intro` takes `term u`; the
+declarations (no custom tactics, a design decision of this port). The 3 extra theorems are `hpow_eq_open_trm`
+(the `t ^ u` notation), and the level-`k` helpers `subst_open_rec` and `subst_intro_rec`. The Rocq `subst_intro` takes `term u`; the
 Lean `subst_intro` drops it.
 
 ## Store representation
 
-Stores `sto` and store typings `phi` are `LibEnv.lean`'s `env A = List (Atom × A)`, Arthur's
+Stores `sto` and store typings `phi` are `LibEnv.lean`'s `env A = List (Atom × A)`, the Rocq
 `LibEnv.env trm` and `LibEnv.env typ`; locations are atoms, and `l # mu` is `l ∉ dom mu`.
 `binds` reads the newest binding, so `red.set` pushes `l ~ t2` and the old binding of `l` is
-shadowed, as in Arthur's development. `sto_ok` requires only locally closed contents, not
+shadowed, as in the Rocq development. `sto_ok` requires only locally closed contents, not
 distinct keys: a store grows by one entry on every `set`. Configurations are pairs
-`conf := trm × sto`, and `red : conf → conf → Prop` is indexed by them, as in Arthur's file.
+`conf := trm × sto`, and `red : conf → conf → Prop` is indexed by them, as in the Rocq file.
 
 ## HOIST
 
@@ -74,7 +74,7 @@ Copies (rows 1–3): 17 of 19 declarations (89%), 196 of 228 declaration lines (
 copied lines, 78 (40%) are the cases for the 7 new constructors (14 in `fv`/`subst`, 64 in the
 lemmas; `open_rec_term_core` alone has 15). With STLC_Exn's figures (13 of 19 copies, 108 of 160
 lines) this is the second family in which the copied share of infrastructure is at least 68%;
-the copied text grows linearly in the number of constructors. Genuinely language-specific: 1
+the copied text grows linearly in the number of constructors. Language-specific: 1
 lemma, 9 lines, plus the store half of `red_regular`.
 
 In `STLC_Ref_Soundness_Common.lean`, `typing_weaken` (37 lines) and `typing_subst` (46) are
@@ -87,7 +87,7 @@ shape: it is one more induction on `typing` with one case per rule. `sto_typing_
 
 No Rocq lemma is false or unprovable as stated. Observations:
 
-1. Arthur's `subst_intro` hypothesis `term u` is unused (as in STLC_Exn).
+1. The Rocq `subst_intro` hypothesis `term u` is unused (as in STLC_Exn).
 2. `red_rand`'s `0 <= m` is vacuous on `nat`; the Lean rule states only `m < max 1 n`.
 3. `rand` makes `red` nondeterministic, so preservation and progress are stated per step and no
    determinism lemma exists or is needed.

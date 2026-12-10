@@ -5,35 +5,35 @@
 .md-reader__markdown-content td, .md-reader__markdown-content th { min-width: 0 !important; padding: .3em .8em !important; }
 </style>
 
-Language, from the headers of Arthur's `Fsub_Part1A.v` and `Fsub_Definitions.v`: "Preservation
-and Progress for System-F with Subtyping" and "Type Soundness for System-F with Subtyping".
-Arthur's files are in
+Language, from the headers of `Fsub_Part1A.v` and `Fsub_Definitions.v` in Charguéraud's Rocq
+development: "Preservation and Progress for System-F with Subtyping" and "Type Soundness for
+System-F with Subtyping". The Rocq development is in
 `/home/milnes/projects/StochasticLambdaCalculus/RocqDevelopments/formalmetacoq/ln/`;
 line counts are from `wc -l` at formalmetacoq commit `1308fc39`.
 
 Four files are modeled. `Fsub_Definitions`, `Fsub_Infrastructure`, and `Fsub_Soundness` are in
-`namespace LN.Fsub`; `Fsub_Part1A` is self-contained (Arthur's file requires none of the other
+`namespace LN.Fsub`; `Fsub_Part1A` is self-contained (the Rocq file requires none of the other
 Fsub files and declares its own syntax, with a `bind` type that has only `bind_sub`) and is in
 `namespace LN.Fsub.Part1A`. All four build with 0 errors, 0 warnings, 0 `sorry`, and no
 `axiom`. `#print axioms` of `sub_transitivity`, `sub_narrowing`, `preservation_result`, and
 `progress_result` (in both namespaces, where present) lists only `propext`,
 `Classical.choice`, and `Quot.sound`.
 
-| # | Lean file | Lines | Theorems | Arthur's file (lines / lemmas) |
-| - | --------- | ----- | -------- | ------------------------------ |
+| # | Lean file | Lines | Theorems | Rocq file (lines / lemmas) |
+| - | --------- | ----- | -------- | -------------------------- |
 | 1 | `Fsub_Definitions.lean` | 218 | 0 | `Fsub_Definitions.v` (264 / 0) |
 | 2 | `Fsub_Infrastructure.lean` | 859 | 57 | `Fsub_Infrastructure.v` (842 / 53) |
 | 3 | `Fsub_Soundness.lean` | 498 | 17 | `Fsub_Soundness.v` (373 / 17) |
 | 4 | `Fsub_Part1A.lean` | 377 | 14 | `Fsub_Part1A.v` (451 / 13) |
 | | Total | 1,952 | 88 | 1,930 / 83 |
 
-All 83 of Arthur's lemmas are proved under his names, with his hypotheses; none is "not
-needed". The 5 extra theorems are the level-`k` helpers `subst_te_open_te_rec`,
-`subst_ee_open_ee_rec`, `subst_te_open_ee_var_rec`, `subst_ee_open_te_var_rec` (Arthur's
-proofs inline them with `generalize 0`) and, in `Fsub_Part1A`, `wft_weaken_right` (Arthur's
-`apply_empty wft_weaken`). Arthur's tactics (`gather_vars`, `pick_fresh`, `apply_fresh`,
-`apply_empty`, `unsimpl_map_bind`) and `Hint`s are not ported (no custom tactics, user
-decision); the Lean proofs name each cofinite set and instantiate `F := []` explicitly.
+All 83 lemmas of the Rocq development are proved under the Rocq names, with the Rocq
+hypotheses; none is "not needed". The 5 extra theorems are the level-`k` helpers
+`subst_te_open_te_rec`, `subst_ee_open_ee_rec`, `subst_te_open_ee_var_rec`,
+`subst_ee_open_te_var_rec` (the Rocq proofs inline them with `generalize 0`) and, in
+`Fsub_Part1A`, `wft_weaken_right` (the Rocq `apply_empty wft_weaken`). The Rocq tactics
+(`gather_vars`, `pick_fresh`, `apply_fresh`, `apply_empty`, `unsimpl_map_bind`) and `Hint`s
+are not ported (no custom tactics, a design decision of this port); the Lean proofs name each cofinite set and instantiate `F := []` explicitly.
 
 | # | Main result | Lean | File |
 | - | ----------- | ---- | ---- |
@@ -44,15 +44,15 @@ decision); the Lean proofs name each cofinite set and instantiate `F := []` expl
 
 Design choices:
 
-- The three openings (type in type, type in term, term in term) are Arthur's named functions
+- The three openings (type in type, type in term, term in term) are the named Rocq functions
   `open_tt`, `open_te`, `open_ee`, not `^` (`HPow`) instances: `open_te` and `open_ee` both
-  open a term, and Arthur's notations `open_tt_var`, `open_te_var`, `open_ee_var` are named.
-- Environments are `env bind` of `LibEnv.lean`, with Arthur's `X ~<: T` and `x ~: T` as
+  open a term, and the Rocq notations `open_tt_var`, `open_te_var`, `open_ee_var` are named.
+- Environments are `env bind` of `LibEnv.lean`, with the Rocq `X ~<: T` and `x ~: T` as
   scoped notations for `X ~ bind.sub T` and `x ~ bind.typ T`. TLC's `binds_middle_inv`,
   `binds_middle_eq`, `eq_push_inv`, and the `binds_cases` tactic are replaced by
   `LibEnv.lean`'s `get_remove`, `binds_mid`, `binds_push_inv`, and `binds_concat_inv`.
-- `sub_reflexivity` inducts on the `wft E T` derivation instead of Arthur's `type T`;
-  `sub_transitivity` follows Arthur (induction on `type Q`, then on `E ⊢ S <: Q`, then case
+- `sub_reflexivity` inducts on the `wft E T` derivation instead of the Rocq proof's `type T`;
+  `sub_transitivity` follows the Rocq proof (induction on `type Q`, then on `E ⊢ S <: Q`, then case
   analysis of `E ⊢ Q <: T`).
 
 No `HOIST` section: every library lemma used (`binds_weaken`, `binds_mid`,
@@ -60,16 +60,16 @@ No `HOIST` section: every library lemma used (`binds_weaken`, `binds_mid`,
 `binds_concat_right`, `binds_map`, `binds_dom`, `binds_empty_inv`, `ok_push`, `ok_push_inv`,
 `ok_concat_inv`, `get_remove`, `concat_assoc`) is already in `LibEnv.lean`.
 
-Findings: none of Arthur's 83 lemmas is false or unprovable as stated.
+Findings: none of the 83 Rocq lemmas is false or unprovable as stated.
 
 `Fsub_Part1A.lean` repeats the subtyping fragment of the other three files: its 13 lemmas are
 the same-named lemmas of `Fsub_Infrastructure` and `Fsub_Soundness` (`type_from_wft` is
-`wft_type`) minus the `bind_typ` cases, as Arthur's file repeats them.
+`wft_type`) minus the `bind_typ` cases, as the Rocq file repeats them.
 
 Not modeled here: `Fsub_Soundness_OmniSmall.v` (109 lines); its port is
 `/home/milnes/projects/StochasticLambdaCalculus/omnisemantics/Omnisemantics/Models/Fsub/Fsub_Soundness_OmniSmall.lean`.
 
-Two of Arthur's header comments are copied from other files and do not describe their contents:
+Two header comments of the Rocq development are copied from other files and do not describe their contents:
 `Fsub_Definitions.v` says "Type Soundness for System-F with Subtyping - Omni-Small-Step Proof",
 but holds the definitions; `Fsub_Soundness_OmniSmall.v` says "Safety for STLC with References -
 Proof in Omni-Small-Step", but proves soundness of System F with subtyping.

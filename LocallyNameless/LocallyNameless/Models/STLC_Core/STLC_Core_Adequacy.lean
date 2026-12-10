@@ -2,28 +2,28 @@
 Adequacy of the cofinite quantification: local closure, values, call-by-value reduction, and
 typing of λ→ defined with the exists-fresh quantification are equivalent to the cofinite
 definitions of `Lambda_Definitions.lean` and `STLC_Core_Definitions.lean` (paper §3.3, §6.7).
-Arthur's counterpart is `ln/STLC_Core_Adequacy.v` (Aydemir and Charguéraud, July 2007).
+The counterpart in Charguéraud's Rocq development is `ln/STLC_Core_Adequacy.v` (Aydemir and Charguéraud, July 2007).
 
-| #  | Arthur (Rocq)          | Lean                     | Note                                       |
+| #  | Rocq                   | Lean                     | Note                                       |
 | -- | ---------------------- | ------------------------ | ------------------------------------------ |
 | 1  | `eterm` (inductive)    | `eterm`                  |                                            |
 | 2  | `etyping` (inductive)  | `etyping`                |                                            |
 | 3  | `evalue` (inductive)   | `evalue`                 |                                            |
 | 4  | `ered` (inductive)     | `ered`                   |                                            |
-| 5  | `epreservation` (def)  | `epreservation`          | Arthur states it only; proved here as `epreservation_holds` |
-| 6  | `eprogress` (def)      | `eprogress`              | Arthur states it only; proved here as `eprogress_holds` |
+| 5  | `epreservation` (def)  | `epreservation`          | the Rocq file states it only; proved here as `epreservation_holds` |
+| 6  | `eprogress` (def)      | `eprogress`              | the Rocq file states it only; proved here as `eprogress_holds` |
 | 7  | `term_rename`          | `term_rename`            |                                            |
 | 8  | `typing_rename`        | `typing_rename`          |                                            |
 | 9  | `term_to_eterm`        | `term_to_eterm`          |                                            |
 | 10 | `eterm_to_term`        | `eterm_to_term`          |                                            |
 | 11 | `value_to_evalue`      | `value_to_evalue`        |                                            |
 | 12 | `evalue_to_value`      | `evalue_to_value`        |                                            |
-| 13 | `red_to_ered`          | `red_to_ered`            | Arthur's `red` is `cbv`                    |
+| 13 | `red_to_ered`          | `red_to_ered`            | the Rocq `red` is `cbv`                    |
 | 14 | `ered_to_red`          | `ered_to_red`            |                                            |
 | 15 | `typing_to_etyping`    | `typing_to_etyping`      |                                            |
 | 16 | `etyping_to_typing`    | `etyping_to_typing`      |                                            |
 
-Arthur's `term` and `red` are `term` and `red` (`abbrev`s of the paper's `lc` and `cbv`), his `t ^^ u` and `t ^ x` are `t ^ u` and
+The Rocq `term` and `red` are `term` and `red` (`abbrev`s of the paper's `lc` and `cbv`), and the Rocq `t ^^ u` and `t ^ x` are `t ^ u` and
 `t ^ fvar x`. The direction cofinite ⇒ exists-fresh picks one atom outside the cofinite set;
 the converse uses a renaming lemma (`term_rename`, `typing_rename`): a derivation for one fresh
 name `x` gives one for every fresh `y`, by `subst_intro` and the substitution lemma (§6.7).

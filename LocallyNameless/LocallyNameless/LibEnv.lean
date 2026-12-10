@@ -383,7 +383,7 @@ theorem fv_in_values_binds (f : A → Finset Atom) {x y : Atom} {v : A} :
 
 /-! ## Binding lists of names (TLC `singles`, old Metatheory `iter_push`)
 
-Two orders, both from Arthur's developments, so both are kept. `singles xs vs` (TLC
+Two orders, both from Charguéraud's Rocq developments, so both are kept. `singles xs vs` (TLC
 `LibEnv.singles`, notation `xs ~* vs`; moved from ML) makes the head of `xs` the most recent
 binding: `singles (x :: xs) (v :: vs) = singles xs vs & x ~ v`. `iter_push xs vs` (the older
 Metatheory library's `iter_push`, also written `xs ~* vs`; moved from STLC_Data) makes the

@@ -1,9 +1,9 @@
 /-
 Church–Rosser property of full β-reduction in the pure λ-calculus, by Tait–Martin-Löf
-parallel reduction. Arthur's counterpart is `ln/Lambda_ChurchRosser.v` (Arthur Charguéraud,
-March 2007; 307 lines, 25 lemmas).
+parallel reduction. The counterpart in Charguéraud's Rocq development is
+`ln/Lambda_ChurchRosser.v` (Arthur Charguéraud, March 2007; 307 lines, 25 lemmas).
 
-Arthur's `beta star` is `star_ lc beta` and his `para iter` is `iter_ para`
+The Rocq development's `beta star` is `star_ lc beta` and its `para iter` is `iter_ para`
 (`LibRelation.lean`). The `red_*` properties, `close_var_spec`, `open_var_inj`, and the
 `red_regular_*` lemmas are in `Lambda_Infrastructure.lean`.
 
@@ -35,14 +35,14 @@ Arthur's `beta star` is `star_ lc beta` and his `para iter` is `iter_ para`
 | 24 | `beta_star_confluence`               | `beta_star_confluence`        |
 | 25 | `beta_church_rosser`                 | `beta_church_rosser`          |
 
-Differences from Arthur:
+Differences from the Rocq development:
 
-1. `red_all_to_through` keeps Arthur's hypothesis `red_regular R`, but the proof does not use
+1. `red_all_to_through` keeps the Rocq hypothesis `red_regular R`, but the proof does not use
    it (hence the name `_hreg`): Lean's `subst_intro` needs no `lc u` (paper footnote 1),
-   whereas Arthur's needs `term u` and takes it from regularity.
-2. Arthur's `beta_star_abs` generalises the opened terms inside one proof (`gen_eq`); the
+   whereas the Rocq `subst_intro` needs `term u` and takes it from regularity.
+2. The Rocq proof of `beta_star_abs` generalises the opened terms inside one proof (`gen_eq`); the
    Lean proof states that induction as the separate lemma `beta_star_abs_core`.
-3. Arthur's `pick_fresh`, `apply_fresh` and `notin_solve` are the `LibLN.lean` tactics of the
+3. The Rocq tactics `pick_fresh`, `apply_fresh` and `notin_solve` are the `LibLN.lean` tactics of the
    same names; the cofinite sets are gathered from the context, as TLC's `gather_vars` does.
 -/
 import LocallyNameless.Models.Lambda.Lambda_Infrastructure
@@ -106,7 +106,7 @@ theorem beta_star_app2 {t1 t2 t2' : trm} (h : star_ lc beta t2 t2') (ht1 : lc t1
   | trans _ _ ih1 ih2 => exact star_.trans ih1 ih2
   | step h => exact star_.step (beta.app_2 ht1 h)
 
-/-- The induction inside Arthur's `beta_star_abs`, on a `beta star` derivation between two
+/-- The induction inside the Rocq proof of `beta_star_abs`, on a `beta star` derivation between two
 openings by one fresh `x`. -/
 theorem beta_star_abs_core {x : Atom} {u u' : trm} (h : star_ lc beta u u') :
     ∀ t1 t1', x ∉ fv t1 → x ∉ fv t1' → u = t1 ^ fvar x → u' = t1' ^ fvar x →

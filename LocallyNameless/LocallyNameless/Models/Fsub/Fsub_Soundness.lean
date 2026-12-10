@@ -1,11 +1,12 @@
 /-
 Type soundness for System F with subtyping: the properties of subtyping (reflexivity,
 weakening, narrowing, transitivity: POPLmark 1A), the properties of typing, and preservation
-and progress. Arthur's counterpart is `ln/Fsub_Soundness.v` (Aydemir and Charguéraud,
-March 2007). The parenthesised numbers are Arthur's labels for the lemmas of the POPLmark
+and progress. The counterpart in Charguéraud's Rocq development is `ln/Fsub_Soundness.v`
+(Aydemir and Charguéraud, March 2007). The parenthesised numbers are the Rocq file's labels
+for the lemmas of the POPLmark
 challenge description.
 
-| #  | Arthur (Rocq)                 | Lean                          | Statement |
+| #  | Rocq                          | Lean                          | Statement |
 | -- | ----------------------------- | ----------------------------- | --------- |
 | 1  | `sub_reflexivity` (1)         | `sub_reflexivity`             | okt E ∧ wft E T ⇒ E ⊢ T <: T |
 | 2  | `sub_weakening` (2)           | `sub_weakening`               | E, G ⊢ S <: T ∧ okt (E, F, G) ⇒ E, F, G ⊢ S <: T |
@@ -26,12 +27,12 @@ challenge description.
 | 17 | `canonical_form_tabs` (14)    | `canonical_form_tabs`         | a closed value of `∀` type is a `Λ` |
 | 18 | `progress_result` (16)        | `progress_result`             | `progress` |
 
-All 17 lemmas (rows other than 3) are proved under Arthur's names with his hypotheses; none
-is "not needed". Arthur's `Section NarrowTrans` only scopes two `Hint`s; Lean needs no section.
+All 17 lemmas (rows other than 3) are proved under the Rocq names with the Rocq hypotheses;
+none is "not needed". The Rocq `Section NarrowTrans` only scopes two `Hint`s; Lean needs no section.
 
-`sub_reflexivity` is proved by induction on the `wft E T` derivation; Arthur inducts on the
+`sub_reflexivity` is proved by induction on the `wft E T` derivation; the Rocq proof inducts on the
 `type T` derivation extracted from it, because TLC's `inversions` re-derives the `wft`
-premises. `sub_transitivity` follows Arthur: induction on `type Q`, then on the derivation of
+premises. `sub_transitivity` follows the Rocq proof: induction on `type Q`, then on the derivation of
 `E ⊢ S <: Q`, then case analysis of `E ⊢ Q <: T`; the `∀/∀` case narrows with
 `sub_narrowing_aux` and the induction hypothesis at the bound.
 -/

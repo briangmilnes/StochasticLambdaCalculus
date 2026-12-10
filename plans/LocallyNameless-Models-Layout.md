@@ -1,4 +1,4 @@
-# Plan: split LocallyNameless into Arthur's file names under Models/
+# Plan: split LocallyNameless into the Rocq file names under Models/
 
 <style>
 .md-reader__markdown-content, .markdown-body, main, article { max-width: none !important; width: auto !important; }
@@ -13,11 +13,11 @@ Rename and split the five files of `/home/milnes/projects/StochasticLambdaCalcul
 so that:
 
 1. the language-independent files carry TLC's names (`LibVar`, `LibEnv`);
-2. each of Arthur's 11 language families in `/home/milnes/projects/StochasticLambdaCalculus/RocqDevelopments/formalmetacoq/ln/`
-   has its own directory under `Models/`, and our files carry the names of his files
+2. each of the 11 language families of Charguéraud's Rocq development in `/home/milnes/projects/StochasticLambdaCalculus/RocqDevelopments/formalmetacoq/ln/`
+   has its own directory under `Models/`, and the Lean files carry the names of the Rocq files
    (`<Family>_Definitions`, `<Family>_Infrastructure`, `<Family>_Soundness`);
 3. `LocallyNameless/` holds locally nameless syntax with plain (small-step and big-step)
-   semantics; Arthur's 3 omnisemantics proofs stay in `/home/milnes/projects/StochasticLambdaCalculus/omnisemantics/Omnisemantics/Models/`;
+   semantics; the 3 omnisemantics proofs of the Rocq development stay in `/home/milnes/projects/StochasticLambdaCalculus/omnisemantics/Omnisemantics/Models/`;
 4. no definition or theorem changes; only its file, its imports, and the documentation move.
    The one exception is decision 6, the bound variable `β` renamed to `A` in `LibEnv.lean`.
 
@@ -25,15 +25,15 @@ so that:
 
 | # | Question | Decision | Source |
 | - | -------- | -------- | ------ |
-| 1 | Where does `bigstep` go? | its own family, `Models/BigStep/BigStep_Definitions.lean`, as Arthur's `BigStep_Definitions.v` | user, 2026-12-08 |
-| 2 | Does STLC_Core redefine `trm` as Arthur's `STLC_Core_Definitions.v` does, or import Lambda's? | import Lambda's `trm`; no duplicated syntax or lemmas | applied 2026-12-08 as recommended; user to review |
-| 3 | Where do `value` and `cbv` go? Arthur has no `value` in `Lambda_*`; his `STLC_Core_Definitions.v` defines `value` and `red`. | `Lambda_Definitions.lean`, because the paper defines them for the pure λ-calculus (§5.1) and both `BigStep` and `STLC_Core` use `value` | applied 2026-12-08 as recommended; user to review |
+| 1 | Where does `bigstep` go? | its own family, `Models/BigStep/BigStep_Definitions.lean`, as the Rocq file `BigStep_Definitions.v` | decided 2026-12-08 |
+| 2 | Does STLC_Core redefine `trm` as the Rocq file `STLC_Core_Definitions.v` does, or import Lambda's? | import Lambda's `trm`; no duplicated syntax or lemmas | applied 2026-12-08 as recommended; pending review |
+| 3 | Where do `value` and `cbv` go? The Rocq development has no `value` in `Lambda_*`; its `STLC_Core_Definitions.v` defines `value` and `red`. | `Lambda_Definitions.lean`, because the paper defines them for the pure λ-calculus (§5.1) and both `BigStep` and `STLC_Core` use `value` | applied 2026-12-08 as recommended; pending review |
 | 4 | Module paths | one Lake library: `LocallyNameless/Models/<Family>/<File>.lean`, modules `LocallyNameless.Models.<Family>.<File>`, as `omnisemantics/Omnisemantics/Models/` | keeps `lakefile.toml` unchanged |
 | 5 | Namespaces | keep `namespace LN` in every file | no name changes; `LN.preservation` etc. stay valid |
-| 6 | Type variable of environments | rename `β` to `A` in `LibEnv.lean` (32 occurrences in `Env.lean` at `ad50e25`), matching TLC's `Definition env (A:Type) := list (var * A).` (`LibEnv.v` line 22); a second type, if one is ever needed, is `B` | user, 2026-12-08 |
-| 7 | Directories | one directory per Arthur family, 11 in all: `Lambda`, `BigStep`, `STLC_Core`, `STLC_Data`, `STLC_Exn`, `STLC_Ref`, `Fsub`, `CPS`, `ML`, `CoC`, `ISK` | user, 2026-12-08 |
-| 8 | Omnisemantics | Arthur's `STLC_Ref_Soundness_OmniBig.v`, `STLC_Ref_Soundness_OmniSmall.v`, `Fsub_Soundness_OmniSmall.v` are not modeled in `LocallyNameless/`; they are already ported in `omnisemantics/Omnisemantics/Models/`. `STLC_Ref_Soundness_Common.v` belongs to `LocallyNameless/`, because the small-step proof uses it too | user, 2026-12-08 |
-| 9 | Families not yet modeled | the directory holds only a `README.md` (git records no empty directories) listing Arthur's files for that family, their line counts, and "not modeled" | follows from decision 7 |
+| 6 | Type variable of environments | rename `β` to `A` in `LibEnv.lean` (32 occurrences in `Env.lean` at `ad50e25`), matching TLC's `Definition env (A:Type) := list (var * A).` (`LibEnv.v` line 22); a second type, if one is ever needed, is `B` | decided 2026-12-08 |
+| 7 | Directories | one directory per Rocq family, 11 in all: `Lambda`, `BigStep`, `STLC_Core`, `STLC_Data`, `STLC_Exn`, `STLC_Ref`, `Fsub`, `CPS`, `ML`, `CoC`, `ISK` | decided 2026-12-08 |
+| 8 | Omnisemantics | The Rocq files `STLC_Ref_Soundness_OmniBig.v`, `STLC_Ref_Soundness_OmniSmall.v`, `Fsub_Soundness_OmniSmall.v` are not modeled in `LocallyNameless/`; they are already ported in `omnisemantics/Omnisemantics/Models/`. `STLC_Ref_Soundness_Common.v` belongs to `LocallyNameless/`, because the small-step proof uses it too | decided 2026-12-08 |
+| 9 | Families not yet modeled | the directory holds only a `README.md` (git records no empty directories) listing the Rocq files of that family, their line counts, and "not modeled" | follows from decision 7 |
 
 ## Target layout
 
@@ -41,7 +41,7 @@ All paths are under `/home/milnes/projects/StochasticLambdaCalculus/LocallyNamel
 
 ### Lean files (8)
 
-| # | New file | Arthur's / TLC's counterpart | Contents, moved from |
+| # | New file | Rocq / TLC counterpart | Contents, moved from |
 | - | -------- | ---------------------------- | -------------------- |
 | 1 | `LibVar.lean` | TLC `LibVar.v` | `Atom`, `fresh`, `fresh_not_mem`, `exists_fresh` (from `Syntax.lean`) |
 | 2 | `LibEnv.lean` | TLC `LibEnv.v` | all of `Env.lean`; imports `LibVar` instead of `Syntax` |
@@ -57,14 +57,14 @@ The root `/home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/Locally
 
 Problem to check during step 3: `fv` and `subst` are defined in `Syntax.lean` today, and
 `Lambda_Definitions` would no longer contain them. Nothing in row 3's definitions uses `fv` or
-`subst`, so moving them to `Lambda_Infrastructure` (where Arthur defines them) should compile;
+`subst`, so moving them to `Lambda_Infrastructure` (where the Rocq development defines them) should compile;
 if a definition in row 3 needs one of them, keep it in `Lambda_Definitions` and record that.
 
 ### Directories (11)
 
-Arthur's files, line counts from `wc -l` at formalmetacoq commit `1308fc39`.
+The Rocq files, line counts from `wc -l` at formalmetacoq commit `1308fc39`.
 
-| # | Directory | Status | Arthur's files to model (lines) | Not modeled here |
+| # | Directory | Status | Rocq files to model (lines) | Not modeled here |
 | - | --------- | ------ | ------------------------------- | ---------------- |
 | 1 | `Models/Lambda/` | Lean rows 3–4 | `Lambda_ChurchRosser` (307), `Lambda_JAR_paper` (723) remain | |
 | 2 | `Models/BigStep/` | Lean row 5 | `BigStep_Infrastructure` (240), `BigStep_Equivalence` (238) remain | |
@@ -78,10 +78,10 @@ Arthur's files, line counts from `wc -l` at formalmetacoq commit `1308fc39`.
 | 10 | `Models/CoC/` | `README.md` only | `CoC_Definitions` (234), `_Infrastructure` (583), `_BetaStar` (172), `_Conversion` (124), `_ChurchRosser` (285), `_Preservation` (374) | |
 | 11 | `Models/ISK/` | `README.md` only | `ISK_Confluence` (147) | |
 
-Each README in rows 4–11 states: the family's language (from Arthur's file header comments),
+Each README in rows 4–11 states: the family's language (from the header comments of the Rocq files),
 the table row above, and that nothing is modeled yet. Rows 6 and 7 also point to the omni proofs
 in `omnisemantics/`. Use the same full-width style block after the first heading as the other
-Markdown files in the repository. Note in the `Fsub` README that Arthur's header comments in
+Markdown files in the repository. Note in the `Fsub` README that the header comments in
 `Fsub_Definitions.v` ("Omni-Small-Step Proof") and `Fsub_Soundness_OmniSmall.v` ("Safety for STLC
 with References") are copied from other files and do not describe their contents.
 
@@ -102,7 +102,7 @@ with References") are copied from other files and do not describe their contents
 5. Write the three STLC_Core files (Lean rows 6–8) in `Models/STLC_Core/`. Use `git mv Stlc.lean Models/STLC_Core/STLC_Core_Infrastructure.lean`.
    Verify: builds, 0 errors, 0 warnings.
 6. Write the 8 READMEs of directory rows 4–11 (decision 9).
-   Verify: each of the 11 directories is non-empty; every Arthur file named exists in `ln/` with the stated line count.
+   Verify: each of the 11 directories is non-empty; every Rocq file named exists in `ln/` with the stated line count.
 7. Update the root `LocallyNameless.lean` imports; `rm -rf .lake/build && lake build`.
    Verify: 0 errors, 0 warnings, 0 `sorry`, every job built; `#print axioms` on `LN.preservation`,
    `LN.progress`, `LN.typing_subst`, `LN.lc_iff_lc_at`, `LN.subst_as_close_open_false` matches the

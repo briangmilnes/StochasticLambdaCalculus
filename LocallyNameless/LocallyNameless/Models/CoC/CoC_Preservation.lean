@@ -1,8 +1,9 @@
 /-
-The Calculus of Constructions: subject reduction for `beta` and `beta star`. Arthur's
-counterpart is `ln/CoC_Preservation.v` (Charguéraud, April 2007; 374 lines, 17 lemmas).
+The Calculus of Constructions: subject reduction for `beta` and `beta star`. The
+counterpart in Charguéraud's Rocq development is `ln/CoC_Preservation.v` (April 2007; 374
+lines, 17 lemmas).
 
-| #  | Arthur (Rocq)                     | Lean                              | Note |
+| #  | Rocq                              | Lean                              | Note |
 | -- | --------------------------------- | --------------------------------- | ---- |
 | 1  | `less_type_any_inv`               | `less_type_any_inv`               | |
 | 2  | `less_type_type_inv`              | `less_type_type_inv`              | |
@@ -22,10 +23,10 @@ counterpart is `ln/CoC_Preservation.v` (Charguéraud, April 2007; 374 lines, 17 
 | 16 | `subject_reduction_result`        | `subject_reduction_result`        | `subject_reduction beta` |
 | 17 | `subject_reduction_star_result`   | `subject_reduction_star_result`   | `subject_reduction (star_ lc beta)` |
 
-Definition: Arthur's `env_less` is `env_less` (constructors `.head`, `.tail`).
+Definition: the Rocq `env_less` is `env_less` (constructors `.head`, `.tail`).
 
-Inductions over `typing` use `induction … using typing.rec (motive_2 := …)`; where Arthur
-uses Rocq's non-mutual `typing_ind`, the `wf` motive is `True`.
+Inductions over `typing` use `induction … using typing.rec (motive_2 := …)`; where the Rocq
+proof uses the non-mutual `typing_ind`, the `wf` motive is `True`.
 -/
 import LocallyNameless.Models.CoC.CoC_Conversion
 
@@ -99,7 +100,7 @@ theorem less_prod_prod_inv {U1 T1 U2 T2 : trm} (Le : less (.prod U1 T1) (.prod U
 
 /-! ## Inversion lemmas for typing -/
 
-/-- The induction inside Arthur's `typing_prod_inv`. -/
+/-- The induction inside the Rocq proof of `typing_prod_inv`. -/
 theorem typing_prod_inv_core {E : env trm} {t P : trm} (h : typing E t P) :
     ∀ U T, t = .prod U T → ∃ i k, less (.type i) P ∧ typing E U (.type k) ∧ (i = k ∨ i = 0) ∧
       ∃ L : Finset Atom, ∀ x ∉ L, typing (E & x ~ U) (T ^ fvar x) (.type i) := by
@@ -125,7 +126,7 @@ theorem typing_prod_inv {E : env trm} {U T P : trm} (Typ : typing E (.prod U T) 
       ∃ L : Finset Atom, ∀ x ∉ L, typing (E & x ~ U) (T ^ fvar x) (.type i) :=
   typing_prod_inv_core Typ U T rfl
 
-/-- The induction inside Arthur's `typing_abs_inv`. -/
+/-- The induction inside the Rocq proof of `typing_abs_inv`. -/
 theorem typing_abs_inv_core {E : env trm} {u P : trm} (h : typing E u P) :
     ∀ V t, u = .abs V t → ∃ T i, typing E (.prod V T) (.type i) ∧ less (.prod V T) P ∧
       ∃ L : Finset Atom, ∀ x ∉ L, typing (E & x ~ V) (t ^ fvar x) (T ^ fvar x) := by
@@ -160,7 +161,7 @@ theorem typing_prod_type_inv {E : env trm} {U T : trm} {i : ℕ}
 
 /-! ## Typing preserved by weakening -/
 
-/-- The induction inside Arthur's `typing_weaken`, generalized over the environment. -/
+/-- The induction inside the Rocq proof of `typing_weaken`, generalized over the environment. -/
 theorem typing_weaken_core {E F : env trm} {Env : env trm} {t T : trm} (h : typing Env t T) :
     ∀ G, Env = E & G → wf (E & F & G) → typing (E & F & G) t T := by
   induction h using typing.rec (motive_2 := fun _ _ => True) with
@@ -211,8 +212,8 @@ theorem less_red_out : red_out less := by
 
 /-! ## Typing preserved by substitution -/
 
-/-- Arthur's mutual induction (`typing_induct` with motives `P` and `P0`) inside
-`typing_substitution`. -/
+/-- The mutual induction (`typing_induct` with motives `P` and `P0`) inside the Rocq proof
+of `typing_substitution`. -/
 theorem typing_substitution_core {V v : trm} {E : env trm} {x : Atom} (Typv : typing E v V)
     {G : env trm} {t T : trm} (h : typing G t T) :
     ∀ F, G = E & x ~ V & F → typing (E & map (subst x v) F) (subst x v t) (subst x v T) := by

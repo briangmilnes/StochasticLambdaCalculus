@@ -5,8 +5,8 @@
 .md-reader__markdown-content td, .md-reader__markdown-content th { min-width: 0 !important; padding: .3em .8em !important; }
 </style>
 
-Language, from the header of Arthur's `STLC_Exn_Definitions.v`: "Safety for STLC with Exceptions".
-Arthur's files are in
+Language, from the header of `STLC_Exn_Definitions.v` in Charguéraud's Rocq development: "Safety
+for STLC with Exceptions". The Rocq development is in
 `/home/milnes/projects/StochasticLambdaCalculus/RocqDevelopments/formalmetacoq/ln/`;
 line counts are from `wc -l` at formalmetacoq commit `1308fc39`.
 
@@ -14,19 +14,19 @@ All three files are modeled, in `namespace LN.STLC_Exn`. They build with 0 error
 0 `sorry`, and no `axiom`. `#print axioms` of `preservation_result` and `progress_result` lists
 only `propext`, `Classical.choice`, and `Quot.sound`.
 
-| # | Lean file | Lines | Theorems | Arthur's file (lines / lemmas) |
-| - | --------- | ----- | -------- | ------------------------------ |
+| # | Lean file | Lines | Theorems | Rocq file (lines / lemmas) |
+| - | --------- | ----- | -------- | -------------------------- |
 | 1 | `STLC_Exn_Definitions.lean` | 143 | 1 (`hpow_eq_open_trm`) | `STLC_Exn_Definitions.v` (162 / 0) |
 | 2 | `STLC_Exn_Infrastructure.lean` | 235 | 16 | `STLC_Exn_Infrastructure.v` (226 / 14) |
 | 3 | `STLC_Exn_Soundness.lean` | 155 | 5 | `STLC_Exn_Soundness.v` (101 / 5) |
 | | Total | 533 | 22 | 489 / 19 |
 
-All 19 of Arthur's lemmas are proved under his names; none is "not needed". The 3 extra
+All 19 lemmas of the Rocq files are proved under the Rocq names; none is "not needed". The 3 extra
 theorems are `hpow_eq_open_trm` (the `t ^ u` notation) and the level-`k` helpers
-`subst_open_rec` and `subst_intro_rec`. Arthur's `subst_intro` takes `term u`; the Lean
+`subst_open_rec` and `subst_intro_rec`. The Rocq `subst_intro` takes `term u`; the Lean
 `subst_intro` drops it, as the paper's footnote 1 says it can.
 
-Gap 4 (Arthur's `Parameter atm : Set`): `atm` is an explicit type parameter of `typ`, so
+Gap 4 (the Rocq declaration `Parameter atm : Set`): `atm` is an explicit type parameter of `typ`, so
 `typing`, `preservation atm`, and `progress atm` are stated, and `preservation_result` and
 `progress_result` are proved, for every `atm : Type`. Terms, `lc`, `value`, `fails`, and `red`
 do not mention atoms and take no parameter.
@@ -52,8 +52,8 @@ lines, 23 are the extra `raise`/`catch` cases (4 in the definitions, 19 in the l
 including 5 for the 4 new reduction rules in `red_regular`). Row 3 would also be copies had
 this file taken Lambda's `lc_at` route; that route costs `lc_at`, a `size` function, and about 10
 lemmas (`size_open_rec_fvar` through `open_rec_lc`, including the well-founded
-`lc_of_lc_at_zero`), against Arthur's 33-line `open_rec_term_core`
-route used here. Genuinely language-specific: 1 lemma, 6 lines.
+`lc_of_lc_at_zero`), against the Rocq development's 33-line `open_rec_term_core`
+route used here. Language-specific: 1 lemma, 6 lines.
 
 In `STLC_Exn_Soundness.lean`, `typing_weaken` and `typing_subst` are STLC_Core's
 `typing_weaken_mid` and `typing_subst_mid` plus a `raise` and a `catch` case (6 lines each);

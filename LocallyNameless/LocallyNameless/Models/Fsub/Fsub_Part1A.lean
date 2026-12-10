@@ -1,6 +1,7 @@
 /-
 POPLmark challenge part 1A: transitivity of subtyping in System F with subtyping, paper §6.5.
-Arthur's counterpart is `ln/Fsub_Part1A.v` (Aydemir and Charguéraud, March 2007).
+The counterpart in Charguéraud's Rocq development is `ln/Fsub_Part1A.v` (Aydemir and
+Charguéraud, March 2007).
 
 `Fsub_Part1A.v` requires only TLC's `LibLN`, not the other Fsub files: it declares its own
 pre-types, local closure, environments, well-formedness, and subtyping, with no terms and with
@@ -10,7 +11,7 @@ self-contained (it imports only `LibEnv.lean`), and its definitions are in
 
 Definitions:
 
-| #  | Arthur (Rocq)                       | Lean                                     |
+| #  | Rocq                                | Lean                                     |
 | -- | ----------------------------------- | ---------------------------------------- |
 | 1  | `typ` (`typ_top` … `typ_all`)       | `typ` (`.top`, `.bvar`, `.fvar`, `.arrow`, `.all`) |
 | 2  | `open_tt_rec`, `open_tt`            | `open_tt_rec`, `open_tt`                 |
@@ -22,13 +23,13 @@ Definitions:
 | 8  | `wft`                               | `wft`                                    |
 | 9  | `okt` (`okt_empty`, `okt_sub`)      | `okt` (`.empty`, `.sub`)                 |
 | 10 | `sub`                               | `sub`                                    |
-| 11 | `fv_tt`, `subst_tt`, `subst_tb`     | `fv_tt`, `subst_tt`, `subst_tb` (defined by Arthur; no proof in the file uses them) |
+| 11 | `fv_tt`, `subst_tt`, `subst_tb`     | `fv_tt`, `subst_tt`, `subst_tb` (defined in the Rocq file; no proof in it uses them) |
 | 12 | `transitivity_on`                   | `transitivity_on`                        |
-| 13 | `gather_vars`, `pick_fresh`, `apply_fresh`, `get_env`, `apply_empty`, `unsimpl_map_bind`, `Hint`s | not needed: no custom tactics (user decision) |
+| 13 | `gather_vars`, `pick_fresh`, `apply_fresh`, `get_env`, `apply_empty`, `unsimpl_map_bind`, `Hint`s | not needed: no custom tactics (a design decision of this port) |
 
 Lemmas (13):
 
-| #  | Arthur (Rocq)            | Lean                     | Note |
+| #  | Rocq                     | Lean                     | Note |
 | -- | ------------------------ | ------------------------ | ---- |
 | 1  | `type_from_wft`          | `type_from_wft`          | `wft_type` in `Fsub_Infrastructure` |
 | 2  | `wft_weaken`             | `wft_weaken`             | |
@@ -44,9 +45,9 @@ Lemmas (13):
 | 12 | `sub_transitivity`       | `sub_transitivity`       | POPLmark 1A |
 | 13 | `sub_narrowing`          | `sub_narrowing`          | POPLmark 1A |
 
-All 13 are proved under Arthur's names; none is "not needed". The proofs are those of the
+All 13 are proved under the Rocq names; none is "not needed". The proofs are those of the
 same-named lemmas of `Fsub_Infrastructure.lean` and `Fsub_Soundness.lean` without the
-`bind_typ` cases. Arthur applies `wft_weaken` with `G := []` inline (`apply_empty`); the Lean
+`bind_typ` cases. The Rocq proof applies `wft_weaken` with `G := []` inline (`apply_empty`); the Lean
 file names that instance `wft_weaken_right` (row 38 of `Fsub_Infrastructure`), 1 extra
 theorem.
 -/

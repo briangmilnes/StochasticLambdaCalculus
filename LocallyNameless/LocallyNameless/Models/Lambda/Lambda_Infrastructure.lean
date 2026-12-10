@@ -1,9 +1,9 @@
 /-
 Charguéraud 2012, §3.2–§3.8, §4.5, §5.1, §5.2: free variables and substitution, properties of
 the operations on locally nameless terms, parallel reduction, and the regularity lemmas of the
-reductions. Arthur's counterpart is `ln/Lambda_Infrastructure.v`.
+reductions. The counterpart in Charguéraud's Rocq development is `ln/Lambda_Infrastructure.v`.
 
-Following Arthur's split ("Additional Definitions Used in the Proofs",
+Following the split of the Rocq file ("Additional Definitions Used in the Proofs",
 `Lambda_Infrastructure.v` line 11), the definitions here are used only inside proofs; the
 statements of the main results need only `Lambda_Definitions.lean`.
 
@@ -54,8 +54,8 @@ Lemmas (rows 20–24 are the regularity lemmas of the reductions):
 | 22 | (analogue, §5.1)                | t −→cbv t' ⇒ lc t ∧ lc t'                         | `cbv_regular`           |
 | 23 | (analogue, §5.1)                | t ⇉ t' ⇒ lc t ∧ lc t'                             | `para_regular`          |
 | 24 | (analogue, §5.2)                | t −→∗ t' ⇒ lc t ∧ lc t'                           | `beta_star_regular`     |
-| 25 | (Arthur's `value_abs`)          | lc (abs t) ⇒ value (abs t)                        | `value_of_lc_abs`       |
-| 26 | (Arthur's `false_invert`)       | value t ⇒ ¬ (t −→cbv t')                          | `value_no_cbv`          |
+| 25 | (Rocq name `value_abs`)         | lc (abs t) ⇒ value (abs t)                        | `value_of_lc_abs`       |
+| 26 | (Rocq name `false_invert`)      | value t ⇒ ¬ (t −→cbv t')                          | `value_no_cbv`          |
 
 The paper states only `beta regular` (§4.5); rows 21–24 are the analogous statements, and §5.1
 says parallel reduction needs no local-closure premise. `bigstep_regular` is in
@@ -71,7 +71,7 @@ Differences from the paper:
    mentions induction on `lc at k` as an alternative. This file takes the alternative: it
    proves row 3 first and then proves rows 2, 6, and 19 by structural induction at level k.
 
-Arthur's `Lambda_Infrastructure.v` (21 lemmas), for `Lambda_ChurchRosser.lean`:
+The Rocq file `Lambda_Infrastructure.v` (21 lemmas), for `Lambda_ChurchRosser.lean`:
 
 | #  | Rocq lemma              | Lean (paper name)                                            |
 | -- | ----------------------- | ------------------------------------------------------------ |
@@ -97,12 +97,12 @@ Arthur's `Lambda_Infrastructure.v` (21 lemmas), for `Lambda_ChurchRosser.lean`:
 | 20 | `red_regular_para`      | `red_regular_para`                                           |
 | 21 | `red_regular_para_iter` | `red_regular_para_iter`, on `iter_ para`                     |
 
-Arthur's definitions `red_regular`, `red_refl`, `red_in`, `red_all`, `red_out`, `red_rename`,
+The Rocq definitions `red_regular`, `red_refl`, `red_in`, `red_all`, `red_out`, `red_rename`,
 `red_through` (lines 89–117) have the same Lean names. `lc_abs_of_lc_open` (`lc (t^u) ⇒
-lc (abs t)`) is added; Arthur obtains it by `apply_fresh term_abs` in `beta_star_abs`.
-Arthur's `close_var_rec` (`{k ← x} t`) has his name. Where his lemma states the same
-proposition as the paper's, the Lean theorem has his name and the paper's name is an `alias`
-(rows 11, 15); where the statement differs (rows 2, 7, 9, 10, 16), his theorem is proved from
+lc (abs t)`) is added; the Rocq proof obtains it by `apply_fresh term_abs` in `beta_star_abs`.
+The Rocq `close_var_rec` (`{k ← x} t`) keeps its name. Where a Rocq lemma states the same
+proposition as the paper's, the Lean theorem has the Rocq name and the paper's name is an `alias`
+(rows 11, 15); where the statement differs (rows 2, 7, 9, 10, 16), the Rocq theorem is proved from
 the paper's and both names exist.
 -/
 import LocallyNameless.Models.Lambda.Lambda_Definitions
@@ -410,7 +410,7 @@ theorem lc_at_close_rec {k : ℕ} {x : Atom} {t : trm} (h : lc_at k t) :
   | abs t ih => exact ih (k := k + 1) h
   | app t1 t2 ih1 ih2 => exact ⟨ih1 h.1, ih2 h.2⟩
 
-/-- Arthur's `close_var_body`; the paper's close var lc (§3.4): `lc t ⇒ body (\x t)`. -/
+/-- The Rocq name `close_var_body`; the paper's close var lc (§3.4): `lc t ⇒ body (\x t)`. -/
 theorem close_var_body {t : trm} (x : Atom) (h : lc t) : body (close_var x t) :=
   (body_iff_lc_at _).2 (lc_at_close_rec (lc_at_zero_of_lc h))
 
@@ -457,7 +457,7 @@ theorem subst_body {x : Atom} {t u : trm} (ht : body t) (hu : lc u) : body (subs
   rw [← lc_abs_iff_body] at ht ⊢
   exact subst_lc (t := abs t) ht hu
 
-/-- Arthur's `open_term`; the paper's open lc (§3.6): `body t ∧ lc u ⇒ lc (t^u)`. -/
+/-- The Rocq name `open_term`; the paper's open lc (§3.6): `body t ∧ lc u ⇒ lc (t^u)`. -/
 theorem open_term {t u : trm} (ht : body t) (hu : lc u) : lc (t ^u) := by
   obtain ⟨x, hx⟩ := exists_fresh (fv t)
   rw [subst_intro u hx]
@@ -493,29 +493,29 @@ theorem subst_as_close_open_false :
   have := h 0 (fvar 0) (bvar 0)
   simp [close_var, open_trm] at this
 
-/-! ## Arthur's statements (`Lambda_Infrastructure.v`, `BigStep_Infrastructure.v`)
+/-! ## Statements as in the Rocq development (`Lambda_Infrastructure.v`, `BigStep_Infrastructure.v`)
 
-Arthur's names for lemmas above whose statements differ from the paper's in orientation or in
+The Rocq names for lemmas above whose statements differ from the paper's in orientation or in
 the order of hypotheses; each is proved from the paper's version. -/
 
-/-- Arthur's `open_rec_term`: `term t → ∀ k, t = {k ~> u} t` (paper: `open_rec_lc`). -/
+/-- The Rocq lemma `open_rec_term`: `term t → ∀ k, t = {k ~> u} t` (paper: `open_rec_lc`). -/
 theorem open_rec_term {t : trm} (u : trm) (h : term t) (k : ℕ) : t = open_rec k u t :=
   (open_rec_lc h k u).symm
 
-/-- Arthur's `subst_term`: `term u → term t → term ([z ~> u] t)` (paper: `subst_lc`). -/
+/-- The Rocq lemma `subst_term`: `term u → term t → term ([z ~> u] t)` (paper: `subst_lc`). -/
 theorem subst_term {t : trm} (z : Atom) {u : trm} (hu : term u) (ht : term t) :
     term (subst z u t) :=
   subst_lc ht hu
 
-/-- Arthur's `term_abs_to_body` (paper: `lc_abs_iff_body`, left to right). -/
+/-- The Rocq lemma `term_abs_to_body` (paper: `lc_abs_iff_body`, left to right). -/
 theorem term_abs_to_body {t1 : trm} (h : term (abs t1)) : body t1 :=
   (lc_abs_iff_body t1).1 h
 
-/-- Arthur's `body_to_term_abs` (paper: `lc_abs_iff_body`, right to left). -/
+/-- The Rocq lemma `body_to_term_abs` (paper: `lc_abs_iff_body`, right to left). -/
 theorem body_to_term_abs {t1 : trm} (h : body t1) : term (abs t1) :=
   (lc_abs_iff_body t1).2 h
 
-/-- Arthur's `close_var_open`: `term t → t = (close_var x t) ^ x` (paper: `open_close_var`). -/
+/-- The Rocq lemma `close_var_open`: `term t → t = (close_var x t) ^ x` (paper: `open_close_var`). -/
 theorem close_var_open (x : Atom) {t : trm} (h : term t) : t = close_var x t ^ fvar x :=
   (open_close_var h).symm
 
@@ -542,11 +542,11 @@ theorem cbv_regular {t t' : trm} (h : cbv t t') : lc t ∧ lc t' := by
   | app_1 _ h2 ih => exact ⟨lc.app ih.1 h2, lc.app ih.2 h2⟩
   | app_2 h1 _ ih => exact ⟨lc.app (value_regular h1) ih.1, lc.app (value_regular h1) ih.2⟩
 
-/-- Arthur's constructor `value_abs` (`BigStep_Definitions.v`): `term (trm_abs t) → value (trm_abs t)`. -/
+/-- The Rocq constructor `value_abs` (`BigStep_Definitions.v`): `term (trm_abs t) → value (trm_abs t)`. -/
 theorem value_of_lc_abs {t : trm} (h : lc (abs t)) : value (abs t) :=
   value.abs ((lc_abs_iff_body t).1 h)
 
-/-- A value takes no call-by-value step (Arthur's inline `false_invert`). -/
+/-- A value takes no call-by-value step (the Rocq development's inline `false_invert`). -/
 theorem value_no_cbv {t t' : trm} (hv : value t) (h : cbv t t') : False := by
   cases hv
   cases h
@@ -595,7 +595,7 @@ theorem close_var_spec {t : trm} (x : Atom) (h : lc t) :
     ∃ u, t = u ^ fvar x ∧ body u ∧ x ∉ fv u :=
   ⟨close_var x t, (open_close_var h).symm, close_var_lc x h, close_var_fresh x t⟩
 
-/-- `lc (t^u) ⇒ lc (abs t)`, for any `u`; used where Arthur applies `term_abs` to a hypothesis
+/-- `lc (t^u) ⇒ lc (abs t)`, for any `u`; used where the Rocq proof applies `term_abs` to a hypothesis
 `term (t ^ x)`. -/
 theorem lc_abs_of_lc_open {t u : trm} (h : lc (t ^ u)) : lc (abs t) := by
   rw [lc_iff_lc_at] at h ⊢
@@ -630,7 +630,7 @@ def red_through (R : Relation trm) : Prop :=
   ∀ x t1 t2 u1 u2, x ∉ fv t1 → x ∉ fv u1 → R (t1 ^ fvar x) (u1 ^ fvar x) → R t2 u2 →
     R (t1 ^ t2) (u1 ^ u2)
 
-/-! ## Regularity, in Arthur's `red_regular` form (`Lambda_Infrastructure.v` lines 368–396) -/
+/-! ## Regularity, in the Rocq `red_regular` form (`Lambda_Infrastructure.v` lines 368–396) -/
 
 theorem red_regular_beta : red_regular beta := fun _ _ h => beta_regular h
 

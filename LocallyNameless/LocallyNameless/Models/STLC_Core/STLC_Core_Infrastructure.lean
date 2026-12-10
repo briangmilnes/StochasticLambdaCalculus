@@ -1,6 +1,7 @@
 /-
 Charguéraud 2012, §5.3 and §6.1–§6.2: regularity, weakening, and substitution for the typing
-judgment of λ→. Arthur's counterpart is `ln/STLC_Core_Infrastructure.v`.
+judgment of λ→. The counterpart in Charguéraud's Rocq development is
+`ln/STLC_Core_Infrastructure.v`.
 
 | # | Paper (section)              | Paper statement                                        | Lean                   |
 | - | ---------------------------- | ------------------------------------------------------ | ---------------------- |
@@ -84,7 +85,7 @@ theorem typing_subst {E : env typ} {z : Atom} {U T : typ} {t u : trm}
     (h : typing (E & z ~ U) t T) (hu : typing E u U) : typing E (subst z u t) T :=
   typing_subst_mid (F := []) h hu
 
-/-- Arthur's `red_regular` (`STLC_Core_Infrastructure.v`): call-by-value reduction relates
+/-- The Rocq lemma `red_regular` (`STLC_Core_Infrastructure.v`): call-by-value reduction relates
 locally closed terms. -/
 theorem red_regular {e e' : trm} (h : red e e') : term e ∧ term e' :=
   cbv_regular h

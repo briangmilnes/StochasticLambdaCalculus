@@ -1,12 +1,12 @@
 /-
 Correctness of the CPS transformation: the definitions the statement of the main result
-mentions. Arthur's counterpart is `ln/CPS_Definitions.v` (Charguéraud, January 2009).
+mentions. The counterpart in Charguéraud's Rocq development is `ln/CPS_Definitions.v` (January 2009).
 Paper: Charguéraud 2012, §5.5 and §6.9 (a recursive function on terms that needs fresh names).
 
-Arthur's CPS files do not reuse the pure λ-calculus: `trm` has a fifth constructor `trm_cst`
+The CPS files of the Rocq development do not reuse the pure λ-calculus: `trm` has a fifth constructor `trm_cst`
 for constants. So the whole family has its own syntax, in `namespace LN.CPS`.
 
-| #  | Arthur (Rocq)                              | Lean                                   | Note |
+| #  | Rocq                                       | Lean                                   | Note |
 | -- | ------------------------------------------ | -------------------------------------- | ---- |
 | 1  | `trm` (`trm_bvar` … `trm_abs`)             | `trm` (`.bvar`, `.fvar`, `.cst`, `.app`, `.abs`) | |
 | 2  | `trm_inhab` (`Inhab_of_val (trm_bvar 0)`)  | `instance : Inhabited trm := ⟨bvar 0⟩` | |
@@ -28,25 +28,25 @@ for constants. So the whole family has its own syntax, in `namespace LN.CPS`.
 | 18 | `trm_id`                                   | `trm_id`                               | |
 | 19 | `cps_correctness_statement`                | `cps_correctness_statement`            | |
 | 20 | `trm_size` (in `CPS_Infrastructure.v`)     | `trm_size`                             | see 1 |
-| 21 | (not in Arthur's file)                     | `trm_size_open_rec`                    | see 1 |
+| 21 | (not in the Rocq file)                     | `trm_size_open_rec`                    | see 1 |
 
 Modeling notes.
 
-1. Arthur defines `cps` as `FixFun Cps`, TLC's fixed-point combinator (it picks, by
+1. The Rocq development defines `cps` as `FixFun Cps`, TLC's fixed-point combinator (it picks, by
    `Classical.choice`, the unique fixed point of a functional that is contractive for a
    well-founded measure), and proves the fixed-point equation `cps_fix : cps t = Cps cps t`
    afterwards, by the measure `trm_size`. Lean has well-founded recursion built in, so `cps`
    is defined directly by `termination_by trm_size t`, with the same five clauses as `Cps`.
    The termination proof needs `trm_size (t ^ fvar x) = trm_size t` at definition time, so
-   `trm_size` (Arthur's `CPS_Infrastructure.v`) and the level-`k` size lemma
+   `trm_size` (from the Rocq file `CPS_Infrastructure.v`) and the level-`k` size lemma
    `trm_size_open_rec` are in this file. `Cps` is also defined, clause for clause as in
-   Arthur's file, and `cps_fix` in `CPS_Infrastructure.lean` proves `cps t = Cps cps t`.
-2. Fresh names. Arthur's abstraction clause takes `x := var_gen (fv t1)`, TLC's deterministic
+   the Rocq file, and `cps_fix` in `CPS_Infrastructure.lean` proves `cps t = Cps cps t`.
+2. Fresh names. The Rocq abstraction clause takes `x := var_gen (fv t1)`, TLC's deterministic
    generator of a name outside a finite set. Its Lean counterpart is `fresh (fv t1)` of
    `LibVar.lean` (one more than the maximum), also a deterministic function of `fv t1`. Only
    `x ∉ fv t1` (`fresh_not_mem`) is used in the proofs; `cps_rename_body` shows that any
    other name fresh for `t1` gives the same result.
-3. Arthur's clause for a bound variable `trm_bvar i` returns `arbitrary`, which TLC's
+3. The Rocq clause for a bound variable `trm_bvar i` returns `arbitrary`, which TLC's
    `Inhab` instance `trm_inhab` fixes to `trm_bvar 0`. The Lean clause returns
    `default = bvar 0`. The clause is never reached on a locally closed term.
 -/
@@ -67,7 +67,7 @@ inductive trm : Type
 
 open trm
 
-/-- Arthur's `trm_inhab`: `arbitrary` is `trm_bvar 0`. -/
+/-- The Rocq instance `trm_inhab`: `arbitrary` is `trm_bvar 0`. -/
 instance : Inhabited trm := ⟨bvar 0⟩
 
 /-! ## Opening -/
@@ -83,7 +83,7 @@ instance : Inhabited trm := ⟨bvar 0⟩
 /-- `t ^^ u ≡ {0 ~> u} t`. -/
 def open_trm (t u : trm) : trm := open_rec 0 u t
 
-/-- `t ^ u` is opening; Arthur's `t ^ x` is `t ^ fvar x`. -/
+/-- `t ^ u` is opening; the Rocq notation `t ^ x` is `t ^ fvar x`. -/
 instance : HPow trm trm trm := ⟨open_trm⟩
 
 @[simp] theorem hpow_eq_open_trm (t u : trm) : t ^ u = open_trm t u := rfl
@@ -102,14 +102,14 @@ def close_var (z : Atom) (t : trm) : trm := close_var_rec 0 z t
 
 /-! ## Local closure -/
 
-/-- Arthur's `term`: locally closed pre-terms, with the cofinite rule for `abs`. -/
+/-- The Rocq name `term`: locally closed pre-terms, with the cofinite rule for `abs`. -/
 inductive term : trm → Prop
   | var (x : Atom) : term (fvar x)
   | cst (n : ℕ) : term (cst n)
   | app {t1 t2 : trm} : term t1 → term t2 → term (app t1 t2)
   | abs {t1 : trm} (L : Finset Atom) : (∀ x ∉ L, term (t1 ^ fvar x)) → term (abs t1)
 
-/-- The paper's name for Arthur's `term` (locally closed, §3.3). -/
+/-- The paper's name for the Rocq development's `term` (locally closed, §3.3). -/
 abbrev lc := term
 alias lc.var := term.var
 alias lc.cst := term.cst
@@ -149,7 +149,7 @@ inductive eval : trm → trm → Prop
   | red {v2 t3 v3 t1 t2 : trm} :
       eval t1 (abs t3) → eval t2 v2 → eval (t3 ^ v2) v3 → eval (app t1 t2) v3
 
-/-! ## Size of a term (Arthur's `CPS_Infrastructure.v`, needed here for termination) -/
+/-! ## Size of a term (from the Rocq file `CPS_Infrastructure.v`, needed here for termination) -/
 
 @[simp] def trm_size : trm → ℕ
   | bvar _    => 1
@@ -170,7 +170,7 @@ theorem trm_size_open_rec (k : ℕ) (x : Atom) (t : trm) :
 
 /-! ## The CPS transformation -/
 
-/-- Arthur's functional `Cps`, whose fixed point is `cps`. -/
+/-- The Rocq functional `Cps`, whose fixed point is `cps`. -/
 def Cps (cps : trm → trm) (t : trm) : trm :=
   match t with
   | bvar _ => default
@@ -185,7 +185,7 @@ def Cps (cps : trm → trm) (t : trm) : trm :=
       abs (app (cps t1) (abs (app (cps t2) k)))
 
 /-- The CPS transformation: the fixed point of `Cps`, by well-founded recursion on
-`trm_size` (Arthur: `FixFun Cps`). -/
+`trm_size` (Rocq: `FixFun Cps`). -/
 def cps (t : trm) : trm :=
   match t with
   | bvar _ => default

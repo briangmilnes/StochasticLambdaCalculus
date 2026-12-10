@@ -1,19 +1,19 @@
 /-
 Correctness of the CPS transformation: properties of opening, substitution and closing, the
 size induction principle, the fixed-point equation of `cps`, and the regularity lemmas.
-Arthur's counterpart is `ln/CPS_Infrastructure.v` (Charguéraud, January 2009).
+The counterpart in Charguéraud's Rocq development is `ln/CPS_Infrastructure.v` (January 2009).
 
 Definitions and tactics:
 
-| # | Arthur (Rocq)                                   | Lean                               |
+| # | Rocq                                            | Lean                               |
 | - | ----------------------------------------------- | ---------------------------------- |
 | 1 | `[[x ~> y]] t` (renaming notation)              | `subst x (fvar y) t`               |
 | 2 | `trm_size`                                      | `trm_size`, in `CPS_Definitions.lean` (needed for the termination of `cps`) |
-| 3 | `gather_vars`, `pick_fresh`, `apply_fresh`, `exists_fresh`, `calc_open`, `name_var_gen`, `Hint`s | not needed: Lean proofs name the cofinite set explicitly and unfold `open_rec` with `simp` (no custom tactics, user decision) |
+| 3 | `gather_vars`, `pick_fresh`, `apply_fresh`, `exists_fresh`, `calc_open`, `name_var_gen`, `Hint`s | not needed: Lean proofs name the cofinite set explicitly and unfold `open_rec` with `simp` (no custom tactics, a design decision of this port) |
 
 Lemmas (32 `Lemma` lines; row 15 is inside a Rocq comment):
 
-| #  | Arthur (Rocq)          | Lean                   | Note |
+| #  | Rocq                   | Lean                   | Note |
 | -- | ---------------------- | ---------------------- | ---- |
 | 1  | `term_abs_to_body`     | `term_abs_to_body`     | |
 | 2  | `body_to_term_abs`     | `body_to_term_abs`     | |
@@ -21,7 +21,7 @@ Lemmas (32 `Lemma` lines; row 15 is inside a Rocq comment):
 | 4  | `open_rec_term_ind`    | `open_rec_term_ind`    | |
 | 5  | `open_rec_term`        | `open_rec_term`        | |
 | 6  | `open_fresh`           | `open_fresh`           | proved at every level by `open_rec_fresh` |
-| 7  | `open_var_inj`         | `open_var_inj`         | proved by closing (`close_open_var_rec`), not by Arthur's 25-case induction |
+| 7  | `open_var_inj`         | `open_var_inj`         | proved by closing (`close_open_var_rec`), not by the Rocq proof's 25-case induction |
 | 8  | `subst_open`           | `subst_open`           | proved at every level by `subst_open_rec` |
 | 9  | `subst_open_var`       | `subst_open_var`       | |
 | 10 | `subst_intro`          | `subst_intro`          | hypothesis `term u` dropped: not needed (proved at every level by `subst_intro_rec`) |
@@ -51,7 +51,7 @@ Lemmas (32 `Lemma` lines; row 15 is inside a Rocq comment):
 Lean helpers with no Rocq counterpart: `open_rec_fresh`, `subst_open_rec`, `subst_intro_rec`,
 `close_open_var_rec` (the level-`k` forms of rows 6, 8, 10, and the left inverse used for
 row 7), `open_var_term` (any name opens a body to a term), and `lc_abs_app_bvar0`, which
-replaces the `calc_open`/`Hint Extern (term (trm_abs _))` automation that Arthur's
+replaces the `calc_open`/`Hint Extern (term (trm_abs _))` automation that the Rocq proof of
 `cps_term` relies on.
 -/
 import LocallyNameless.Models.CPS.CPS_Definitions
@@ -238,7 +238,7 @@ theorem close_var_fresh {x : Atom} {t : trm} (i : ℕ) (h : x ∉ fv t) :
     simp [ih1 i h.1, ih2 i h.2]
   | abs t ih => simp [ih (i + 1) (by simpa using h)]
 
-/-- Arthur's commented-out `close_var_fresh_ind`, at every level:
+/-- `close_var_fresh_ind`, commented out in the Rocq file, at every level:
 `fv (close_var x t) = fv t \ {x}`. -/
 theorem close_var_fresh_ind (k : ℕ) (x : Atom) (t : trm) :
     fv (close_var_rec k x t) = fv t \ {x} := by
@@ -264,7 +264,7 @@ theorem close_var_notin_keep {x : Atom} (y : Atom) {t : trm} (h : x ∉ fv t) :
     x ∉ fv (close_var y t) := by
   simp [close_var, close_var_fresh_ind, h]
 
-/-- Arthur's technical lemma: opening at `i` commutes with closing and reopening at `j`. -/
+/-- The technical lemma of the Rocq file: opening at `i` commutes with closing and reopening at `j`. -/
 theorem close_var_open_ind {x y z : Atom} (t1 : trm) {i j : ℕ} (hij : i ≠ j) (hyx : y ≠ x)
     (hy : y ∉ fv t1) :
     open_rec i (fvar y) (open_rec j (fvar z) (close_var_rec j x t1))
@@ -410,7 +410,7 @@ theorem cps_fix (t : trm) : cps t = Cps cps t := by
 
 /-! ## Regularity lemmas -/
 
-/-- Lean helper (Arthur: `calc_open` and `Hint Extern (term (trm_abs _))`):
+/-- Lean helper (Rocq: `calc_open` and `Hint Extern (term (trm_abs _))`):
 `λ. (0 T)` is a term when `T` is. -/
 theorem lc_abs_app_bvar0 {T : trm} (h : lc T) : lc (abs (app (bvar 0) T)) :=
   lc.abs ∅ fun y _ => by

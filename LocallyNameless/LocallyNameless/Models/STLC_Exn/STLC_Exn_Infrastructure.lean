@@ -1,20 +1,20 @@
 /-
 Safety for the simply-typed λ-calculus with exceptions: free variables, substitution, the
-properties of opening and substitution, and the regularity lemmas. Arthur's counterpart is
-`ln/STLC_Exn_Infrastructure.v` (Charguéraud, July 2007).
+properties of opening and substitution, and the regularity lemmas. The counterpart in
+Charguéraud's Rocq development is `ln/STLC_Exn_Infrastructure.v` (July 2007).
 
 Definitions:
 
-| # | Arthur (Rocq)            | Lean                  |
+| # | Rocq                     | Lean                  |
 | - | ------------------------ | --------------------- |
 | 1 | `fv`                     | `fv : trm → Finset Atom` |
 | 2 | `subst z u t`, `[z ~> u] t` | `subst z u t`      |
 | 3 | `body`                   | `body`                |
-| 4 | `gather_vars`, `pick_fresh`, `apply_fresh`, `Hint` | not needed: Lean proofs name the cofinite set explicitly (no custom tactics, user decision) |
+| 4 | `gather_vars`, `pick_fresh`, `apply_fresh`, `Hint` | not needed: Lean proofs name the cofinite set explicitly (no custom tactics, a design decision of this port) |
 
 Lemmas (14):
 
-| #  | Arthur (Rocq)          | Lean                   | Note |
+| #  | Rocq                   | Lean                   | Note |
 | -- | ---------------------- | ---------------------- | ---- |
 | 1  | `open_rec_term_core`   | `open_rec_term_core`   | |
 | 2  | `open_rec_term`        | `open_rec_term`        | |
@@ -31,7 +31,7 @@ Lemmas (14):
 | 13 | `fails_regular`        | `fails_regular`        | |
 | 14 | `red_regular`          | `red_regular`          | |
 
-Arthur's proofs of rows 1–2 (by the technical lemma `open_rec_term_core`, §3.8 of the paper)
+The Rocq proofs of rows 1–2 (by the technical lemma `open_rec_term_core`, §3.8 of the paper)
 are followed, not the `lc_at` route of `Models/Lambda/Lambda_Infrastructure.lean`: this file
 needs only `open_rec_term`, and the core lemma proves it with one structural induction.
 -/

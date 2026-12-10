@@ -1,10 +1,11 @@
 /-
 Preservation and progress for mini-ML (call-by-value): the definitions the statements of the
-main results mention. Arthur's counterpart is `ln/ML_Definitions.v` (Charguéraud, July 2007).
+main results mention. The counterpart in Charguéraud's Rocq development is
+`ln/ML_Definitions.v` (July 2007).
 The language has ML type schemes (let-polymorphism), patterns, `let`, recursive functions,
 natural numbers with addition, pairs, sums, references with a store, and exceptions.
 
-| #  | Arthur (Rocq)                              | Lean                                          |
+| #  | Rocq                                       | Lean                                          |
 | -- | ------------------------------------------ | --------------------------------------------- |
 | 1  | `typ` (`typ_bvar` … `typ_ref`)             | `typ` (`.bvar`, `.fvar`, `.arrow`, `.unit`, `.nat`, `.prod`, `.sum`, `.ref`) |
 | 2  | `typ_def`, `typ_inhab`                     | `typ_def`, `Inhabited typ`                    |
@@ -43,32 +44,32 @@ natural numbers with addition, pairs, sums, references with a store, and excepti
 | 35 | TLC `extends E F`                          | `«extends» E F` of `LibEnv.lean`              |
 | 36 | TLC `x # E`                                | `x ∉ dom E`                                   |
 
-Gap 3 (plan `plans/LocallyNameless-Arthur-Proofs.md`): Arthur declares the exception type
+Gap 3 (plan `plans/LocallyNameless-Rocq-Proofs.md`): the Rocq file declares the exception type
 with `Parameter typ_exn : typ` and the axiom `typ_exn_fresh : typ_fv typ_exn = \{}`. Here
 `typ_exn` is a section variable, so `typing`, `sto_typing`, `preservation`, and `progress` take
 it as their first explicit argument, and every result holds for every `typ_exn : typ`. The
 freshness axiom becomes a hypothesis `typ_exn_fresh` of exactly the results that use it
 (type substitution, hence preservation); progress holds without it. A concrete closed type
-such as `typ.unit` would also work; the section variable keeps Arthur's generality.
+such as `typ.unit` would also work; the section variable keeps the generality of the Rocq file.
 
 Binders. A bound variable is `bvar i j`: `i` counts enclosing binders (de Bruijn level of
 the binder, relative to depth) and `j` selects one of the several names that binder
 introduces (paper §7). `abs` and `let` bind one name, `fix` binds two (`bvar 0 0` is the
 argument, `bvar 0 1` the function itself), and the branch `b` of `match t1 p b t2` binds
 `pat_arity p` names. The single-binder rules of `lc` and `typing` quantify `∀ x ∉ L`, the
-paper's cofinite form; Arthur writes `fresh L 1 (x::nil)`, the same condition. The others use
+paper's cofinite form; the Rocq file writes `fresh L 1 (x::nil)`, the same condition. The others use
 `fresh_names L n xs` of `LibVar.lean`, TLC's `fresh L n xs`.
 
-Arthur's `opens_rec` opens the `else` branch `t2` of `match t1 p b t2` at level `k + 1`, as if
+The Rocq `opens_rec` opens the `else` branch `t2` of `match t1 p b t2` at level `k + 1`, as if
 it were under the pattern's binder, though it is not. This file copies the definition; it is
 harmless because `lc` requires `t2` to be locally closed, so opening `t2` at any level is the
 identity (`open_rec_term`).
 
 Everything is in `namespace LN.ML`. `let`, `match`, and `catch` are Lean keywords, so those
-constructors are written `.«let»`, `.«match»`, `.«catch»` in terms. Arthur's rule names become
+constructors are written `.«let»`, `.«match»`, `.«catch»` in terms. The Rocq rule names become
 constructor names (`red_beta` is `red.beta`, `fails_raise_val` is `fails.raise_val`), except
 `red_match_1`, which is `red.mat_1`: Lean reserves `match_1` for auxiliary declarations
-(the name `fails_mat_1` is Arthur's own).
+(the name `fails_mat_1` is the Rocq development's own).
 -/
 import LocallyNameless.LibEnv
 import LocallyNameless.LibList
@@ -127,10 +128,10 @@ def typ_fvars (Xs : List Atom) : List typ := Xs.map typ.fvar
 /-- Opening the body of a type scheme with type variables. -/
 def typ_open_vars (T : typ) (Xs : List Atom) : typ := typ_open T (typ_fvars Xs)
 
-/-- Instantiation of a type scheme, Arthur's `M ^^ Vs`. -/
+/-- Instantiation of a type scheme, the Rocq `M ^^ Vs`. -/
 def sch_open (M : sch) (Vs : List typ) : typ := typ_open M.type Vs
 
-/-- Instantiation of a type scheme with type variables, Arthur's `M ^ Xs`. -/
+/-- Instantiation of a type scheme with type variables, the Rocq `M ^ Xs`. -/
 def sch_open_vars (M : sch) (Xs : List Atom) : typ := typ_open_vars M.type Xs
 
 instance : HPow sch (List Atom) typ := ⟨sch_open_vars⟩
@@ -259,7 +260,7 @@ instance : HPow trm (List Atom) trm := ⟨fun t xs => opens t (trm_fvars xs)⟩
 
 @[simp] theorem hpow_trm_eq (t : trm) (xs : List Atom) : t ^ xs = opens t (trm_fvars xs) := rfl
 
-/-- Arthur's `term`: locally closed pre-terms, with cofinite rules for the binders. -/
+/-- The Rocq predicate `term`: locally closed pre-terms, with cofinite rules for the binders. -/
 inductive term : trm → Prop
   | var (x : Atom) : term (.fvar x)
   | abs {t1 : trm} (L : Finset Atom) : (∀ x ∉ L, term (t1 ^ [x])) → term (.abs t1)
@@ -284,7 +285,7 @@ inductive term : trm → Prop
   | raise {t1 : trm} : term t1 → term (.raise t1)
   | «catch» {t1 t2 : trm} : term t1 → term t2 → term (.«catch» t1 t2)
 
-/-- The paper's name for Arthur's `term` (locally closed, §3.3). -/
+/-- The paper's name for the Rocq predicate `term` (locally closed, §3.3). -/
 abbrev lc := term
 alias lc.var := term.var
 alias lc.abs := term.abs
@@ -314,7 +315,7 @@ def bodys (n : ℕ) (t : trm) : Prop :=
 /-- Stores map locations to terms. -/
 abbrev sto := env trm
 
-/-- Arthur's `conf`: configurations, a term with a store. `red` takes the two components as
+/-- The Rocq `conf`: configurations, a term with a store. `red` takes the two components as
 separate arguments (`red t mu t' mu'`), so `conf` appears only in this name. -/
 abbrev conf := trm × sto
 
@@ -354,7 +355,7 @@ inductive fails : trm → trm → Prop
   | set_2 {t1 t2 e : trm} : value t1 → fails t2 e → fails (.set t1 t2) e
   | raise_1 {t1 e : trm} : fails t1 e → fails (.raise t1) e
 
-/-- One step of reduction of configurations, Arthur's `(t, mu) --> (t', mu')`. -/
+/-- One step of reduction of configurations, the Rocq `(t, mu) --> (t', mu')`. -/
 inductive red : trm → sto → trm → sto → Prop
   | beta {mu : sto} {t1 t2 : trm} :
       sto_ok mu → lc (.abs t1) → value t2 → red (.app (.abs t1) t2) mu (opens t1 [t2]) mu

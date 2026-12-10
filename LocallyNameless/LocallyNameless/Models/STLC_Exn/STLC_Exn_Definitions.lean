@@ -1,9 +1,9 @@
 /-
 Safety for the simply-typed λ-calculus with exceptions: the definitions the statements of the
-main results mention. Arthur's counterpart is `ln/STLC_Exn_Definitions.v` (Charguéraud,
-July 2007).
+main results mention. The counterpart in Charguéraud's Rocq development is
+`ln/STLC_Exn_Definitions.v` (July 2007).
 
-| # | Arthur (Rocq)                        | Lean                                   |
+| # | Rocq                                 | Lean                                   |
 | - | ------------------------------------ | -------------------------------------- |
 | 1 | `Parameter atm : Set`                | type parameter `atm` of `typ` (gap 4)  |
 | 2 | `typ` (`typ_exn`, `typ_var`, `typ_arrow`) | `typ atm` (`.exn`, `.var`, `.arrow`) |
@@ -20,16 +20,16 @@ July 2007).
 | 13 | `preservation`                      | `preservation atm`                     |
 | 14 | `progress`                          | `progress atm`                         |
 
-Gap 4 (plan `plans/LocallyNameless-Arthur-Proofs.md`): Arthur declares the type of exception
-atoms with `Parameter atm : Set`, an axiom of his development. Here `atm` is an explicit type
+Gap 4 (plan `plans/LocallyNameless-Rocq-Proofs.md`): the Rocq development declares the type of
+exception atoms with `Parameter atm : Set`, an axiom of that development. Here `atm` is an explicit type
 parameter of `typ`, so every statement is universally quantified over `atm : Type` and no
 axiom is introduced. Atoms appear only in types, so `trm`, `lc`, `value`, `fails`, and `red`
 do not depend on `atm`.
 
 Everything is in `namespace LN.STLC_Exn`, so this family's `trm`, `open_rec`, `lc`, … do not
-clash with those of `Models/Lambda`. Arthur's rule names become constructor names:
+clash with those of `Models/Lambda`. The Rocq rule names become constructor names:
 `red_catch_exn` is `red.catch_exn`, `fails_raise_val` is `fails.raise_val`, and so on.
-Arthur's `value` and `red_beta` take `term (trm_abs t1)`; the Lean rules take `lc (abs t)`,
+The Rocq `value` and `red_beta` take `term (trm_abs t1)`; the Lean rules take `lc (abs t)`,
 the same premise. `catch` is a Lean keyword, so the constructor is written `.catch` (or
 `trm.catch`) in terms; `open trm` does not make a bare `catch` parse.
 -/
@@ -73,14 +73,14 @@ open trm
 /-- `t ^^ u ≡ {0 ~> u} t`. -/
 def open_trm (t u : trm) : trm := open_rec 0 u t
 
-/-- `t ^ u` is opening; Arthur's `t ^ x` is `t ^ fvar x`. -/
+/-- `t ^ u` is opening; the Rocq notation `t ^ x` is `t ^ fvar x`. -/
 instance : HPow trm trm trm := ⟨open_trm⟩
 
 @[simp] theorem hpow_eq_open_trm (t u : trm) : t ^ u = open_trm t u := rfl
 
 /-! ## Local closure -/
 
-/-- Arthur's `term`: locally closed pre-terms, with the cofinite rule for `abs`. -/
+/-- The Rocq name `term`: locally closed pre-terms, with the cofinite rule for `abs`. -/
 inductive term : trm → Prop
   | var (x : Atom) : term (fvar x)
   | abs {t : trm} (L : Finset Atom) : (∀ x ∉ L, term (t ^ fvar x)) → term (abs t)
@@ -88,7 +88,7 @@ inductive term : trm → Prop
   | raise {t : trm} : term t → term (raise t)
   | catch {t1 t2 : trm} : term t1 → term t2 → term (.catch t1 t2)
 
-/-- The paper's name for Arthur's `term` (locally closed, §3.3). -/
+/-- The paper's name for the Rocq development's `term` (locally closed, §3.3). -/
 abbrev lc := term
 alias lc.var := term.var
 alias lc.abs := term.abs

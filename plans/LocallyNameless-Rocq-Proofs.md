@@ -1,4 +1,4 @@
-# Plan: port Arthur's proved results into the 11 LocallyNameless models
+# Plan: port the proved results of Charguéraud's Rocq development into the 11 LocallyNameless models
 
 <style>
 .md-reader__markdown-content, .markdown-body, main, article { max-width: none !important; width: auto !important; }
@@ -23,11 +23,11 @@ Base: `LocallyNameless/` after the Models layout plan and the `@[simp]` cleanup 
 
 ## Goal
 
-For each of Arthur's 11 families in
+For each of the 11 families of Charguéraud's Rocq development in
 `/home/milnes/projects/StochasticLambdaCalculus/RocqDevelopments/formalmetacoq/ln/`, prove in
 `/home/milnes/projects/StochasticLambdaCalculus/LocallyNameless/LocallyNameless/Models/<Family>/`
-every result Arthur proves, one Lean file per Rocq file, with his file names. A phase is done
-when its files build with 0 errors, 0 warnings, 0 `sorry`, every Arthur lemma has a row in the
+every result the Rocq development proves, one Lean file per Rocq file, with the Rocq file names. A
+phase is done when its files build with 0 errors, 0 warnings, 0 `sorry`, every Rocq lemma has a row in the
 file's header table (Rocq name → Lean name, or "not needed: reason"), and `#print axioms` on
 the family's main theorems shows only `propext`, `Classical.choice`, `Quot.sound`.
 
@@ -45,7 +45,7 @@ Out of scope, and why:
 | 3 | `STLC_Core_Tutorial.v` | teaching file; 2 `Axiom`s, 2 `Parameter`s, 1 `Admitted`; its results duplicate `STLC_Core_Soundness.v` |
 | 4 | `STLC_Core_Light.v` | "contains axioms" (its header): `Axiom subst_open_var`, `Axiom subst_intro`; results duplicate `STLC_Core_Soundness.v` |
 
-## Gaps in Arthur's Rocq that a port must close
+## Gaps in the Rocq development that a port must close
 
 | # | Rocq location | What | Port decision |
 | - | ------------- | ---- | ------------- |
@@ -56,8 +56,8 @@ Out of scope, and why:
 
 ## What is missing, per family
 
-| # | Family | Have | Arthur files to port (lines / lemmas) | Main results to prove |
-| - | ------ | ---- | ------------------------------------- | --------------------- |
+| # | Family | Have | Rocq files to port (lines / lemmas) | Main results to prove |
+| - | ------ | ---- | ----------------------------------- | --------------------- |
 | 1 | `Lambda` | Definitions, Infrastructure (§3 lemmas, regularity) | `Lambda_ChurchRosser` (307 / 25); Infrastructure additions: `iter_`, `equiv_`, `confluence`, `church_rosser`, the `red_*` properties, `open_var_inj`, `close_var_*`, `red_regular_para_iter` | `para_confluence`, `beta_star_confluence`, `beta_church_rosser` |
 | 2 | `STLC_Core` | Definitions, Infrastructure, Soundness | `STLC_Core_FullBeta` (70 / 2), `STLC_Core_Adequacy` (217 / 10), `STLC_Core_Safety` (199 / 7) | `preservation_for_full_reduction`; adequacy of the cofinite typing w.r.t. the existential one (`typing_to_etyping`, `etyping_to_typing`); `combined_deterministic_soundness_result`, `soundness_of_cpssmall_soundness` |
 | 3 | `BigStep` | `bigstep`, `bigstep_regular` | `BigStep_Infrastructure` (240 / 15), `BigStep_Equivalence` (238 / 17) | equivalence of big-step and call-by-value small-step (`beta_star_to_red` and its converse) |
@@ -90,14 +90,14 @@ Ordered so each phase reuses the previous ones and the cheapest checks of the me
 Phase 1 alternative: Kozen, "Church–Rosser Made Easy", Fundamenta Informaticae 105 (2010),
 `/home/milnes/projects/StochasticLambdaCalculus/papers/Kozen2010-ChurchRosserMadeEasy.pdf`, proves
 confluence by acceptable orderings instead of Tait–Martin-Löf parallel reduction, and extends
-to βη. Arthur's `Lambda_ChurchRosser.v` uses parallel reduction. Port Arthur's proof first; a
-second file `Lambda_ChurchRosser_Kozen.lean` with Kozen's proof is optional and needs the
-user's go-ahead.
+to βη. The Rocq file `Lambda_ChurchRosser.v` uses parallel reduction. Port the Rocq proof first; a
+second file `Lambda_ChurchRosser_Kozen.lean` with Kozen's proof is optional and needs a separate
+request.
 
 ## Shared work the phases will need
 
 1. `LibEnv.lean`: `binds` inversion lemmas, `map`, environment `fresh`, `ok` lemmas used by
-   `Fsub_Infrastructure.v` and `CoC_Infrastructure.v` (Arthur takes them from TLC's 108-lemma
+   `Fsub_Infrastructure.v` and `CoC_Infrastructure.v` (the Rocq development takes them from TLC's 108-lemma
    `LibEnv.v`). Add each lemma when a phase first needs it, with its TLC name.
 2. Relation combinators: `star_`, `iter_`, `equiv_` and the `red_*` properties
    (`Lambda_Definitions.v` lines 80–120, `Lambda_Infrastructure.v` lines 79–120) are generic in
@@ -108,14 +108,14 @@ user's go-ahead.
 
 Each new family repeats `Definitions` and `Infrastructure` for its own `trm`: about 20
 inductions with one case per constructor, plus about 18 lemmas whose proof text is the same in
-every language (see the conversation of 2026-12-08). No tactics are added in these phases (user
+every language (design discussion of 2026-12-08). No tactics are added in these phases (project
 decision, 2026-12-08). Phase 4 records, per family, the number of lines and lemmas that are
 copies of `Lambda_Infrastructure` modulo names; that measurement decides later whether to build
 the `apply_fresh` tactics, a class of laws, or the `ln_inductive` generator.
 
 ## Rules for whoever runs a phase
 
-- One phase per run; the user starts each.
+- One phase per run; each run starts on request.
 - Edit Lean files only with the Edit/Write tools; no scripted edits of Lean source.
 - One Lean file per Rocq file, same base name; header table mapping every Rocq lemma.
 - 0 errors, 0 warnings, 0 `sorry`; no `axiom`; no `Parameter`-style assumptions except a

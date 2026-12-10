@@ -1,10 +1,10 @@
 /-
 Charguéraud, "The Locally Nameless Representation", J. Automated Reasoning 49(3), 2012,
 §2.4, §3.3–§3.4, §3.6, §4.5, §5.1, §5.2: locally nameless terms, opening, local closure, and
-the reduction relations. Arthur's counterpart is `ln/Lambda_Definitions.v`.
+the reduction relations. The counterpart in Charguéraud's Rocq development is `ln/Lambda_Definitions.v`.
 /home/milnes/projects/StochasticLambdaCalculus/papers/Chargueraud2012-LocallyNamelessRepresentation.pdf
 
-Following Arthur's split ("Description of the Task (only part which has to be trusted)",
+Following the split of the Rocq file ("Description of the Task (only part which has to be trusted)",
 `Lambda_Definitions.v` line 11), this file holds only what the statements of the main results
 mention. Closing, `lc_at`, `size`, free variables, substitution, and parallel reduction are
 used only inside proofs and are in `Lambda_Infrastructure.lean`.
@@ -15,7 +15,7 @@ used only inside proofs and are in `Lambda_Infrastructure.lean`.
 | 2  | opening, recursive (§3.6)       | {k → u} t               | `open_rec k u t`              |
 | 3  | opening (§3.6)                  | t^u                     | `t ^ u` (`open_trm t u`)      |
 | 4  | variable opening (§3.1, §3.6)   | t^x ≡ t^(fvar x)        | `t ^ fvar x`                  |
-| 5  | local closure (§3.3)            | lc t                    | Arthur's `term t`; the paper's name `lc` is an `abbrev` |
+| 5  | local closure (§3.3)            | lc t                    | the Rocq name `term t`; the paper's name `lc` is an `abbrev` |
 | 6  | body (§3.4)                     | body t                  | `body t`                      |
 | 7  | full β-reduction (§4.5)         | t −→ t'                 | `beta`                        |
 | 8  | values (§5.1)                   | value t                 | `value`                       |
@@ -65,7 +65,7 @@ instance : HPow trm trm trm := ⟨open_trm⟩
 
 /-! ## Local closure (§3.3, §3.4) -/
 
-/-- Arthur's `term t`, the paper's `lc t` (locally closed), with the cofinitely quantified rule
+/-- The Rocq name `term t`, the paper's `lc t` (locally closed), with the cofinitely quantified rule
 lc-abs. -/
 inductive term : trm → Prop
   | var (x : Atom) : term (fvar x)

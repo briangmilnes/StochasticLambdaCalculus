@@ -1,12 +1,13 @@
 /-
-The Calculus of Constructions: properties of conversion and its inversion lemmas. Arthur's
-counterpart is `ln/CoC_Conversion.v` (Charguéraud, April 2007; 124 lines, 9 lemmas).
+The Calculus of Constructions: properties of conversion and its inversion lemmas. The
+counterpart in Charguéraud's Rocq development is `ln/CoC_Conversion.v` (April 2007; 124 lines,
+9 lemmas).
 
 The inversion lemmas (rows 7–9) follow from `church_rosser_beta`: two convertible terms have a
 common `beta star` reduct, and `beta star` preserves the head constructor of a sort or a
 product.
 
-| # | Arthur (Rocq)                 | Lean                          | Note |
+| # | Rocq                          | Lean                          | Note |
 | - | ----------------------------- | ----------------------------- | ---- |
 | 1 | `conv_red_out`                | `conv_red_out`                | |
 | 2 | `conv_from_beta_star`         | `conv_from_beta_star`         | |
@@ -18,7 +19,7 @@ product.
 | 8 | `conv_type_type_inv`          | `conv_type_type_inv`          | |
 | 9 | `conv_type_prod_inv`          | `conv_type_prod_inv`          | |
 
-Arthur's local tactic `helper` (section `ProdInv`) is not needed: each case gives its witnesses
+The Rocq file's local tactic `helper` (section `ProdInv`) is not needed: each case gives its witnesses
 explicitly.
 -/
 import LocallyNameless.Models.CoC.CoC_ChurchRosser
@@ -59,7 +60,7 @@ theorem conv_from_open_beta {u u' t : trm} (hb : body t) (h : beta u u') :
 
 /-! ## Inversion lemmas for conversion -/
 
-/-- The induction inside Arthur's `beta_star_prod_any_inv`, on a `beta star` derivation from
+/-- The induction inside the Rocq proof of `beta_star_prod_any_inv`, on a `beta star` derivation from
 a product. -/
 theorem beta_star_prod_any_inv_core {Q P : trm} (h : star_ lc beta Q P) :
     ∀ U1 T1, Q = .prod U1 T1 → ∃ U2 T2, P = .prod U2 T2 ∧ star_ lc beta U1 U2 ∧

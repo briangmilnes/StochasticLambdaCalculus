@@ -1,14 +1,14 @@
 /-
 Infrastructure for the equivalence of big-step and call-by-value small-step reduction.
-Arthur's counterpart is `ln/BigStep_Infrastructure.v` (Arthur Charguéraud, March 2009).
+The counterpart in Charguéraud's Rocq development is `ln/BigStep_Infrastructure.v` (Arthur Charguéraud, March 2009).
 
-Arthur's `BigStep_*` files redefine terms, opening, free variables, and substitution, and
+The Rocq `BigStep_*` files redefine terms, opening, free variables, and substitution, and
 reprove their properties. The Lean model shares one copy, in `Models/Lambda/`, so most of
-Arthur's 15 lemmas are `Lambda_Infrastructure.lean` theorems under his names. Arthur's `fv`
-and `subst` are `fv` and `subst` there; his tactics `gather_vars`, `pick_fresh`, and
+the 15 Rocq lemmas are `Lambda_Infrastructure.lean` theorems under their Rocq names. The Rocq `fv`
+and `subst` are `fv` and `subst` there; the Rocq tactics `gather_vars`, `pick_fresh`, and
 `apply_fresh` are replaced by `exists_fresh` (`LibVar.lean`) with an explicit finite set.
 
-| #  | Arthur (Rocq)          | Lean                                   | Where (paper name)                |
+| #  | Rocq                   | Lean                                   | Where (paper name)                |
 | -- | ---------------------- | -------------------------------------- | --------------------------------- |
 | 1  | `open_rec_term_core`   | not needed                             | `open_rec_lc` is proved via `lc_at` |
 | 2  | `open_rec_term`        | `open_rec_term`                        | `Lambda_Infrastructure` (`open_rec_lc`) |
@@ -27,7 +27,7 @@ and `subst` are `fv` and `subst` there; his tactics `gather_vars`, `pick_fresh`,
 | 15 | `reds_regular`         | `reds_regular`                         | this file                         |
 | -  | constructor `value_abs` | `value_of_lc_abs`                     | `Lambda_Infrastructure`           |
 
-Arthur's `Hint Extern` for `term ?t` (regularity automation) has no counterpart: the proofs
+The Rocq `Hint Extern` for `term ?t` (regularity automation) has no counterpart: the proofs
 apply the regularity lemmas by name.
 -/
 import LocallyNameless.Models.BigStep.BigStep_Definitions
@@ -36,23 +36,23 @@ namespace LN.BigStep
 
 open trm
 
-/-- Arthur's `subst_intro'`: `x ∉ fv t → t ^^ u = [x ~> u](t ^ x)`, the same statement as
+/-- The Rocq lemma `subst_intro'`: `x ∉ fv t → t ^^ u = [x ~> u](t ^ x)`, the same statement as
 `subst_intro` once its `term u` premise is dropped. -/
 alias subst_intro' := subst_intro
 
 /-! ## Regularity of relations -/
 
-/-- Arthur's `beta_regular` (of `BigStep_Infrastructure.v`), for call-by-value reduction. -/
+/-- The Rocq lemma `beta_regular` (of `BigStep_Infrastructure.v`), for call-by-value reduction. -/
 theorem beta_regular {t t' : trm} (h : beta t t') : term t ∧ term t' :=
   cbv_regular h
 
-/-- Arthur's `beta_star_regular`. -/
+/-- The Rocq lemma `beta_star_regular`. -/
 theorem beta_star_regular {t t' : trm} (h : beta_star t t') : term t ∧ term t' := by
   induction h with
   | refl h => exact ⟨h, h⟩
   | step h1 _ ih => exact ⟨(beta_regular h1).1, ih.2⟩
 
-/-- Arthur's `reds_regular`. -/
+/-- The Rocq lemma `reds_regular`. -/
 theorem reds_regular {t v : trm} (h : reds t v) : term t ∧ term v :=
   ⟨(bigstep_regular h).1, value_regular (bigstep_regular h).2⟩
 

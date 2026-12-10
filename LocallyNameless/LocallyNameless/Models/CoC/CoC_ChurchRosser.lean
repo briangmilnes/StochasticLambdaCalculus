@@ -1,12 +1,12 @@
 /-
 The Calculus of Constructions: the Church–Rosser property of `beta`, by Tait–Martin-Löf
-parallel reduction. Arthur's counterpart is `ln/CoC_ChurchRosser.v` (Charguéraud, April 2007;
-285 lines, 17 lemmas). The proof is that of `Models/Lambda/Lambda_ChurchRosser.lean`, with
+parallel reduction. The counterpart in Charguéraud's Rocq development is
+`ln/CoC_ChurchRosser.v` (April 2007; 285 lines, 17 lemmas). The proof is that of `Models/Lambda/Lambda_ChurchRosser.lean`, with
 cases for sorts, products, and the domain of abstractions.
 
-Arthur's `para iter` is `iter_ para` (`LibRelation.lean`), not a CoC-local copy.
+The Rocq `para iter` is `iter_ para` (`LibRelation.lean`), not a CoC-local copy.
 
-| #  | Arthur (Rocq)              | Lean                       |
+| #  | Rocq                       | Lean                       |
 | -- | -------------------------- | -------------------------- |
 | 1  | `red_regular_para`         | `red_regular_para`         |
 | 2  | `red_regular_para_iter`    | `red_regular_para_iter`    |
@@ -26,8 +26,8 @@ Arthur's `para iter` is `iter_ para` (`LibRelation.lean`), not a CoC-local copy.
 | 16 | `confluence_beta_star`     | `confluence_beta_star`     |
 | 17 | `church_rosser_beta`       | `church_rosser_beta`       |
 
-Definitions: Arthur's `para` is `para` (constructors `.red`, `.var`, `.srt`, `.app`, `.abs`,
-`.prod`); his `iter_` is the generic `iter_`; his `Hint Extern … apply_fresh` calls are
+Definitions: the Rocq `para` is `para` (constructors `.red`, `.var`, `.srt`, `.app`, `.abs`,
+`.prod`); the Rocq `iter_` is the generic `iter_`; the Rocq `Hint Extern … apply_fresh` calls are
 explicit `exists_fresh` calls on hand-written finite sets.
 -/
 import LocallyNameless.Models.CoC.CoC_BetaStar

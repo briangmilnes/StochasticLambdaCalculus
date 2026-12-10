@@ -1,12 +1,12 @@
 /-
-The Calculus of Constructions: properties of `beta` and `beta star`. Arthur's counterpart is
-`ln/CoC_BetaStar.v` (Charguéraud, April 2007; 172 lines, 14 lemmas). The proofs follow
+The Calculus of Constructions: properties of `beta` and `beta star`. The counterpart in
+Charguéraud's Rocq development is `ln/CoC_BetaStar.v` (April 2007; 172 lines, 14 lemmas). The proofs follow
 `Models/Lambda/Lambda_ChurchRosser.lean`, with the extra cases for sorts and the two
 positions of each binder.
 
-Arthur's `beta star` is `star_ lc beta` (`LibRelation.lean`).
+The Rocq `beta star` is `star_ lc beta` (`LibRelation.lean`).
 
-| #  | Arthur (Rocq)            | Lean                     | Note |
+| #  | Rocq                     | Lean                     | Note |
 | -- | ------------------------ | ------------------------ | ---- |
 | 1  | `red_all_to_out`         | `red_all_to_out`         | |
 | 2  | `red_out_to_rename`      | `red_out_to_rename`      | |
@@ -101,7 +101,7 @@ theorem beta_star_prod1 {t1 t1' t2 : trm} (h : star_ lc beta t1 t1') (ht2 : body
   | trans _ _ ih1 ih2 => exact star_.trans ih1 ih2
   | step h => exact star_.step (beta.prod1 ht2 h)
 
-/-- The induction inside Arthur's `beta_star_abs2`, on a `beta star` derivation between two
+/-- The induction inside the Rocq proof of `beta_star_abs2`, on a `beta star` derivation between two
 openings of bodies by one fresh `x`. -/
 theorem beta_star_abs2_core {t1 : trm} (ht1 : lc t1) {x : Atom} {u u' : trm}
     (h : star_ lc beta u u') :
@@ -130,7 +130,7 @@ theorem beta_star_abs2 {t1 t2 t2' : trm} (L : Finset Atom) (ht1 : lc t1)
   have hb' : body t2' := ⟨L, fun y hy => (red_regular_beta_star _ _ (h y hy)).2⟩
   exact beta_star_abs2_core ht1 (h x hx.1.1) t2 t2' hx.1.2 hx.2 hb hb' rfl rfl
 
-/-- The induction inside Arthur's `beta_star_prod2`. -/
+/-- The induction inside the Rocq proof of `beta_star_prod2`. -/
 theorem beta_star_prod2_core {t1 : trm} (ht1 : lc t1) {x : Atom} {u u' : trm}
     (h : star_ lc beta u u') :
     ∀ t2 t2', x ∉ fv t2 → x ∉ fv t2' → body t2 → body t2' →

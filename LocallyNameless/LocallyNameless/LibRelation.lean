@@ -1,14 +1,15 @@
 /-
-Relation combinators shared by the models, from Arthur's `ln/Lambda_Definitions.v`
-(lines 58–120) and `ln/Lambda_Infrastructure.v` (lines 66–85). Arthur redefines them in each
-family that needs them (`Lambda_*`, `CoC_Definitions.v` lines 73–224, `CoC_ChurchRosser.v`
-line 44, `ISK_Confluence.v` line 21); here they are defined once, generic in the term type `T`.
+Relation combinators shared by the models, from `ln/Lambda_Definitions.v` (lines 58–120) and
+`ln/Lambda_Infrastructure.v` (lines 66–85) in Charguéraud's Rocq development, which redefines
+them in each family that needs them (`Lambda_*`, `CoC_Definitions.v` lines 73–224,
+`CoC_ChurchRosser.v` line 44, `ISK_Confluence.v` line 21); here they are defined once, generic
+in the term type `T`.
 
-Arthur's reflexive rules carry a well-formedness premise (`term t`, his local closure). That
+The Rocq reflexive rules carry a well-formedness premise (`term t`, its local closure). That
 predicate depends on the language, so the combinators that have a reflexive rule take it as
 the parameter `wf`; each model instantiates `wf := lc`.
 
-| # | Arthur (Rocq)                       | Lean                    | Note                               |
+| # | Rocq                                | Lean                    | Note                               |
 | - | ----------------------------------- | ----------------------- | ---------------------------------- |
 | 1 | `relation := trm -> trm -> Prop`    | `Relation T`            | `T → T → Prop`                     |
 | 2 | `star_ R` (`R star`)                | `star_ wf R`            | refl needs `wf t`; trans; step     |
@@ -18,7 +19,7 @@ the parameter `wf`; each model instantiates `wf := lc`.
 | 6 | `confluence R`                      | `confluence R`          |                                    |
 | 7 | `church_rosser R`                   | `church_rosser wf R`    | uses `equiv_ wf R` and `star_ wf R` |
 
-Arthur's `red_regular`, `red_refl`, `red_in`, `red_all`, `red_out`, `red_rename`,
+The Rocq definitions `red_regular`, `red_refl`, `red_in`, `red_all`, `red_out`, `red_rename`,
 `red_through` mention substitution, opening, or free variables, so they stay in each model's
 `_Infrastructure` file.
 -/

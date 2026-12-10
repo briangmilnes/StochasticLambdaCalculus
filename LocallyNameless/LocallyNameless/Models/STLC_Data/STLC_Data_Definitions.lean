@@ -1,9 +1,9 @@
 /-
 Safety for the simply-typed λ-calculus with datatypes (unit, products, sums) and pattern
-matching: the definitions the statements of the main results mention. Arthur's counterpart is
-`ln/STLC_Data_Definitions.v` (Charguéraud, July 2007).
+matching: the definitions the statements of the main results mention. The counterpart in
+Charguéraud's Rocq development is `ln/STLC_Data_Definitions.v` (July 2007).
 
-| #  | Arthur (Rocq)                          | Lean                                         |
+| #  | Rocq                                   | Lean                                         |
 | -- | -------------------------------------- | -------------------------------------------- |
 | 1  | `typ` (`typ_var` … `typ_sum`)          | `typ` (`.var`, `.arrow`, `.unit`, `.prod`, `.sum`) |
 | 2  | `pat` (`pat_bvar` … `pat_inj2`)        | `pat` (`.bvar`, `.wild`, `.unit`, `.pair`, `.inj1`, `.inj2`) |
@@ -32,7 +32,7 @@ binders"). `abs` binds 1 name, `fix` binds 2 (index `0 0` is the argument `x`, `
 function `f`), and the first branch of `match t p e t2` binds `pat_arity p` names. TLC's
 `fresh L n xs` is `fresh_names L n xs` of `LibVar.lean`.
 
-Everything is in `namespace LN.STLC_Data`. Arthur's rule names become constructor names:
+Everything is in `namespace LN.STLC_Data`. The Rocq rule names become constructor names:
 `red_match_some` is `red.match_some`, `pat_typing_pair` is `pat_typing.pair`, and so on.
 The one exception is `red_match_1`, which is `red.match_t1`: Lean reserves `match_1` for
 auxiliary declarations generated from `match` expressions (linter `auxLemma`).
@@ -111,7 +111,7 @@ def trm_nth (n : ℕ) (ts : List trm) : trm := ts.getD n trm_def
 
 /-- `{k ~> us} t`: replace `bvar k j` by the `j`-th term of `us`.
 
-As in Arthur's file, the default branch `t2` of `match t1 p e t2` is opened at `k + 1`,
+As in the Rocq file, the default branch `t2` of `match t1 p e t2` is opened at `k + 1`,
 although `lc` and `typing` treat `t2` as outside the pattern's binder. The convention is
 consistent (inside `t2` the enclosing binder at depth `k` is `bvar (k + 1) j`, and no
 `bvar 0 j` in `t2` is ever locally closed), and every result below holds with it. -/
@@ -131,7 +131,7 @@ consistent (inside `t2` the enclosing binder at depth `k` is `bvar (k + 1) j`, a
 /-- `t ^^ us ≡ {0 ~> us} t`. -/
 def opens (t : trm) (us : List trm) : trm := opens_rec 0 us t
 
-/-- `t ^ us` is opening with a list of terms; Arthur's `t ^ xs` is `t ^ trm_fvars xs`. -/
+/-- `t ^ us` is opening with a list of terms; the Rocq notation `t ^ xs` is `t ^ trm_fvars xs`. -/
 instance : HPow trm (List trm) trm := ⟨opens⟩
 
 @[simp] theorem hpow_eq_opens (t : trm) (us : List trm) : t ^ us = opens t us := rfl
@@ -141,7 +141,7 @@ def trm_fvars (xs : List Atom) : List trm := xs.map fvar
 
 /-! ## Local closure -/
 
-/-- Arthur's `term`: locally closed pre-terms, with cofinite rules for the three binders. -/
+/-- The Rocq name `term`: locally closed pre-terms, with cofinite rules for the three binders. -/
 inductive term : trm → Prop
   | var (x : Atom) : term (fvar x)
   | abs {t1 : trm} (L : Finset Atom) :
@@ -157,7 +157,7 @@ inductive term : trm → Prop
   | inj1 {t1 : trm} : term t1 → term (inj1 t1)
   | inj2 {t1 : trm} : term t1 → term (inj2 t1)
 
-/-- The paper's name for Arthur's `term` (locally closed, §3.3). -/
+/-- The paper's name for the Rocq development's `term` (locally closed, §3.3). -/
 abbrev lc := term
 alias lc.var := term.var
 alias lc.abs := term.abs

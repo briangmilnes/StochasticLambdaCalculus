@@ -1,11 +1,11 @@
 /-
 Preservation and progress for mini-ML: free variables, substitution for term and type
-variables, the properties of opening and substitution, and the regularity lemmas. Arthur's
-counterpart is `ln/ML_Infrastructure.v` (Charguéraud, July 2007).
+variables, the properties of opening and substitution, and the regularity lemmas. The
+counterpart in Charguéraud's Rocq development is `ln/ML_Infrastructure.v` (July 2007).
 
 Definitions:
 
-| #  | Arthur (Rocq)                     | Lean                        |
+| #  | Rocq                              | Lean                        |
 | -- | --------------------------------- | --------------------------- |
 | 1  | `typ_fv_list`                     | `typ_fv_list`               |
 | 2  | `sch_fv`                          | `sch_fv`                    |
@@ -18,11 +18,11 @@ Definitions:
 | 9  | `substs`                          | `substs`                    |
 | 10 | `terms` (`list_for_n term`)       | `terms`                     |
 | 11 | `typings`                         | `typings typ_exn`           |
-| 12 | `gather_vars`, `pick_fresh`, `pick_freshes`, `apply_fresh`, `Hint`s, `split4` | not needed: Lean proofs name the cofinite set explicitly (no custom tactics, user decision) |
+| 12 | `gather_vars`, `pick_fresh`, `pick_freshes`, `apply_fresh`, `Hint`s, `split4` | not needed: Lean proofs name the cofinite set explicitly (no custom tactics, a design decision of this port) |
 
 Lemmas (65):
 
-| #  | Arthur (Rocq)                 | Lean                          | Note |
+| #  | Rocq                          | Lean                          | Note |
 | -- | ----------------------------- | ----------------------------- | ---- |
 | 1  | `trm_def_fresh`               | `trm_def_fresh`               | |
 | 2  | `typ_def_fresh`               | `typ_def_fresh`               | |
@@ -86,12 +86,12 @@ Lemmas (65):
 | 60 | `value_regular`               | `value_regular`               | |
 | 61 | `typing_regular`              | `typing_regular`              | |
 | 62 | `fails_regular`               | `fails_regular`               | |
-| 63 | `red_regular`                 | `red_regular`                 | `lc t ∧ lc t' ∧ sto_ok mu ∧ sto_ok mu'` for Arthur's `(term ∧ term) ∧ (sto_ok ∧ sto_ok)` |
+| 63 | `red_regular`                 | `red_regular`                 | `lc t ∧ lc t' ∧ sto_ok mu ∧ sto_ok mu'` for the Rocq `(term ∧ term) ∧ (sto_ok ∧ sto_ok)` |
 | 64 | `pat_typing_arity`            | `pat_typing_arity`            | |
 | 65 | `pat_typing_arity_elim`       | `pat_typing_arity_elim`       | |
 
 All 65 are proved; none is "not needed". The TLC `LibVar`, `LibList`, and `LibEnv` facts
-Arthur's proofs use (`fresh_length`, `fresh_union_r1`, `fresh_cons_inv`, `list_for_n_concat`,
+the Rocq proofs use (`fresh_length`, `fresh_union_r1`, `fresh_cons_inv`, `list_for_n_concat`,
 `singles_cons`, `ok_singles`, `ok_concat_map`, `fv_in_values_binds`, …) live in `LibVar.lean`,
 `LibList.lean`, and `LibEnv.lean`; TLC's `list_map_nth` is Mathlib's `List.getD_map`.
 -/

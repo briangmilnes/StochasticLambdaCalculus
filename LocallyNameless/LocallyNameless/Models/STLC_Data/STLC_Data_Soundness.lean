@@ -1,14 +1,14 @@
 /-
 Safety for the simply-typed λ-calculus with datatypes: weakening, substitution, iterated
-substitution, typing of pattern matching, and the type-soundness results. Arthur's counterpart
-is `ln/STLC_Data_Soundness.v` (Charguéraud, July 2007).
+substitution, typing of pattern matching, and the type-soundness results. The counterpart in
+Charguéraud's Rocq development is `ln/STLC_Data_Soundness.v` (July 2007).
 
-| # | Arthur (Rocq)          | Lean                   | Statement |
+| # | Rocq                   | Lean                   | Statement |
 | - | ---------------------- | ---------------------- | --------- |
 | 1 | `typing_weaken`        | `typing_weaken`        | E, G ⊢ t : T ∧ ok (E, F, G) ⇒ E, F, G ⊢ t : T |
 | 2 | `typing_subst`         | `typing_subst`         | E, z : U, F ⊢ t : T ∧ E ⊢ u : U ⇒ E, F ⊢ [z ~> u] t : T |
 | 3 | `typing_substs`        | `typing_substs`        | \|xs\| = \|ts\| ∧ E ⊢ ts : Us ∧ E, xs : Us ⊢ t : T ⇒ E ⊢ substs xs ts t : T |
-| 4 | `typing_pattern_match` | `typing_pattern_match` | pat_match p t = some ts ∧ E ⊢ t : T ∧ Us ⊢ p : T ⇒ E ⊢ ts : Us (Arthur writes the equation as `Some ts = pat_match p t`) |
+| 4 | `typing_pattern_match` | `typing_pattern_match` | pat_match p t = some ts ∧ E ⊢ t : T ∧ Us ⊢ p : T ⇒ E ⊢ ts : Us (the Rocq development writes the equation as `Some ts = pat_match p t`) |
 | 5 | `preservation_result`  | `preservation_result`  | `preservation` |
 | 6 | `progress_result`      | `progress_result`      | `progress` |
 

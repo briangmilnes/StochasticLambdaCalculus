@@ -1,12 +1,13 @@
 /-
 The Calculus of Constructions: the definitions the statements of the main results mention.
-Arthur's counterpart is `ln/CoC_Definitions.v` (Charguéraud, April 2007; 234 lines, 0 lemmas).
+The counterpart in Charguéraud's Rocq development is `ln/CoC_Definitions.v` (April 2007; 234
+lines, 0 lemmas).
 
 Terms and types share one syntax: a sort `type n`, application, abstraction `abs U t`
 (`λ x : U. t`), and the dependent product `prod U T` (`Π x : U. T`). Both binders bind
 index 0 in their second argument only.
 
-| #  | Arthur (Rocq)                              | Lean                                   |
+| #  | Rocq                                       | Lean                                   |
 | -- | ------------------------------------------ | -------------------------------------- |
 | 1  | `trm` (`trm_bvar` … `trm_prod`)             | `trm` (`.bvar`, `.fvar`, `.type`, `.app`, `.abs`, `.prod`) |
 | 2  | `open_rec k u t`, `{k ~> u} t`              | `open_rec k u t`                       |
@@ -26,10 +27,10 @@ index 0 in their second argument only.
 | 16 | `church_rosser R`                           | `church_rosser lc R` (`LibRelation.lean`) |
 | 17 | `subject_reduction R`                       | `subject_reduction R`                  |
 
-Everything is in `namespace LN.CoC`. Arthur's rule names become constructor names:
-`typing_prod` is `typing.prod`, `wf_cons` is `wf.cons`, and so on. Arthur's `x # E` is
+Everything is in `namespace LN.CoC`. The Rocq rule names become constructor names:
+`typing_prod` is `typing.prod`, `wf_cons` is `wf.cons`, and so on. The Rocq `x # E` is
 `x ∉ dom E`. The generic `star_`, `equiv_`, `confluence`, `church_rosser` of
-`LibRelation.lean` are used with `wf := lc` instead of Arthur's CoC-local copies.
+`LibRelation.lean` are used with `wf := lc` instead of the CoC-local copies in the Rocq file.
 -/
 import LocallyNameless.LibEnv
 import LocallyNameless.LibRelation
@@ -64,14 +65,14 @@ open trm
 /-- `t ^^ u ≡ {0 ~> u} t`. -/
 def open_trm (t u : trm) : trm := open_rec 0 u t
 
-/-- `t ^ u` is opening; Arthur's `t ^ x` is `t ^ fvar x`. -/
+/-- `t ^ u` is opening; the Rocq `t ^ x` is `t ^ fvar x`. -/
 instance : HPow trm trm trm := ⟨open_trm⟩
 
 @[simp] theorem hpow_eq_open_trm (t u : trm) : t ^ u = open_trm t u := rfl
 
 /-! ## Terms as locally closed pre-terms -/
 
-/-- Arthur's `term`, with cofinite rules for the two binders. -/
+/-- The Rocq predicate `term`, with cofinite rules for the two binders. -/
 inductive term : trm → Prop
   | var (x : Atom) : term (fvar x)
   | app {t1 t2 : trm} : term t1 → term t2 → term (app t1 t2)
@@ -81,7 +82,7 @@ inductive term : trm → Prop
   | prod {t1 t2 : trm} (L : Finset Atom) :
       term t1 → (∀ x ∉ L, term (t2 ^ fvar x)) → term (.prod t1 t2)
 
-/-- The paper's name for Arthur's `term` (locally closed, §3.3). -/
+/-- The paper's name for the Rocq predicate `term` (locally closed, §3.3). -/
 abbrev lc := term
 alias lc.var := term.var
 alias lc.app := term.app

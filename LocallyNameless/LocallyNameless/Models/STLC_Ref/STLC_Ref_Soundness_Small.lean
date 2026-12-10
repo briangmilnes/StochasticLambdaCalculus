@@ -1,13 +1,13 @@
 /-
 Safety for the simply-typed λ-calculus with references: type soundness by small-step
-preservation and progress. Arthur's counterpart is `ln/STLC_Ref_Soundness_Small.v`
-(Charguéraud, July 2007, updated Dec 2023).
+preservation and progress. The counterpart in Charguéraud's Rocq development is
+`ln/STLC_Ref_Soundness_Small.v` (July 2007, updated Dec 2023).
 
-| # | Arthur (Rocq)          | Lean                   | Statement |
+| # | Rocq                   | Lean                   | Statement |
 | - | ---------------------- | ---------------------- | --------- |
 | 1 | `preservation`         | `preservation`         | definition: ∅ ! Y ⊢ t : T ∧ (t, mu) --> (t', mu') ∧ Y ⊨ mu ⇒ ∃ Y' ⊇ Y, ∅ ! Y' ⊢ t' : T ∧ Y' ⊨ mu' |
 | 2 | `progress`             | `progress`             | definition: ∅ ! Y ⊢ t : T ∧ Y ⊨ mu ⇒ value t ∨ ∃ t' mu', (t, mu) --> (t', mu') |
-| 3 | `pres` (`Ltac`)        | not needed: each congruence case destructs its induction hypothesis with `obtain` (no custom tactics, user decision) | |
+| 3 | `pres` (`Ltac`)        | not needed: each congruence case destructs its induction hypothesis with `obtain` (no custom tactics, a design decision of this port) | |
 | 4 | `preservation_result`  | `preservation_result`  | `preservation` |
 | 5 | `progress_result`      | `progress_result`      | `progress` |
 | 6 | `soundness_result`     | `soundness_result`     | `soundness` |

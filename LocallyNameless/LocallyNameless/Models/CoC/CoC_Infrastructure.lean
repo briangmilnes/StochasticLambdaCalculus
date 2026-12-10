@@ -1,11 +1,12 @@
 /-
 The Calculus of Constructions: free variables, substitution, closing, the properties of the
-operations on terms, the properties of relations, and the regularity lemmas. Arthur's
-counterpart is `ln/CoC_Infrastructure.v` (Charguéraud, April 2007; 583 lines, 35 lemmas).
+operations on terms, the properties of relations, and the regularity lemmas. The
+counterpart in Charguéraud's Rocq development is `ln/CoC_Infrastructure.v` (April 2007; 583
+lines, 35 lemmas).
 
 Definitions:
 
-| # | Arthur (Rocq)                     | Lean                                   |
+| # | Rocq                              | Lean                                   |
 | - | --------------------------------- | -------------------------------------- |
 | 1 | `fv`                              | `fv : trm → Finset Atom`               |
 | 2 | `subst z u t`, `[z ~> u] t`        | `subst z u t`                          |
@@ -14,11 +15,11 @@ Definitions:
 | 5 | `contains_terms E`                | `contains_terms E`                     |
 | 6 | `simulated R1 R2`, `simulated_by`  | `simulated R1 R2` (`LibRelation.lean`) |
 | 7 | `red_regular` … `red_through`      | `red_regular` … `red_through`, for CoC's `trm` |
-| 8 | `gather_vars`, `pick_fresh`, `apply_fresh`, `cross`, `Hint`, `Scheme typing_induct` | not needed: proofs name the cofinite set explicitly, and `induction … using typing.rec` is the mutual scheme (no custom tactics, user decision) |
+| 8 | `gather_vars`, `pick_fresh`, `apply_fresh`, `cross`, `Hint`, `Scheme typing_induct` | not needed: proofs name the cofinite set explicitly, and `induction … using typing.rec` is the mutual scheme (no custom tactics, a design decision of this port) |
 
 Lemmas (35):
 
-| #  | Arthur (Rocq)              | Lean                       | Note |
+| #  | Rocq                       | Lean                       | Note |
 | -- | -------------------------- | -------------------------- | ---- |
 | 1  | `open_rec_term_core`       | `open_rec_term_core`       | |
 | 2  | `open_rec_term`            | `open_rec_term`            | |
@@ -51,18 +52,18 @@ Lemmas (35):
 | 29 | `term_from_binds_in_wf`    | `term_from_binds_in_wf`    | |
 | 30 | `wf_left`                  | `wf_left`                  | |
 | 31 | `fv_open_var`              | `fv_open_var`              | hypothesis `x <> y` dropped (follows from `fv_open_rec_sub`) |
-| 32 | `typing_fresh`             | `typing_fresh`             | generalized from `typing E T (trm_type i)` to `typing E t T`, which is what Arthur's induction proves |
+| 32 | `typing_fresh`             | `typing_fresh`             | generalized from `typing E T (trm_type i)` to `typing E t T`, which is what the Rocq induction proves |
 | 33 | `notin_fv_from_wf`         | `notin_fv_from_wf`         | |
 | 34 | `notin_fv_from_binds`      | `notin_fv_from_binds`      | |
 | 35 | `notin_fv_from_binds'`     | `notin_fv_from_binds'`     | |
 
 Added helpers: `subst_intro_rec`, `subst_open_rec`, `close_open_var_rec`, `close_open_var`,
-`fv_open_rec_sub`, `wf_cons_inv` (the inversion of `wf (E & x ~ U)` that Arthur repeats
+`fv_open_rec_sub`, `wf_cons_inv` (the inversion of `wf (E & x ~ U)` that the Rocq file repeats
 inline as `inversions W; false (empty_push_inv _); destruct (eq_push_inv _)`). TLC's
 `binds_not_middle_inv` lives in `LibEnv.lean`.
 
 `red_rename` takes its freshness hypotheses before the reduction, as in
-`Models/Lambda/Lambda_Infrastructure.lean`; Arthur's `CoC_Infrastructure.v` takes them after.
+`Models/Lambda/Lambda_Infrastructure.lean`; `CoC_Infrastructure.v` takes them after.
 -/
 import LocallyNameless.Models.CoC.CoC_Definitions
 
@@ -502,7 +503,7 @@ theorem ok_from_wf {E : env trm} (h : wf E) : ok E := by
   | nil => exact ok.nil
   | cons hx ht => exact ok_push (regular_typing ht).2.1 hx
 
-/-- The inversion of `wf (E & x ~ U)`: Arthur's inline
+/-- The inversion of `wf (E & x ~ U)`: the Rocq development's inline
 `inversions W; false (empty_push_inv _); destruct (eq_push_inv _)`. -/
 theorem wf_cons_inv {E : env trm} {x : Atom} {U : trm} (h : wf (E & x ~ U)) :
     ∃ i, x ∉ dom E ∧ typing E U (.type i) := by

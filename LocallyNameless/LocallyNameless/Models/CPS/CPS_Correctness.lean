@@ -1,11 +1,11 @@
 /-
 Correctness of the CPS transformation: `cps_correctness`, the semantic preservation of the
-call-by-value CPS transformation with respect to big-step evaluation. Arthur's counterpart is
-`ln/CPS_Correctness.v` (Charguéraud, January 2009).
+call-by-value CPS transformation with respect to big-step evaluation. The counterpart in
+Charguéraud's Rocq development is `ln/CPS_Correctness.v` (January 2009).
 
 Lemmas (13):
 
-| #  | Arthur (Rocq)          | Lean                   | Note |
+| #  | Rocq                   | Lean                   | Note |
 | -- | ---------------------- | ---------------------- | ---- |
 | 1  | `eval_to_value`        | `eval_to_value`        | |
 | 2  | `eval_value`           | `eval_value`           | |
@@ -18,10 +18,10 @@ Lemmas (13):
 | 9  | `cps_rename_body`      | `cps_rename_body`      | |
 | 10 | `cps_subst`            | `cps_subst`            | |
 | 11 | `cps_open`             | `cps_open`             | |
-| 12 | `cps_correct_ind`      | `cps_correct_ind`      | the last step applies the induction hypothesis for `t3 ^^ v2` directly; Arthur inverts it and rebuilds the same derivation |
+| 12 | `cps_correct_ind`      | `cps_correct_ind`      | the last step applies the induction hypothesis for `t3 ^^ v2` directly; the Rocq proof inverts it and rebuilds the same derivation |
 | 13 | `cps_correctness`      | `cps_correctness`      | proves `cps_correctness_statement` |
 
-Tactics: Arthur's `protect_left` and `simpl_cps` (a workaround for `rewrite cps_fix at 2`)
+Tactics: the Rocq tactics `protect_left` and `simpl_cps` (a workaround for `rewrite cps_fix at 2`)
 are not needed. Lean generates one unfolding equation per clause of the well-founded
 definition of `cps`, and `simp only [cps]` rewrites `cps` only at an argument headed by a
 constructor, so each side of an equation unfolds independently.
@@ -139,7 +139,7 @@ theorem cps_rename {t : trm} (T : lc t) : ∀ x y, y ∉ fv t →
     rw [ih1 x y hy.1, ih2 x y hy.2]
   · intro t1 hb ih x y hy
     have hy' : y ∉ fv t1 := hy
-    -- Arthur's renaming argument, for every term of the size of `t1`.
+    -- The renaming argument of the Rocq proof, for every term of the size of `t1`.
     have key : ∀ s w a, w ∉ fv s → a ∉ fv s → trm_size s = trm_size t1 → body s →
         close_var w (cps (s ^ fvar w)) = close_var a (cps (s ^ fvar a)) := by
       intro s w a hw ha hs hbs

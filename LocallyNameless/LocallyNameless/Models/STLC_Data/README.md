@@ -5,12 +5,13 @@
 .md-reader__markdown-content td, .md-reader__markdown-content th { min-width: 0 !important; padding: .3em .8em !important; }
 </style>
 
-Language, from the header of Arthur's `STLC_Data_Definitions.v`: "Safety for STLC with Datatypes".
+Language, from the header of `STLC_Data_Definitions.v` in Charguéraud's Rocq development: "Safety
+for STLC with Datatypes".
 The language adds `fix`, unit, pairs, sums, and `match t1 p e t2` with nested patterns to the
 simply-typed λ-calculus; `fix` binds 2 names and a pattern binds `pat_arity p` names, so this
 is the first family with multiple binders (paper §7.1): bound variables are pairs `bvar i j`,
 opening takes a list of terms, and freshness is TLC's `fresh L n xs` (`fresh_names` in
-`LibVar.lean`). Arthur's files are in
+`LibVar.lean`). The Rocq development is in
 `/home/milnes/projects/StochasticLambdaCalculus/RocqDevelopments/formalmetacoq/ln/`;
 line counts are from `wc -l` at formalmetacoq commit `1308fc39`.
 
@@ -18,15 +19,15 @@ All three files are modeled, in `namespace LN.STLC_Data`. They build with 0 erro
 0 `sorry`, and no `axiom`. `#print axioms` of `preservation_result`, `progress_result`, and
 `typing_pattern_match` lists only `propext`, `Classical.choice`, and `Quot.sound`.
 
-| # | Lean file | Lines | Theorems | Arthur's file (lines / lemmas) |
-| - | --------- | ----- | -------- | ------------------------------ |
+| # | Lean file | Lines | Theorems | Rocq file (lines / lemmas) |
+| - | --------- | ----- | -------- | -------------------------- |
 | 1 | `STLC_Data_Definitions.lean` | 245 | 1 (`hpow_eq_opens`) | `STLC_Data_Definitions.v` (307 / 0) |
 | 2 | `STLC_Data_Infrastructure.lean` | 528 | 30 | `STLC_Data_Infrastructure.v` (434 / 26) |
 | 3 | `STLC_Data_Soundness.lean` | 283 | 6 | `STLC_Data_Soundness.v` (161 / 6) |
 | | Total | 1056 | 37 | 902 / 32 |
 
-All 32 of Arthur's lemmas are proved under his names; none is "not needed". Arthur's tactic
-definitions (`gather_vars`, `pick_fresh`, `pick_freshes`, `apply_fresh`, `simpl_env`) and
+All 32 lemmas of the Rocq files are proved under the Rocq names; none is "not needed". The Rocq
+tactic definitions (`gather_vars`, `pick_fresh`, `pick_freshes`, `apply_fresh`, `simpl_env`) and
 `Hint` commands are not needed: the Lean proofs name the cofinite set explicitly. The 5 extra
 theorems are `hpow_eq_opens` (the `t ^ us` notation), `fv_list_trm_fvars`, `not_mem_fv_getD`,
 and the level-`k` helpers `subst_opens_rec` and `subst_opens_rec_mid`.
@@ -48,17 +49,17 @@ other, so they are different terms.
 
 ## Findings
 
-1. Arthur's `opens_rec` opens the default branch `t2` of `trm_match` at level `S k`, although
+1. The Rocq `opens_rec` opens the default branch `t2` of `trm_match` at level `S k`, although
    `term` and `typing` treat `t2` as outside the pattern's binder. The port keeps the
    definition. The convention is consistent: inside `t2` the binder at depth `k` is
    `bvar (k + 1) j`, no `bvar 0 j` in `t2` is ever locally closed, and every lemma holds.
 2. `substs_intro_ind` needs only `us.length = xs.length`, not `terms (length xs) us` and
    `terms (length vs) vs`: the Lean proof substitutes one position of the opening list at a
-   time (`subst_opens_rec_mid`), which needs no local closure. Arthur's route through
+   time (`subst_opens_rec_mid`), which needs no local closure. The Rocq proof's route through
    `subst_open` needs `term u`.
-3. Arthur's `fv_list_map` states `fv_list (ts1 ++ ts2) = fv_list ts1 ∪ fv_list ts2`; the name is
+3. The Rocq `fv_list_map` states `fv_list (ts1 ++ ts2) = fv_list ts1 ∪ fv_list ts2`; the name is
    kept although the statement is about `++`, not `map`.
-4. Arthur's rule `red_match_1` is the constructor `red.match_t1`: Lean reserves the name
+4. The Rocq rule `red_match_1` is the constructor `red.match_t1`: Lean reserves the name
    `match_1` for auxiliary declarations generated from `match` expressions (linter `auxLemma`
    warns on it).
 
@@ -88,7 +89,7 @@ Copies: 18 of 42 declarations (43%), 238 of 445 declaration lines (53%); without
 the constructors Lambda lacks (`fix`, `match`, `unit`, `pair`, `inj1`, `inj2`, and their 8
 reduction rules in `red_regular`), counted by case arm. Row 3, 142 lines, is the cost of
 multiple binders; it is language independent and would be shared by any later family with
-list-valued opening (mini-ML's patterns, paper §7). Genuinely language-specific: 1 lemma,
+list-valued opening (mini-ML's patterns, paper §7). Language-specific: 1 lemma,
 38 lines.
 
 In `STLC_Data_Soundness.lean`, `typing_weaken` (47 lines) and `typing_subst` (49 lines) are

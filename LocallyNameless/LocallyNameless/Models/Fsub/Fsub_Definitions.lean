@@ -1,9 +1,9 @@
 /-
 Type soundness for System F with subtyping (F<:): the definitions the statements of the main
-results mention. Arthur's counterpart is `ln/Fsub_Definitions.v` (Charguéraud, Dec 2023; the
-proofs are Aydemir and Charguéraud, March 2007).
+results mention. The counterpart in Charguéraud's Rocq development is `ln/Fsub_Definitions.v`
+(Dec 2023; the proofs are by Aydemir and Charguéraud, March 2007).
 
-| #  | Arthur (Rocq)                             | Lean                                          |
+| #  | Rocq                                      | Lean                                          |
 | -- | ----------------------------------------- | --------------------------------------------- |
 | 1  | `typ` (`typ_top` … `typ_all`)             | `typ` (`.top`, `.bvar`, `.fvar`, `.arrow`, `.all`) |
 | 2  | `trm` (`trm_bvar` … `trm_tapp`)           | `trm` (`.bvar`, `.fvar`, `.abs`, `.app`, `.tabs`, `.tapp`) |
@@ -30,15 +30,15 @@ proofs are Aydemir and Charguéraud, March 2007).
 | 23 | `preservation`                            | `preservation`                                |
 | 24 | `progress`                                | `progress`                                    |
 
-The three openings are kept as Arthur's three named functions, not as `^` (`HPow`) instances:
+The three openings are kept as the three named Rocq functions, not as `^` (`HPow`) instances:
 `open_te` and `open_ee` both open a term, so a `t ^ u` notation would be resolved only by the
-type of `u`, and Arthur's own notations (`open_tt_var`, `open_te_var`, `open_ee_var`) are
+type of `u`, and the Rocq development's own notations (`open_tt_var`, `open_te_var`, `open_ee_var`) are
 named, not infix.
 
-Everything is in `namespace LN.Fsub`. Arthur's rule names become constructor names:
+Everything is in `namespace LN.Fsub`. The Rocq rule names become constructor names:
 `sub_trans_tvar` is `sub.trans_tvar`, `typing_tabs` is `typing.tabs`, `red_abs` is
 `red.abs`, and so on. The binding constructors `bind_sub`, `bind_typ` are `bind.sub`,
-`bind.typ`. Arthur's `X # E` (TLC `notin X (dom E)`) is `X ∉ dom E`; his `empty` is `[]`.
+`bind.typ`. The Rocq `X # E` (TLC `notin X (dom E)`) is `X ∉ dom E`; the Rocq `empty` is `[]`.
 -/
 import LocallyNameless.LibEnv
 
@@ -104,7 +104,7 @@ def open_ee (t u : trm) : trm := open_ee_rec 0 u t
 
 /-! ## Local closure -/
 
-/-- Arthur's `type`: locally closed pre-types. -/
+/-- The Rocq predicate `type`: locally closed pre-types. -/
 inductive type : typ → Prop
   | top : type .top
   | var (X : Atom) : type (.fvar X)
@@ -112,7 +112,7 @@ inductive type : typ → Prop
   | all {T1 T2 : typ} (L : Finset Atom) :
       type T1 → (∀ X ∉ L, type (open_tt T2 (.fvar X))) → type (.all T1 T2)
 
-/-- Arthur's `term`: locally closed pre-terms. -/
+/-- The Rocq predicate `term`: locally closed pre-terms. -/
 inductive term : trm → Prop
   | var (x : Atom) : term (.fvar x)
   | abs {V : typ} {e1 : trm} (L : Finset Atom) :

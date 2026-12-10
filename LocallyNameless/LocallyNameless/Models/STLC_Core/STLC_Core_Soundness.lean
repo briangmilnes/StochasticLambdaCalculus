@@ -1,11 +1,11 @@
 /-
 Charguéraud 2012, §6.3–§6.4: type soundness of λ→ for call-by-value reduction.
-Arthur's counterpart is `ln/STLC_Core_Soundness.v`.
+The counterpart in Charguéraud's Rocq development is `ln/STLC_Core_Soundness.v`.
 
 | # | Paper (section)              | Paper statement                                        | Lean                   |
 | - | ---------------------------- | ------------------------------------------------------ | ---------------------- |
-| 1 | preservation (§6.3)          | E ⊢ t : T ∧ t −→cbv t' ⇒ E ⊢ t' : T                    | `preservation_result : preservation` (Arthur's names) |
-| 2 | progress (§6.4)              | ∅ ⊢ t : T ⇒ value t ∨ ∃ t', t −→cbv t'                 | `progress_result : progress` (Arthur's names) |
+| 1 | preservation (§6.3)          | E ⊢ t : T ∧ t −→cbv t' ⇒ E ⊢ t' : T                    | `preservation_result : preservation` (Rocq names) |
+| 2 | progress (§6.4)              | ∅ ⊢ t : T ⇒ value t ∨ ∃ t', t −→cbv t'                 | `progress_result : progress` (Rocq names) |
 
 Preservation rewrites `t3^v2` to `[x → v2](t3^x)` with `subst_intro` for a fresh `x` (§6.3).
 -/
@@ -15,7 +15,7 @@ namespace LN.STLC_Core
 
 open trm
 
-/-- Arthur's `preservation_result`; the paper's preservation (§6.3):
+/-- The Rocq lemma `preservation_result`; the paper's preservation (§6.3):
 `E ⊢ t : T ∧ t −→cbv t' ⇒ E ⊢ t' : T`. -/
 theorem preservation_result : preservation := by
   intro E t t' T h hs
@@ -34,7 +34,7 @@ theorem preservation_result : preservation := by
     | app_1 hs1 _ => exact typing.app (ih1 _ hs1) h2
     | app_2 _ hs2 => exact typing.app h1 (ih2 _ hs2)
 
-/-- Arthur's `progress_result`; the paper's progress (§6.4):
+/-- The Rocq lemma `progress_result`; the paper's progress (§6.4):
 `∅ ⊢ t : T ⇒ value t ∨ ∃ t', t −→cbv t'`. -/
 theorem progress_result : progress := by
   intro t T h

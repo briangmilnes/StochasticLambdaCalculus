@@ -1,14 +1,14 @@
 /-
 Type preservation of λ→ for full β-reduction, including reduction under binders.
-Arthur's counterpart is `ln/STLC_Core_FullBeta.v` (Aydemir and Charguéraud, July 2007).
+The counterpart in Charguéraud's Rocq development is `ln/STLC_Core_FullBeta.v` (Aydemir and Charguéraud, July 2007).
 
-| # | Arthur (Rocq)                       | Lean                                | Note                              |
+| # | Rocq                                | Lean                                | Note                              |
 | - | ----------------------------------- | ----------------------------------- | --------------------------------- |
 | 1 | `fullred` (inductive)               | `beta` (`Lambda_Definitions`)       | same four rules; not redefined    |
 | 2 | `fullred_regular`                   | `beta_regular` (`Lambda_Infrastructure`) | already proved; not restated |
 | 3 | `preservation_for_full_reduction`   | `preservation_for_full_reduction`   |                                   |
 
-Arthur's `fullred` is rule for rule the paper's full β-reduction (§4.5), which
+The Rocq `fullred` is rule for rule the paper's full β-reduction (§4.5), which
 `Lambda_Definitions.lean` already defines as `beta`; this file uses `beta`.
 The abstraction case picks the cofinite set `L ∪ L'`, the union of the typing rule's and the
 reduction rule's sets; the β case rewrites `t^u` to `[x → u](t^x)` with `subst_intro`, as in

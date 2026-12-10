@@ -1,10 +1,10 @@
 /-
 Alternative statements of type soundness for λ→ with call-by-value reduction: safety of
 well-typed terms, a combined preservation-and-progress statement for deterministic languages,
-and soundness through a cps-small-step judgment. Arthur's counterpart is
-`ln/STLC_Core_Safety.v` (Charguéraud, February 2021).
+and soundness through a cps-small-step judgment. The counterpart in Charguéraud's Rocq
+development is `ln/STLC_Core_Safety.v` (Charguéraud, February 2021).
 
-| #  | Arthur (Rocq)                              | Lean                                       | Note                       |
+| #  | Rocq                                       | Lean                                       | Note                       |
 | -- | ------------------------------------------ | ------------------------------------------ | -------------------------- |
 | 1  | `reds` (inductive)                         | `reds`                                     |                            |
 | 2  | `canred` (def)                             | `canred`                                   |                            |
@@ -27,7 +27,7 @@ and soundness through a cps-small-step judgment. Arthur's counterpart is
 | 19 | `soundness_of_cpssmall_soundness`          | `soundness_of_cpssmall_soundness`          | no assumption              |
 | 20 | (none)                                     | `soundness_result`, `cpssmall_soundness_result` | added: the hypotheses hold |
 
-Gap 2. Arthur declares `cpssmall : trm → (trm → Prop) → Prop` as a `Parameter` and assumes
+Gap 2. The Rocq file declares `cpssmall : trm → (trm → Prop) → Prop` as a `Parameter` and assumes
 its characterization `cpssmall t P ↔ (∃ t', t −→cbv t') ∧ ∀ t', t −→cbv t' ⇒ P t'` as a second
 `Parameter`. Here `cpssmall` is the
 inductive cps-small-step (omni-small-step) judgment of call-by-value: one rule per `cbv` rule,
@@ -37,7 +37,7 @@ on the witness step; ⇒ by induction on `cpssmall`, with `red_value_inv` and th
 abstraction does not step ruling out the other `cbv` rules. No result of this file depends on
 an assumed constant; the hypotheses of the conditional lemmas (rows 9, 10, 14, 19) are
 discharged by `soundness_result` and `cpssmall_soundness_result`, except `deterministic`,
-which Arthur's file does not prove either.
+which the Rocq file does not prove either.
 -/
 import LocallyNameless.Models.STLC_Core.STLC_Core_Soundness
 
@@ -165,7 +165,7 @@ inductive cpssmall : trm → (trm → Prop) → Prop
   | app_2 {t1 t2 : trm} {P : trm → Prop} :
       value t1 → cpssmall t2 (fun t2' => P (app t1 t2')) → cpssmall (app t1 t2) P
 
-/-- Arthur's `Parameter cpssmall_characterization`, proved: `cpssmall t P ↔ (∃ t', t −→ t') ∧ ∀ t', t −→ t' ⇒ P t'`. -/
+/-- The Rocq `Parameter cpssmall_characterization`, proved: `cpssmall t P ↔ (∃ t', t −→ t') ∧ ∀ t', t −→ t' ⇒ P t'`. -/
 theorem cpssmall_characterization (t : trm) (P : trm → Prop) :
     cpssmall t P ↔ (∃ t', cbv t t') ∧ ∀ t', cbv t t' → P t' := by
   constructor

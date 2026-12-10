@@ -1,25 +1,26 @@
 /-
 Charguéraud 2012, §5.3: the simply-typed λ-calculus λ→ in locally nameless style: simple types
-and the typing judgment. Arthur's counterpart is `ln/STLC_Core_Definitions.v`.
+and the typing judgment. The counterpart in Charguéraud's Rocq development is
+`ln/STLC_Core_Definitions.v`.
 
 | # | Paper (section)              | Paper statement                                        | Lean                   |
 | - | ---------------------------- | ------------------------------------------------------ | ---------------------- |
 | 1 | simple types (§5.3)          | T := A ∣ T1 → T2                                       | `typ`                  |
 | 2 | typing (§5.3)                | E ⊢ t : T, rules typing-var, typing-abs, typing-app    | `typing`               |
 
-| 3 | (Arthur's `red`)             | call-by-value reduction t −→ t'                        | `red`, an `abbrev` of Lambda's `cbv` |
-| 4 | (Arthur's `preservation`)    | E ⊢ t : T ∧ t −→ t' ⇒ E ⊢ t' : T (the statement)       | `preservation`         |
-| 5 | (Arthur's `progress`)        | ∅ ⊢ t : T ⇒ value t ∨ ∃ t', t −→ t' (the statement)    | `progress`             |
+| 3 | (Rocq name `red`)            | call-by-value reduction t −→ t'                        | `red`, an `abbrev` of Lambda's `cbv` |
+| 4 | (Rocq name `preservation`)   | E ⊢ t : T ∧ t −→ t' ⇒ E ⊢ t' : T (the statement)       | `preservation`         |
+| 5 | (Rocq name `progress`)       | ∅ ⊢ t : T ⇒ value t ∨ ∃ t', t −→ t' (the statement)    | `progress`             |
 
-Terms, `term`, and `value` are those of `Models/Lambda/Lambda_Definitions.lean`; unlike Arthur's
-`STLC_Core_Definitions.v`, this file does not redefine them. Arthur's `red` (constructors
+Terms, `term`, and `value` are those of `Models/Lambda/Lambda_Definitions.lean`; unlike the Rocq file
+`STLC_Core_Definitions.v`, this file does not redefine them. The Rocq `red` (constructors
 `red_beta`, `red_app_1`, `red_app_2`) has exactly the premises of the paper's `cbv`, so `red` is
-an `abbrev` of `cbv` with aliases for his constructor names. The family is in
-`namespace LN.STLC_Core`, so Arthur's `red`, `red_regular`, `preservation` and `progress` do not
-collide with Lambda's names. Arthur's `preservation` and `progress` are the statements; the
-theorems are his `preservation_result` and `progress_result` (`STLC_Core_Soundness.lean`). The
+an `abbrev` of `cbv` with aliases for the Rocq constructor names. The family is in
+`namespace LN.STLC_Core`, so the Rocq names `red`, `red_regular`, `preservation` and `progress` do not
+collide with Lambda's names. The Rocq `preservation` and `progress` are the statements; the
+theorems are the Rocq `preservation_result` and `progress_result` (`STLC_Core_Soundness.lean`). The
 paper calls the theorems "preservation" and "progress" (§6.3–§6.4); those names are taken by
-Arthur's definitions, so they have no alias.
+the Rocq definitions, so they have no alias.
 Environments are the lists of `LibEnv.lean`; the paper's `E, F, G` is `E & F & G`, defined as
 the list `G ++ F ++ E` internally, and `E, x : T` is `E & x ~ T`.
 Atomic types `A` are `typ.base n` for `n : ℕ`.
@@ -31,7 +32,7 @@ namespace LN.STLC_Core
 
 open trm
 
-/-- Arthur's `red`: call-by-value reduction, Lambda's `cbv`. -/
+/-- The Rocq `red`: call-by-value reduction, Lambda's `cbv`. -/
 abbrev red := LN.cbv
 alias red.beta := LN.cbv.reduce
 alias red.app_1 := LN.cbv.app_1
@@ -51,10 +52,10 @@ inductive typing : env typ → trm → typ → Prop
   | app {E : env typ} {t1 t2 : trm} {T1 T2 : typ} :
       typing E t1 (typ.arrow T1 T2) → typing E t2 T1 → typing E (app t1 t2) T2
 
-/-- Arthur's `preservation`: the statement of type preservation. -/
+/-- The Rocq definition `preservation`: the statement of type preservation. -/
 def preservation : Prop := ∀ E t t' T, typing E t T → red t t' → typing E t' T
 
-/-- Arthur's `progress`: the statement of progress. -/
+/-- The Rocq definition `progress`: the statement of progress. -/
 def progress : Prop := ∀ t T, typing [] t T → value t ∨ ∃ t', red t t'
 
 end LN.STLC_Core

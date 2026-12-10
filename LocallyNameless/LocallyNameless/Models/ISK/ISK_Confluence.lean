@@ -1,14 +1,14 @@
 /-
 The diamond property of parallel reduction in the ISK combinator system.
-Arthur's counterpart is `ln/ISK_Confluence.v` (147 lines, formalmetacoq commit `1308fc39`),
-whose header reads "NOT COMPLETE: contains only the diamond property for parallel reductions".
+The counterpart in Charguéraud's Rocq development is `ln/ISK_Confluence.v` (147 lines,
+formalmetacoq commit `1308fc39`), whose header reads "NOT COMPLETE: contains only the diamond property for parallel reductions".
 
 ISK terms have no binders, so nothing here is locally nameless: no atoms, no opening, no `lc`.
-Arthur's file has no `_Definitions`/`_Infrastructure` split, so neither does this one; the
-trusted definitions are `term`, `base`, and `para` (Arthur's "Definitions" section).
+The Rocq file has no `_Definitions`/`_Infrastructure` split, so neither does this one; the
+trusted definitions are `term`, `base`, and `para` (the "Definitions" section of the Rocq file).
 The terms live in `namespace LN.ISK` so that `LN.ISK.term` does not clash with Lambda's
-`LN.trm`. Arthur's `relation` is `LN.Relation term` from `LibRelation.lean`.
-Constructor names follow the convention of `Lambda_Definitions.lean`: Arthur's `base_I` is
+`LN.trm`. The Rocq `relation` is `LN.Relation term` from `LibRelation.lean`.
+Constructor names follow the convention of `Lambda_Definitions.lean`: the Rocq `base_I` is
 `base.I`, `para_refl` is `para.refl`, `red_app1` is `red.app1`, and so on.
 
 | #  | Rocq (`ISK_Confluence.v`) | Lean                      | Note                                     |
@@ -30,10 +30,10 @@ Constructor names follow the convention of `Lambda_Definitions.lean`: Arthur's `
 | 15 | `join_base_para`          | `join_base_para`          |                                          |
 | 16 | `para_diamond`            | `para_diamond`            | main result                              |
 | 17 | (none)                    | `para_confluence`         | `para_diamond` as `confluence para`      |
-| 18 | `red`                     | `red`                     | defined, unused (as in Arthur's file)    |
+| 18 | `red`                     | `red`                     | defined, unused (as in the Rocq file)    |
 
-Arthur notes that rows 6–9 are unused later, since `cases` on a `base` hypothesis derives them;
-the same holds here. Arthur states no confluence theorem for `red`; row 17 only restates
+The Rocq file notes that rows 6–9 are unused later, since `cases` on a `base` hypothesis
+derives them; the same holds here. The Rocq file states no confluence theorem for `red`; row 17 only restates
 row 16 with the `confluence` predicate of `LibRelation.lean`.
 -/
 import LocallyNameless.LibRelation
@@ -130,7 +130,7 @@ theorem join_base_para {M N1 N2 : term} (h1 : base M N1) (h2 : para M N2) :
   | base hb => exact join_base_base h1 hb
   | app h3 h4 => exact base_app_para h1 h3 h4
 
-/-- Diamond property of parallel reduction (Arthur's main result). -/
+/-- Diamond property of parallel reduction (the main result of the Rocq file). -/
 theorem para_diamond {M N P : term} (h1 : para M N) (h2 : para M P) :
     ∃ Q, para N Q ∧ para P Q := by
   induction h1 generalizing P with

@@ -1,12 +1,12 @@
 /-
 Type soundness for System F with subtyping: free variables, substitution, the properties of
 opening and substitution, well-formedness of types and environments, and the regularity
-lemmas. Arthur's counterpart is `ln/Fsub_Infrastructure.v` (Aydemir and Charguéraud,
-March 2007).
+lemmas. The counterpart in Charguéraud's Rocq development is `ln/Fsub_Infrastructure.v`
+(Aydemir and Charguéraud, March 2007).
 
 Definitions:
 
-| # | Arthur (Rocq)          | Lean                       |
+| # | Rocq                   | Lean                       |
 | - | ---------------------- | -------------------------- |
 | 1 | `fv_tt`                | `fv_tt : typ → Finset Atom` |
 | 2 | `fv_te`                | `fv_te : trm → Finset Atom` |
@@ -15,11 +15,11 @@ Definitions:
 | 5 | `subst_te Z U e`       | `subst_te Z U e`           |
 | 6 | `subst_ee z u e`       | `subst_ee z u e`           |
 | 7 | `subst_tb Z P b`       | `subst_tb Z P b`           |
-| 8 | `gather_vars`, `pick_fresh`, `apply_fresh`, `get_env`, `apply_empty`, `unsimpl_map_bind`, `Hint`s | not needed: Lean proofs name the cofinite set explicitly and instantiate `F := []` by hand (no custom tactics, user decision) |
+| 8 | `gather_vars`, `pick_fresh`, `apply_fresh`, `get_env`, `apply_empty`, `unsimpl_map_bind`, `Hint`s | not needed: Lean proofs name the cofinite set explicitly and instantiate `F := []` by hand (no custom tactics, a design decision of this port) |
 
 Lemmas (53):
 
-| #  | Arthur (Rocq)              | Lean                       | Note |
+| #  | Rocq                       | Lean                       | Note |
 | -- | -------------------------- | -------------------------- | ---- |
 | 1  | `open_tt_rec_type_core`    | `open_tt_rec_type_core`    | |
 | 2  | `open_tt_rec_type`         | `open_tt_rec_type`         | |
@@ -75,8 +75,8 @@ Lemmas (53):
 | 52 | `value_regular`            | `value_regular`            | |
 | 53 | `red_regular`              | `red_regular`              | |
 
-All 53 are proved under Arthur's names, with his hypotheses; none is "not needed". The 4
-extra theorems are the level-`k` forms (`*_rec`) that Arthur's proofs obtain inline with
+All 53 are proved under the Rocq names, with the Rocq hypotheses; none is "not needed". The 4
+extra theorems are the level-`k` forms (`*_rec`) that the Rocq proofs obtain inline with
 `generalize 0`. TLC's `binds_middle_inv`, `binds_middle_eq`, `binds_fresh_inv`,
 `eq_push_inv`, and the `binds_cases` tactic are replaced by `LibEnv.lean`'s `get_remove`,
 `binds_mid`, `binds_dom`, `binds_push_inv`, and `binds_concat_inv`, so this file adds no
